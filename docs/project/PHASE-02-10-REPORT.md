@@ -55,5 +55,5 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 2. Servidor PostgreSQL, correo, alojamiento en la UE y antivirus.
 3. Límite de intentos por conexión adaptado al proxy que se use: hoy contaría a todos como uno.
 4. Aviso legal, privacidad y evaluación de riesgos de los datos.
-5. Cifrar en la base de datos la clave del segundo factor y la de firma de los webhooks: hoy se guardan sin cifrar, aunque la API no las devuelve después de crearlas.
+5. Poder cambiar la clave de cifrado. La clave del segundo factor y la de los webhooks ya se guardan cifradas con ella.
 6. Guardar la clave de cifrado fuera del servidor. Sin ella, las copias de archivos no sirven.

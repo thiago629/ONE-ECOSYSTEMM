@@ -381,6 +381,20 @@ async function courses(org, id, { go, reload }) {
               }),
             ),
           ),
+        !l.passed &&
+          action('Dame una pista', async () => {
+            const { text, discard } = await api('POST', `${base}/lessons/${l.id}/hint`);
+            toast(
+              [
+                text
+                  ? `Fíjate en esto: «${text}»`
+                  : 'No encuentro una pista segura. Repasa el texto.',
+                discard !== null && `No es «${l.options[discard]}».`,
+              ]
+                .filter(Boolean)
+                .join(' '),
+            );
+          }),
       );
     return [
       title(course.title, course.summary),

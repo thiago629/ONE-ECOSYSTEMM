@@ -170,3 +170,31 @@ export async function toJpeg(file, max = 2000) {
     ),
   );
 }
+
+/**
+ * Llama a `run` cuando el servidor avisa de un cambio, mientras `node` siga en pantalla.
+ * Con la pestaña oculta cierra la conexión: el navegador solo permite unas pocas a la vez.
+ */
+export function onLive(org, topic, node, run) {
+  let source;
+  let shown = false;
+  const quiet = () => run().catch(() => {});
+  const sync = () => {
+    if (node.isConnected) shown = true;
+    else if (shown) {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', sync);
+    }
+    if (document.hidden || (shown && !node.isConnected)) {
+      source?.close();
+      source = undefined;
+    } else if (!source || source.readyState === EventSource.CLOSED) {
+      source = new EventSource(`/v1/orgs/${org}/live`);
+      source.addEventListener('open', quiet);
+      source.addEventListener(topic, quiet);
+    }
+  };
+  const timer = setInterval(sync, 3000);
+  document.addEventListener('visibilitychange', sync);
+  sync();
+}

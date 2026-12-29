@@ -66,6 +66,8 @@ export const modules = [
       ['imagen', 'Imagen'],
       ['presentacion', 'Presentaciones'],
       ['diseno', 'Piezas'],
+      ['video', 'Vídeo'],
+      ['modelado', 'Modelado 3D'],
       ['recursos', 'Recursos'],
     ],
   ],

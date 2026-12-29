@@ -12,7 +12,7 @@ if (!existsSync(join(release, 'info.json')))
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, 'descargas'), { recursive: true });
 cpSync(join(here, 'public'), dist, { recursive: true });
-cpSync(join(release, 'ONE-Windows.zip'), join(dist, 'descargas/ONE-Windows.zip'));
+cpSync(join(release, 'ONE-Instalar.exe'), join(dist, 'descargas/ONE-Instalar.exe'));
 cpSync(join(here, 'vercel.json'), join(dist, 'vercel.json'));
 
 const info = JSON.parse(readFileSync(join(release, 'info.json'), 'utf8')) as {

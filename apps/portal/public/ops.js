@@ -572,8 +572,14 @@ async function assets(org, _id, { reload }) {
           all,
           (a) => [
             grow(
-              a.kind === 'presentation'
-                ? h('a', { href: `#/presentacion/${a.id}` }, a.title)
+              a.kind === 'presentation' || a.title.startsWith('3D: ')
+                ? h(
+                    'a',
+                    {
+                      href: `#/${a.kind === 'presentation' ? 'presentacion' : 'modelado'}/${a.id}`,
+                    },
+                    a.title,
+                  )
                 : h('strong', null, a.title),
               h('br'),
               small(`${a.author} · versión ${a.version}${a.license ? ` · ${a.license}` : ''}`),
@@ -803,6 +809,7 @@ async function developers(org, id, { reload }) {
   }
   const [hooks, doc] = await Promise.all([get(base), get('/openapi.json')]);
   const shown = h('div');
+  const tests = h('div');
   return [
     title('Desarrolladores', 'Conecta otros programas. Las claves solo leen.'),
     stack(
@@ -826,6 +833,28 @@ async function developers(org, id, { reload }) {
           { class: 'mono small' },
           `import { One } from './one-sdk.js';\nconst one = new One({ url: '${location.origin}', key: process.env.ONE_KEY, organization: '${org.id}' });\nconsole.log(await one.tasks());`,
         ),
+      ),
+      panel(
+        'Entorno de pruebas',
+        h(
+          'p',
+          { class: 'small muted' },
+          'Otra organización con datos inventados y su propia clave.',
+        ),
+        action('Crear entorno de pruebas', async () => {
+          const { id: sandbox, secret } = await api('POST', '/sandbox');
+          tests.replaceChildren(
+            h(
+              'p',
+              { class: 'notice' },
+              'Clave de pruebas. Cópiala ahora: no se vuelve a mostrar. ',
+              h('code', { class: 'mono' }, secret),
+              ' Organización: ',
+              h('code', { class: 'mono' }, sandbox),
+            ),
+          );
+        }),
+        tests,
       ),
       panel(
         'Webhooks',

@@ -367,7 +367,7 @@
       "Secrets Vault"
     ],
     "state": "parcial",
-    "missing": "Cifrar claves en la base de datos y cambiar la clave de cifrado"
+    "missing": "Cambiar la clave de cifrado sin perder datos"
   },
   {
     "id": "ai-core",
@@ -670,8 +670,8 @@
     "does": "Copias cifradas y restauraciones ensayadas",
     "needs": ["databases", "files"],
     "absorbs": ["Backup", "Recovery", "Disaster Recovery"],
-    "state": "parcial",
-    "missing": "Cifrar la copia de la base de datos"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "network",
@@ -752,8 +752,8 @@
       "Identity Protection",
       "Security Event Processing"
     ],
-    "state": "pendiente",
-    "missing": "Avisar de accesos raros"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "sec-abuse",
@@ -800,8 +800,8 @@
     "does": "Eventos, repeticiones, zonas horarias y disponibilidad",
     "needs": ["orgs", "notifications", "i18n"],
     "absorbs": ["Study Planning", "Meeting Preparation"],
-    "state": "parcial",
-    "missing": "Citas que se repiten, borrar y exportar"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "docs",
@@ -920,8 +920,8 @@
     "does": "Explica y da pistas; reconoce cuando no está seguro",
     "needs": ["learning", "ai-retrieval", "ai-guardrails"],
     "absorbs": ["Tutor AI"],
-    "state": "pendiente",
-    "missing": "Pistas en las lecciones"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "research",
@@ -1037,8 +1037,8 @@
     "does": "Línea de tiempo, cortes, pistas y subtítulos",
     "needs": ["creative-core", "render"],
     "absorbs": ["Video Project", "Video Timeline", "Audio Editing", "Subtitle"],
-    "state": "pendiente",
-    "missing": "Editor de vídeo"
+    "state": "parcial",
+    "missing": "Unir varios vídeos y editar audio"
   },
   {
     "id": "three-d",
@@ -1049,8 +1049,8 @@
     "does": "Escenas, materiales y edición básica",
     "needs": ["creative-core", "render"],
     "absorbs": ["3D Editing", "3D Scene", "Materials"],
-    "state": "pendiente",
-    "missing": "Editor 3D"
+    "state": "parcial",
+    "missing": "Modelos complejos, materiales y animación"
   },
   {
     "id": "messaging",
@@ -1073,8 +1073,8 @@
     "does": "Conexiones, presencia con privacidad y reconexión",
     "needs": ["auth", "tenancy"],
     "absorbs": ["Connection Management", "Presence"],
-    "state": "pendiente",
-    "missing": "Avisos al instante"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "communities",
@@ -1085,8 +1085,8 @@
     "does": "Grupos, canales, normas y roles",
     "needs": ["messaging"],
     "absorbs": ["Channel", "Group", "Community"],
-    "state": "parcial",
-    "missing": "Normas por canal"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "meetings",
@@ -1109,8 +1109,8 @@
     "does": "Denuncias, decisiones humanas y apelaciones",
     "needs": ["communities", "sec-abuse"],
     "absorbs": ["Reporting"],
-    "state": "parcial",
-    "missing": "Apelaciones"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "comms-ai",
@@ -1121,8 +1121,8 @@
     "does": "Traducir y resumir solo con autorización",
     "needs": ["messaging", "ai-guardrails", "ai-media"],
     "absorbs": ["AI Translation", "Conversation Summary"],
-    "state": "pendiente",
-    "missing": "Resumir conversaciones"
+    "state": "parcial",
+    "missing": "Traducir mensajes"
   },
   {
     "id": "comms-security",
@@ -1187,8 +1187,8 @@
     "does": "Datos y claves de prueba separados de los reales",
     "needs": ["dev-apps", "tenancy"],
     "absorbs": ["Test Credential", "Integration Testing", "Sandbox"],
-    "state": "pendiente",
-    "missing": "Entorno de pruebas separado"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "webhooks",

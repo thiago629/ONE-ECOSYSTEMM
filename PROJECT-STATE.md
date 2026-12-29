@@ -16,8 +16,8 @@
 | Clientes, ventas y finanzas (`packages/business`) | Funcionan en local |
 | Portal y PWA | Escritorio nuevo con diez módulos, en local |
 | Planes | Todo gratis. PRO y BUSINESS «en desarrollo, disponible en 2028», sin precio |
-| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app con la versión de quince motores más. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
-| Programa para Windows | `npm run package:windows`. Sin firmar, versión de prueba |
+| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app con el instalador de Windows. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
+| Programa para Windows | `npm run package:windows` crea `ONE-Instalar.exe` (código en `apps/desktop`): icono en el escritorio, ventana propia y desinstalador que conserva los datos. Sin firmar, versión de prueba |
 
 Qué funciona, qué es parcial y qué falta: [informe](docs/project/PHASE-02-10-REPORT.md).
 
@@ -29,6 +29,7 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
+- 29-12-2026: 57 motores hechos, 17 a medias y 15 pendientes ([catálogo](docs/master/ENGINE-MASTER-CATALOG.md)). Nuevo: secretos y copias cifrados, avisos de accesos raros, citas que se repiten, avisos al instante, normas, resumen y apelaciones en canales, pistas, entorno de pruebas, editor de vídeo y modelado 3D. 187 pruebas pasan; cobertura 95 % de líneas, 85 % de ramas, 87 % de funciones. Instalador probado en una carpeta temporal: instala, abre los datos de la versión publicada, se reinstala con el programa abierto y se quita sin borrar datos. Sin probar: el instalador en otro ordenador y con el aviso de Windows delante. Corregidos cuatro fallos de seguridad antes de publicar.
 - 29-12-2026: segundo factor, paquete `platform` con quince motores, OpenAPI, cliente de JavaScript, rotación de copias y trece pantallas. 174 pruebas pasan. Cobertura: 95 % de líneas, 85 % de ramas, 86 % de funciones. Pantallas nuevas abiertas a 1280 y 375 px. Sin probar: un webhook contra un servidor real de internet y una aplicación de códigos en un teléfono. El programa de Windows nuevo abre los datos de la versión publicada y los conserva. Web y programa publicados en Vercel; huella comprobada desde internet.
 - 29-12-2026: web nueva y programa para Windows publicados en Vercel; archivos y huella comprobados desde internet. Corregido el texto que se pisaba con el robot en ventanas casi cuadradas.
 - 29-12-2026: motor de agentes, investigación web con fuentes, oficina ONE HQ y logo nuevo en todo. 144 pruebas; en una prueba real, 76 trabajos terminados sin fallos y 14 consultas a internet. Sin probar: Brave con clave, un modelo real de Ollama y funcionamiento continuo durante días.

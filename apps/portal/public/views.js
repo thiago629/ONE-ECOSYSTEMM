@@ -1,6 +1,7 @@
 import { deskViews } from './desk.js';
 import { hqViews } from './hq.js';
 import { icon } from './icons.js';
+import { mediaViews } from './media.js';
 import { opsViews, secondFactor } from './ops.js';
 import { studioViews } from './studio.js';
 import {
@@ -14,6 +15,7 @@ import {
   h,
   list,
   moment,
+  onLive,
   panel,
   searchBox,
   size,
@@ -671,6 +673,7 @@ async function notes(org, id, { go, reload }) {
     ),
   ];
 }
+const repeats = { no: 'No', day: 'Cada día', week: 'Cada semana', month: 'Cada mes' };
 async function calendar(org, _id, { reload }) {
   const base = `/orgs/${org.id}/appointments`;
   const from = new Date();
@@ -684,6 +687,8 @@ async function calendar(org, _id, { reload }) {
           ['title', 'Cita'],
           ['startsAt', 'Empieza', { type: 'datetime-local' }],
           ['endsAt', 'Termina', { type: 'datetime-local' }],
+          ['repeats', 'Se repite', { options: Object.entries(repeats) }],
+          ['until', 'Repetir hasta', { type: 'date', optional: true }],
         ],
         'Añadir',
         async (data) => {
@@ -691,6 +696,9 @@ async function calendar(org, _id, { reload }) {
             title: data.title,
             startsAt: new Date(data.startsAt).toISOString(),
             endsAt: new Date(data.endsAt).toISOString(),
+            repeats: data.repeats,
+            zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            ...(data.until ? { until: new Date(`${data.until}T23:59:59`).toISOString() } : {}),
           });
           toast(
             overlaps > 0 ? `Cita guardada. Coincide con otras: ${overlaps}.` : 'Cita guardada.',
@@ -701,14 +709,33 @@ async function calendar(org, _id, { reload }) {
       ),
       list(
         await get(`${base}?from=${from.toISOString()}&to=${to.toISOString()}`),
-        (a) => [grow(a.title), small(`${moment(a.startsAt)} – ${moment(a.endsAt)}`)],
+        (a) => [
+          grow(a.title),
+          a.repeats !== 'no' && small(repeats[a.repeats]),
+          small(`${moment(a.startsAt)} – ${moment(a.endsAt)}`),
+          action(
+            'Borrar',
+            async () => {
+              await api('DELETE', `${base}/${a.id}`);
+              reload();
+            },
+            {
+              kind: 'danger',
+              confirm: `¿Borrar «${a.title}»${a.repeats === 'no' ? '' : ' y todas sus repeticiones'}?`,
+            },
+          ),
+        ],
         'No hay citas en los próximos 60 días.',
+      ),
+      h(
+        'a',
+        { href: `/v1/orgs/${org.id}/agenda.ics`, download: 'agenda.ics' },
+        'Llevar a otra agenda (.ics)',
       ),
     ),
   ];
 }
 
-let polling;
 async function chat(org, id, { go }) {
   const base = `/orgs/${org.id}`;
   const channels = await get(`${base}/channels`);
@@ -758,19 +785,20 @@ async function chat(org, id, { go }) {
     if (news.length > 0) box.scrollTop = box.scrollHeight;
   };
   await more();
-  clearInterval(polling);
-  let connected = false;
-  polling = setInterval(() => {
-    if (box.isConnected) connected = true;
-    else if (connected) return clearInterval(polling);
-    if (connected && !document.hidden) more().catch(() => {});
-  }, 5000);
+  onLive(org.id, 'channels', box, more);
+  const allowed = (path) =>
+    get(`${base}/${path}`).catch((error) => {
+      if (error.status === 403) return null;
+      throw error;
+    });
+  const [appeals, removed] = await Promise.all([allowed('appeals'), get(`${base}/removed`)]);
+  const summary = h('div', { 'aria-live': 'polite' });
   const reports = await get(`${base}/reports`).catch((error) => {
     if (error.status === 403) return [];
     throw error;
   });
   return [
-    title(`Mensajes: ${channel.name}`),
+    title(`Mensajes: ${channel.name}`, channel.rules && `Normas: ${channel.rules}`),
     h(
       'p',
       { class: 'row' },
@@ -794,7 +822,69 @@ async function chat(org, id, { go }) {
         },
         { inline: true },
       ),
+      h(
+        'div',
+        { class: 'row' },
+        action('Resumir', async () => {
+          const s = await get(`${base}/channels/${channel.id}/summary`);
+          const quotes = (items, none) =>
+            list(items, (m) => [grow(h('strong', null, m.author), ' ', m.body)], none);
+          summary.replaceChildren(
+            panel(
+              `Resumen de ${s.messages} mensajes`,
+              small('Son frases tal como se escribieron. No se ha enviado nada fuera.'),
+              quotes(s.points, 'No hay un tema que se repita.'),
+              s.questions.length > 0 && [h('h3', null, 'Preguntas'), quotes(s.questions, '')],
+            ),
+          );
+        }),
+      ),
+      summary,
       create,
+      appeals &&
+        h(
+          'details',
+          { class: 'panel' },
+          h('summary', null, 'Normas del canal'),
+          form(
+            [['rules', 'Normas', { type: 'textarea', optional: true, value: channel.rules }]],
+            'Guardar normas',
+            async (data) => {
+              await api('PUT', `${base}/channels/${channel.id}/rules`, data);
+              toast('Normas guardadas.');
+            },
+          ),
+        ),
+      removed.length > 0 &&
+        panel(
+          'Mensajes tuyos retirados',
+          list(removed, (m) => [
+            grow(m.body),
+            m.decision === 'reject'
+              ? small('Apelación rechazada')
+              : m.appealed
+                ? small('Apelación en revisión')
+                : action('Apelar', async () => {
+                    const reason = prompt('¿Por qué debería volver?');
+                    if (!reason) return;
+                    await api('POST', `${base}/messages/${m.id}/appeal`, { reason });
+                    toast('Enviada. La decidirá otra persona.');
+                  }),
+          ]),
+        ),
+      appeals?.length > 0 &&
+        panel(
+          'Apelaciones por decidir',
+          list(appeals, (a) => [
+            grow(a.body, h('br'), small(`Motivo: ${a.reason}`)),
+            ['accept', 'reject'].map((decision) =>
+              action(decision === 'accept' ? 'Devolver mensaje' : 'Rechazar', async () => {
+                await api('POST', `${base}/appeals/${a.id}`, { decision });
+                go(`mensajes/${channel.id}`);
+              }),
+            ),
+          ]),
+        ),
       reports.length > 0 &&
         panel(
           'Denuncias por revisar',
@@ -1376,6 +1466,7 @@ export const views = {
   ...workViews,
   ...studioViews,
   ...opsViews,
+  ...mediaViews,
   robots: myRobots,
   avisos: inbox,
   cuenta: account,

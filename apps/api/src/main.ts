@@ -23,6 +23,8 @@ if (config.environment === 'production')
 // Programa descargado: un solo ordenador, abre el navegador y también los enlaces de correo.
 const desktop = process.argv.includes('--escritorio');
 if (desktop && config.environment !== 'development') throw new Error('--escritorio es solo local.');
+// El lanzador de Windows ya enseña la ventana: aquí solo se abren los enlaces de correo.
+const windowed = process.argv.includes('--ventana');
 function show(url: string): void {
   if (desktop && process.platform === 'win32')
     spawn('rundll32', ['url.dll,FileProtocolHandler', url], {
@@ -128,13 +130,18 @@ app.server.on('error', (error) => {
 });
 app.server.listen(config.port, config.host, () => {
   logger.info('servidor en marcha', { origin: platform.origin });
-  show(platform.origin);
+  if (!windowed) show(platform.origin);
 });
-for (const signal of ['SIGINT', 'SIGTERM'] as const)
-  process.once(signal, () => {
-    clearInterval(timer);
-    clearInterval(workTimer);
-    app.live.close();
-    app.server.close(() => void Promise.all([running, working]).then(() => db.close()));
-    app.server.closeIdleConnections();
-  });
+let stopping = false;
+function stop(): void {
+  if (stopping) return;
+  stopping = true;
+  clearInterval(timer);
+  clearInterval(workTimer);
+  app.live.close();
+  app.server.close(() => void Promise.all([running, working]).then(() => db.close()));
+  app.server.closeIdleConnections();
+}
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, stop);
+// Windows no envía esas señales: el lanzador cierra la entrada, y también se cierra si él falla.
+if (windowed) process.stdin.once('end', stop).once('error', stop).resume();

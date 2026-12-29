@@ -6,7 +6,7 @@
 
 Un motor es un módulo, no un servidor. El estado dice lo que funciona hoy en un solo ordenador, no lo previsto.
 
-Estado: **49 hechos**, **18 a medias** y **22 pendientes**.
+Estado: **57 hechos**, **17 a medias** y **15 pendientes**.
 
 Origen: **A** propio · **B** propio sobre código abierto · **C** servicio externo integrado · **D** infraestructura alquilada · **E** investigación futura.
 
@@ -39,7 +39,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Analítica** `analytics` | Métricas agregadas de uso de los productos | hecho | — | 02 | A | events, privacy | Product Analytics, Productivity Analytics, Learning Analytics, Community Analytics, Developer Analytics |
 | **Integraciones** `integrations` | Conexiones controladas con servicios externos | parcial | Conectores con servicios concretos | 02 | A | api, secrets | Integration |
 | **Idiomas y regiones** `i18n` | Textos, fechas, números y monedas | pendiente | Traducir todos los textos | 02 | B | profile | Localization, Internationalization |
-| **Secretos** `secrets` | Acceso y rotación de credenciales con un gestor probado | parcial | Cifrar claves en la base de datos y cambiar la clave de cifrado | 02 | C | config | Secrets Integration, Secrets Management, Key Management, Encryption Integration, Secrets Vault |
+| **Secretos** `secrets` | Acceso y rotación de credenciales con un gestor probado | parcial | Cambiar la clave de cifrado sin perder datos | 02 | C | config | Secrets Integration, Secrets Management, Key Management, Encryption Integration, Secrets Vault |
 
 ## 01 · AI & Intelligence
 
@@ -71,7 +71,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Despliegues** `deployments` | Publicar versiones con aprobación y vuelta atrás | pendiente | Cuenta en una nube | 05 | B | cloud-providers | Deployment, Release Management, Rollback, Container Management, Container Registry |
 | **Capacidad** `compute` | Cómputo, escalado con topes y planificación | pendiente | Cuenta en una nube | 05 | D | cloud-providers | Scaling, Resource Scheduling, Capacity Planning |
 | **Bases de datos** `databases` | Estado, migraciones, caché y mantenimiento | parcial | Servidor PostgreSQL | 05 | D | cloud-providers | Database Management, Database Migration, Cache |
-| **Copias y recuperación** `backups` | Copias cifradas y restauraciones ensayadas | parcial | Cifrar la copia de la base de datos | 05 | B | databases, files | Backup, Recovery, Disaster Recovery |
+| **Copias y recuperación** `backups` | Copias cifradas y restauraciones ensayadas | hecho | — | 05 | B | databases, files | Backup, Recovery, Disaster Recovery |
 | **Red y distribución** `network` | Red, dominios y contenido cercano al usuario | pendiente | Dominio y alojamiento | 05 | D | cloud-providers | Network Management, CDN and Edge |
 | **Control de costes** `cloud-costs` | Gasto por producto con alertas y límites | pendiente | Tener gasto de nube que medir | 05 | A | cloud-providers, usage | Cost Control |
 
@@ -81,7 +81,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 |---|---|---|---|---|---|---|---|
 | **Estado de seguridad** `sec-posture` | Controles, riesgos y pruebas de cumplimiento | parcial | Panel único de controles | 05 | A | audit, cloud-control | Security Posture, Security Policy, Security Analytics, Security Reporting, Risk Management, Compliance Evidence, Infrastructure Security |
 | **Vulnerabilidades** `sec-vulns` | Dependencias, hallazgos y su corrección | parcial | Seguimiento de cada corrección | 05 | B | sec-posture | Vulnerability Management, Dependency Scanning, Software Supply Chain, Security Testing, Application Security, API Security |
-| **Detección** `sec-detection` | Accesos raros y eventos sospechosos | pendiente | Avisar de accesos raros | 05 | A | audit, auth | Threat Detection, Access Anomaly Detection, Session Risk, Device Trust, Identity Protection, Security Event Processing |
+| **Detección** `sec-detection` | Accesos raros y eventos sospechosos | hecho | — | 05 | A | audit, auth | Threat Detection, Access Anomaly Detection, Session Risk, Device Trust, Identity Protection, Security Event Processing |
 | **Fraude y abuso** `sec-abuse` | Frena spam, fraude y uso automatizado | parcial | Límite por conexión detrás de un proxy | 05 | A | usage, sec-detection | Fraud Detection, Abuse Prevention |
 | **Incidentes** `sec-incidents` | Organiza la respuesta y deja lecciones escritas | hecho | — | 05 | A | sec-detection, support | Incident Response |
 
@@ -90,7 +90,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | Motor | Qué hace | Estado | Qué falta | Fase | Origen | Necesita | Reúne |
 |---|---|---|---|---|---|---|---|
 | **Tareas y proyectos** `tasks` | Tareas, prioridades, fases, hábitos y objetivos | hecho | — | 06 | A | orgs, notifications | Task, Project, Habit, Routine, Goal Management |
-| **Calendario** `calendar` | Eventos, repeticiones, zonas horarias y disponibilidad | parcial | Citas que se repiten, borrar y exportar | 06 | A | orgs, notifications, i18n | Study Planning, Meeting Preparation |
+| **Calendario** `calendar` | Eventos, repeticiones, zonas horarias y disponibilidad | hecho | — | 06 | A | orgs, notifications, i18n | Study Planning, Meeting Preparation |
 | **Notas y documentos** `docs` | Notas, documentos y versiones | hecho | — | 06 | B | files, search | Notes, Document, Document Versioning, Personal Knowledge, File Organization |
 | **Colaboración** `collaboration` | Comentarios, menciones, revisiones y actividad | hecho | — | 06 | A | orgs, notifications | Activity, Creative Collaboration |
 | **Asistente personal** `assistant` | Ayuda con tareas y agenda; pide permiso antes de cambiar algo | hecho | — | 06 | A | agents, tasks, calendar, docs | Personal Assistant, Personal Dashboard |
@@ -104,7 +104,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Aprendizaje** `learning` | Rutas, lecciones y progreso | hecho | — | 06 | A | orgs, analytics | Learning Path, Lesson Management, Progress, Educational Recommendation, Learning Feedback |
 | **Cursos** `courses` | Crear y publicar contenido con versiones | hecho | — | 06 | A | learning, docs | Course Builder, Educational Content, Content Versioning |
 | **Evaluación educativa** `assessment` | Preguntas, corrección revisable y repaso espaciado | hecho | — | 06 | A | learning | Question Bank, Grading, Spaced Repetition, Assessment Engine |
-| **Tutor con IA** `tutor` | Explica y da pistas; reconoce cuando no está seguro | pendiente | Pistas en las lecciones | 06 | A | learning, ai-retrieval, ai-guardrails | Tutor AI |
+| **Tutor con IA** `tutor` | Explica y da pistas; reconoce cuando no está seguro | hecho | — | 06 | A | learning, ai-retrieval, ai-guardrails | Tutor AI |
 | **Investigación y citas** `research` | Fuentes, notas y bibliografía sin inventar datos | hecho | — | 06 | A | docs, ai-retrieval | Citation, Source Management |
 | **Certificados** `certificates` | Emitir y comprobar certificados internos, no oficiales | hecho | — | 06 | A | assessment, audit | Certification |
 
@@ -117,19 +117,19 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Proceso y exportación** `render` | Cola de trabajos pesados y comprobación del resultado | pendiente | Trabajos pesados que encolar | 07 | B | events, usage, creative-core | Rendering, Export, Image Processing, Video Processing, Audio Processing, Video Rendering |
 | **Generación** `generation` | Imagen, vídeo, música y 3D con modelos externos | pendiente | Modelo externo de pago | 07 | C | ai-gateway, creative-core, provenance | Image Generation, Video Generation, Audio Generation, Music, 3D Generation, Creative AI Assistance |
 | **Imagen y diseño** `image-design` | Lienzo, capas, edición y presentaciones | parcial | Capas y edición en equipo | 07 | B | creative-core, render | Image Editing, Image Composition, Design Canvas, Presentation |
-| **Vídeo y audio** `video-audio` | Línea de tiempo, cortes, pistas y subtítulos | pendiente | Editor de vídeo | 07 | B | creative-core, render | Video Project, Video Timeline, Audio Editing, Subtitle |
-| **3D** `three-d` | Escenas, materiales y edición básica | pendiente | Editor 3D | 07 | B | creative-core, render | 3D Editing, 3D Scene, Materials |
+| **Vídeo y audio** `video-audio` | Línea de tiempo, cortes, pistas y subtítulos | parcial | Unir varios vídeos y editar audio | 07 | B | creative-core, render | Video Project, Video Timeline, Audio Editing, Subtitle |
+| **3D** `three-d` | Escenas, materiales y edición básica | parcial | Modelos complejos, materiales y animación | 07 | B | creative-core, render | 3D Editing, 3D Scene, Materials |
 
 ## 09 · Communication & Community
 
 | Motor | Qué hace | Estado | Qué falta | Fase | Origen | Necesita | Reúne |
 |---|---|---|---|---|---|---|---|
 | **Mensajería** `messaging` | Conversaciones, mensajes y estados reales de entrega | parcial | Estados de entrega | 08 | A | orgs, files, events | Communication Core, Conversation, Message Delivery, Message Status |
-| **Tiempo real** `realtime` | Conexiones, presencia con privacidad y reconexión | pendiente | Avisos al instante | 08 | B | auth, tenancy | Connection Management, Presence |
-| **Canales y comunidades** `communities` | Grupos, canales, normas y roles | parcial | Normas por canal | 08 | A | messaging | Channel, Group, Community |
+| **Tiempo real** `realtime` | Conexiones, presencia con privacidad y reconexión | hecho | — | 08 | B | auth, tenancy | Connection Management, Presence |
+| **Canales y comunidades** `communities` | Grupos, canales, normas y roles | hecho | — | 08 | A | messaging | Channel, Group, Community |
 | **Voz y vídeo** `meetings` | Llamadas y reuniones con tecnología WebRTC | pendiente | Llamadas WebRTC y un servidor de paso | 08 | C | realtime, calendar | Voice, Video, Meeting, Screen Sharing |
-| **Moderación** `moderation` | Denuncias, decisiones humanas y apelaciones | parcial | Apelaciones | 08 | A | communities, sec-abuse | Reporting |
-| **IA en conversaciones** `comms-ai` | Traducir y resumir solo con autorización | pendiente | Resumir conversaciones | 08 | A | messaging, ai-guardrails, ai-media | AI Translation, Conversation Summary |
+| **Moderación** `moderation` | Denuncias, decisiones humanas y apelaciones | hecho | — | 08 | A | communities, sec-abuse | Reporting |
+| **IA en conversaciones** `comms-ai` | Traducir y resumir solo con autorización | parcial | Traducir mensajes | 08 | A | messaging, ai-guardrails, ai-media | AI Translation, Conversation Summary |
 | **Seguridad de mensajes** `comms-security` | Estudio de cifrado de extremo a extremo con protocolos auditados | pendiente | Estudio de cifrado con una persona experta | 08 | E | messaging | Communication Security |
 
 ## 10 · Developer Ecosystem
@@ -139,7 +139,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Aplicaciones y claves** `dev-apps` | Registro de apps, claves y permisos concedidos | hecho | — | 09 | A | api, access | Developer Account, Developer Organization, Application Registry, API Key, API Key Management |
 | **Portal y documentación** `dev-portal` | Catálogo de APIs, guías y panel | hecho | — | 09 | A | dev-apps | API Management, Documentation, Developer Portal |
 | **SDK y línea de comandos** `dev-sdk` | Librerías y herramientas para integrar | hecho | — | 09 | A | api | SDK, SDK Generation, CLI |
-| **Entorno de pruebas** `dev-sandbox` | Datos y claves de prueba separados de los reales | pendiente | Entorno de pruebas separado | 09 | A | dev-apps, tenancy | Test Credential, Integration Testing, Sandbox |
+| **Entorno de pruebas** `dev-sandbox` | Datos y claves de prueba separados de los reales | hecho | — | 09 | A | dev-apps, tenancy | Test Credential, Integration Testing, Sandbox |
 | **Webhooks** `webhooks` | Envío firmado de eventos con reintentos | hecho | — | 09 | A | events, dev-apps | Webhook |
 | **Extensiones** `extensions` | Código de terceros aislado y con permisos mínimos | pendiente | Aislar código de terceros | 09 | B | dev-apps, sec-vulns | Plugin, Extension Runtime |
 | **Marketplace** `marketplace` | Fichas, revisión e instalación de extensiones | parcial | Aplicaciones de terceros y cobros | 09 | A | extensions, subscriptions | Publisher Management, Application Review |
