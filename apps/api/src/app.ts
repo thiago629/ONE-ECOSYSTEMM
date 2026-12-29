@@ -1,7 +1,9 @@
 import { join } from 'node:path';
+import { businessMigrations, createBusiness } from '@one/business';
 import { type BlobStore, cloudMigrations, createCloud, installCloud } from '@one/cloud';
 import { coreMigrations, createCore, type EventHandler, type Mail } from '@one/core';
 import { type Database, migrate } from '@one/database';
+import { createIntelligence, intelligenceMigrations } from '@one/intelligence';
 import type { Logger } from '@one/observability';
 import { createVertebra, installVertebra, vertebraMigrations } from '@one/vertebra';
 import { createWorkspace, installWorkspace, type Model, workspaceMigrations } from '@one/workspace';
@@ -9,6 +11,7 @@ import qrcode from 'qrcode-generator';
 import { loadPages } from './pages.ts';
 import { createRoutes } from './routes.ts';
 import { createApiServer, type Route } from './server.ts';
+import { createSkills } from './skills.ts';
 
 export interface AppOptions {
   db: Database;
@@ -30,6 +33,8 @@ export async function createApp(options: AppOptions) {
     ...vertebraMigrations,
     ...workspaceMigrations,
     ...cloudMigrations,
+    ...businessMigrations,
+    ...intelligenceMigrations,
   ]);
   const core = createCore({ db, mailer, ...(now ? { now } : {}) });
   for (const install of [installVertebra, installWorkspace, installCloud]) await install(core);
@@ -37,8 +42,11 @@ export async function createApp(options: AppOptions) {
   const workspace = createWorkspace(core, model ? { model } : {});
   const cloud = createCloud(core, store);
 
+  const business = createBusiness(core);
+  const ai = createIntelligence(core, createSkills({ core, vertebra, workspace, business }));
+
   const handlers: Record<string, EventHandler> = {};
-  for (const [type, handler] of [vertebra, cloud].flatMap((module) =>
+  for (const [type, handler] of [vertebra, cloud, ai].flatMap((module) =>
     Object.entries(module.handlers),
   )) {
     const previous = handlers[type];
@@ -74,7 +82,7 @@ export async function createApp(options: AppOptions) {
     checks: { database: async () => void (await db.system((sql) => sql('SELECT 1'))) },
     routes: [
       ...(options.allPlans ? [createWithPlans] : []),
-      ...createRoutes({ core, vertebra, workspace, cloud }),
+      ...createRoutes({ core, vertebra, workspace, cloud, business, ai }),
       qr,
     ],
     pages: loadPages(join(import.meta.dirname, '../../portal/public')),
@@ -88,6 +96,8 @@ export async function createApp(options: AppOptions) {
     vertebra,
     workspace,
     cloud,
+    business,
+    ai,
     /** Tareas de fondo. Un fallo en una no impide las demás. */
     async tick(): Promise<void> {
       const jobs = {
@@ -95,6 +105,7 @@ export async function createApp(options: AppOptions) {
         purge: () => core.privacy.purge(),
         remind: () => cloud.remind(),
         clean: () => cloud.clean(),
+        ...(options.allPlans ? { renew: () => core.billing.renewFree() } : {}),
       };
       for (const [job, run] of Object.entries(jobs)) {
         try {

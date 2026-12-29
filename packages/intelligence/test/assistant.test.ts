@@ -96,8 +96,8 @@ test('la conversación se guarda, se exporta, se borra y desaparece con la cuent
   assert.equal((await ai.exportMine(a.actor)).memories.length, 1);
   await ai.clear(a.actor, a.org);
   assert.deepEqual(await ai.history(a.actor, a.org), []);
-  await s.db.system((sql) =>
-    ai.handlers['account.deleted']?.({ data: { userId: a.id } } as never, sql),
-  );
+  await s.db.system(async (sql) => {
+    await ai.handlers['account.deleted']?.({ data: { userId: a.id } } as never, sql);
+  });
   assert.equal((await ai.exportMine(a.actor)).memories.length, 0);
 });

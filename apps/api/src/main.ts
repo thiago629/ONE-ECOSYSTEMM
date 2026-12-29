@@ -11,6 +11,7 @@ import { createLogger } from '@one/observability';
 import { createApp } from './app.ts';
 import { backup, lastBackupTime } from './backup.ts';
 import { seedDemo } from './demo.ts';
+import { localModel } from './local-model.ts';
 
 const config = loadConfig(process.env);
 const platform = loadPlatform(process.env, config);
@@ -71,7 +72,9 @@ const app = await createApp({
   origin: platform.origin,
   store: localStore(inData('files'), platform.encryptionKey ?? localKey()),
   mailer: localMail,
-  allPlans: desktop,
+  // Primera etapa: todo gratis. Los planes de pago llegarán en 2028.
+  allPlans: true,
+  ...(process.env.ONE_AI_MODEL ? { model: localModel(process.env.ONE_AI_MODEL) } : {}),
 });
 if (process.argv.includes('--demo')) {
   if (config.environment !== 'development') throw new Error('--demo solo vale en desarrollo.');

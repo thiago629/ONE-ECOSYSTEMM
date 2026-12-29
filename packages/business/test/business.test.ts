@@ -44,7 +44,10 @@ test('finanzas: rechaza importes y fechas que no valen; el equipo sin permiso no
     await assert.rejects(finance.add(a.actor, a.org, { ...expense, cents }), code('INVALID_INPUT'));
   for (const day of ['2027-02-30', 'ayer'])
     await assert.rejects(finance.add(a.actor, a.org, { ...expense, day }), code('INVALID_INPUT'));
-  await assert.rejects(finance.add(a.actor, a.org, { ...expense, kind: 'x' }), code('INVALID_INPUT'));
+  await assert.rejects(
+    finance.add(a.actor, a.org, { ...expense, kind: 'x' }),
+    code('INVALID_INPUT'),
+  );
   await assert.rejects(finance.summary(a.actor, a.org, '2027-13'), code('INVALID_INPUT'));
   const mate = await s.user('empleada');
   await s.core.orgs.invite(a.actor, a.org, { email: mate.email, role: 'member' });
@@ -54,12 +57,22 @@ test('finanzas: rechaza importes y fechas que no valen; el equipo sin permiso no
 
 test('clientes y ventas: buscar, avanzar de fase y aislamiento', async () => {
   const [a, b] = [await company('e'), await company('f')];
-  const { id } = await contacts.create(a.actor, a.org, { name: 'Ana Ruiz', email: 'ana@ejemplo.test' });
+  const { id } = await contacts.create(a.actor, a.org, {
+    name: 'Ana Ruiz',
+    email: 'ana@ejemplo.test',
+  });
   await contacts.create(a.actor, a.org, { name: 'Piezas Sur', kind: 'supplier' });
   assert.equal((await contacts.list(a.actor, a.org, 'ruiz')).length, 1);
   assert.equal((await contacts.list(a.actor, a.org, '%')).length, 0);
-  await assert.rejects(contacts.create(a.actor, a.org, { name: 'X', email: 'mal' }), code('INVALID_INPUT'));
-  const deal = await deals.create(a.actor, a.org, { title: 'Revisión', cents: 5000, contactId: id });
+  await assert.rejects(
+    contacts.create(a.actor, a.org, { name: 'X', email: 'mal' }),
+    code('INVALID_INPUT'),
+  );
+  const deal = await deals.create(a.actor, a.org, {
+    title: 'Revisión',
+    cents: 5000,
+    contactId: id,
+  });
   await deals.move(a.actor, a.org, deal.id, 'won');
   assert.deepEqual(
     (await deals.list(a.actor, a.org)).map((d) => [d.stage, d.contact]),

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +13,7 @@ import { createLogger } from '@one/observability';
 import { createApp } from '../src/app.ts';
 import { backup, lastBackupTime, restore } from '../src/backup.ts';
 import { DEMO, seedDemo } from '../src/demo.ts';
+import { localModel } from '../src/local-model.ts';
 
 const ORIGIN = 'http://localhost:9999';
 const directory = await mkdtemp(join(tmpdir(), 'one-api-'));
@@ -254,4 +256,72 @@ test('edición de escritorio: una organización nueva puede usarlo todo; en la n
     desktop.server.close();
     await own.close();
   }
+});
+
+test('escritorio completo por la API: asistente, búsqueda, módulos y exportación', async () => {
+  const { call } = await login();
+  const { body: org } = await call('POST', '/v1/orgs', { name: 'Escritorio' });
+  const at = `/v1/orgs/${org.id}`;
+  const say = (message: string) => call('POST', `${at}/assistant`, { message, offset: -60 });
+  const all =
+    'crea una tarea pedir ruedas mañana y apunta un gasto de 20 euros en gasolina y agenda una reunión con Marta mañana a las 10';
+  const { body: plan } = await say(all);
+  assert.equal(plan.actions.length, 3);
+  assert.equal((await call('GET', `${at}/tasks`)).body.length, 0);
+  for (const { id } of plan.actions)
+    assert.equal(
+      (await call('POST', `${at}/assistant/actions/${id}`, { approve: true, offset: -60 })).body
+        .status,
+      'done',
+    );
+  assert.equal((await call('GET', `${at}/finance`)).body.categories[0].category, 'Transporte');
+  for (const order of [
+    'crea un cliente llamado Ana Ruiz',
+    'crea un proyecto llamado Web',
+    'anota que la llave está en el cajón',
+    'he cobrado 50 euros por un arreglo',
+  ]) {
+    const { body } = await say(order);
+    const [action] = body.actions;
+    assert.ok(action, order);
+    await call('POST', `${at}/assistant/actions/${action.id}`, { approve: true });
+  }
+  const answers: [string, RegExp][] = [
+    ['qué tareas tengo', /Pedir ruedas/],
+    ['qué citas tengo mañana', /10:00 · Reunión con Marta/],
+    ['cómo van las finanzas', /50,00/],
+    ['busca el cliente Ana', /Ana Ruiz/],
+    ['dónde está la llave', /cajón/],
+    ['resumen del día', /Tareas pendientes: 1/],
+    ['qué robots hay en el taller', /No hay robots/],
+  ];
+  for (const [question, expected] of answers)
+    assert.match((await say(question)).body.reply, expected, question);
+  assert.ok(
+    (await call('GET', `${at}/search?q=ruiz`)).body.some(
+      (x: { kind: string }) => x.kind === 'Contacto',
+    ),
+  );
+  assert.deepEqual((await call('GET', `${at}/search?q=a`)).body, []);
+  assert.equal((await call('PUT', '/v1/me/modules', { modules: ['cloud'] })).status, 204);
+  assert.deepEqual((await call('GET', '/v1/me')).body.modules, ['cloud']);
+  await say('recuerda que uso guantes');
+  assert.equal((await call('GET', '/v1/me/export')).body.assistant.memories.length, 1);
+  assert.equal((await call('DELETE', `${at}/assistant`)).status, 204);
+  assert.equal((await call('GET', `${at}/assistant`)).body.length, 0);
+});
+
+test('modelo local: envía la petición a la máquina y avisa si falla', async () => {
+  const seen: string[] = [];
+  const fake = createServer((request, response) => {
+    seen.push(request.url ?? '');
+    response.statusCode = seen.length === 1 ? 200 : 500;
+    response.end('{"response":"hola"}');
+  });
+  await new Promise<void>((done) => fake.listen(0, '127.0.0.1', done));
+  const model = localModel('prueba', `http://127.0.0.1:${(fake.address() as AddressInfo).port}`);
+  assert.equal(await model('x'), 'hola');
+  await assert.rejects(model('x'));
+  assert.deepEqual(seen, ['/api/generate', '/api/generate']);
+  fake.close();
 });

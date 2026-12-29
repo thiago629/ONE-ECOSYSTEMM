@@ -194,7 +194,14 @@ test('módulos: cada persona elige los suyos', async () => {
   await s.core.preferences.setModules(a.actor, ['cloud', 'finance', 'cloud']);
   assert.deepEqual(await s.core.preferences.modules(a.actor), ['cloud', 'finance']);
   assert.equal(await s.core.preferences.modules(b.actor), null);
-  for (const bad of ['cloud', [1], ['<b>'], Array(40).fill('x').map((x, i) => x + 'a'.repeat(i))])
+  for (const bad of [
+    'cloud',
+    [1],
+    ['<b>'],
+    Array(40)
+      .fill('x')
+      .map((x, i) => x + 'a'.repeat(i)),
+  ])
     await assert.rejects(s.core.preferences.setModules(a.actor, bad), code('INVALID_INPUT'));
 });
 

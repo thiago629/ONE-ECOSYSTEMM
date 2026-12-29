@@ -56,7 +56,11 @@ test('duda ante lo que no conoce', () => {
 
 test('responde con frases de las fuentes y calla si no consta', () => {
   const sources = [
-    { title: 'Garantía', body: 'La garantía dura tres meses. El plazo empieza al entregar.', href: 'a' },
+    {
+      title: 'Garantía',
+      body: 'La garantía dura tres meses. El plazo empieza al entregar.',
+      href: 'a',
+    },
     { title: 'Horario', body: 'El taller abre a las nueve.', href: 'b' },
   ];
   const found = answerFrom('¿Cuánto dura la garantía?', sources);

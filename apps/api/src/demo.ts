@@ -9,6 +9,7 @@ export async function seedDemo({
   vertebra,
   workspace,
   cloud,
+  business,
 }: Awaited<ReturnType<typeof createApp>>): Promise<void> {
   const existing = await core.db.system((sql) =>
     sql('SELECT 1 FROM core.users WHERE email = $1', [DEMO.email]),
@@ -50,6 +51,37 @@ export async function seedDemo({
     answer: 'Los contactos de la base y del robot.',
   });
   await workspace.chat.createChannel(actor, org, 'general');
+  const { id: project } = await workspace.projects.create(actor, org, {
+    name: 'Reordenar el almacén (ejemplo)',
+  });
+  for (const title of ['Contar piezas (ejemplo)', 'Etiquetar cajas (ejemplo)'])
+    await workspace.tasks.create(actor, org, { title, projectId: project });
+  const { id: course } = await workspace.courses.create(actor, org, {
+    title: 'Primeros pasos en el taller (ejemplo)',
+    summary: 'Una lección corta para probar los cursos.',
+  });
+  await workspace.courses.addLesson(actor, org, course, {
+    title: 'Antes de abrir un robot',
+    body: 'Apaga el robot y desconecta la batería antes de tocar nada.',
+    question: '¿Qué se hace primero?',
+    options: ['Quitar los tornillos', 'Apagar y desconectar la batería'],
+    correct: 1,
+  });
+  const { id: client } = await business.contacts.create(actor, org, {
+    name: 'Clienta de ejemplo',
+    email: 'clienta@ejemplo.test',
+  });
+  await business.deals.create(actor, org, {
+    title: 'Revisión anual (ejemplo)',
+    cents: 9000,
+    contactId: client,
+  });
+  for (const [kind, concept, category, cents] of [
+    ['income', 'Reparación (ejemplo)', 'Ventas', 12_000],
+    ['expense', 'Baterías (ejemplo)', 'Material', 4550],
+    ['expense', 'Envío (ejemplo)', 'Transporte', 990],
+  ])
+    await business.finance.add(actor, org, { kind, concept, category, cents });
   const file = await cloud.files.upload(actor, org, {
     name: 'factura-ejemplo.txt',
     data: Buffer.from('Factura inventada, sin validez.'),

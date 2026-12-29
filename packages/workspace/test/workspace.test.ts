@@ -87,7 +87,7 @@ test('agenda: rechaza fechas imposibles y avisa si dos citas se cruzan', async (
 
 test('repaso espaciado: acertar aleja la tarjeta, fallar la acerca, y cada persona lleva su progreso', async () => {
   const c = await company('escuela');
-  const mate = await employee(c, 'alumna');
+  const mate = await employee(c, 'estudiante');
   const { id } = await w.learning.createCard(c.actor, c.org, { question: '¿2+2?', answer: '4' });
   const due = async (u = c) => (await w.learning.due(u.actor, c.org)).length;
   assert.equal((await w.learning.answer(c.actor, c.org, id, true)).intervalDays, 1);

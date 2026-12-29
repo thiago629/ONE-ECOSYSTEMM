@@ -9,7 +9,7 @@ export function createTasks({ access }: Core) {
     sql: Sql,
     actor: Actor,
     org: string,
-    input: { title: unknown; dueOn?: unknown },
+    input: { title: unknown; dueOn?: unknown; projectId?: unknown },
   ) {
     const dueOn = input.dueOn || null;
     if (
@@ -17,21 +17,36 @@ export function createTasks({ access }: Core) {
       (!/^\d{4}-\d{2}-\d{2}$/.test(String(dueOn)) || Number.isNaN(Date.parse(String(dueOn))))
     )
       throw invalid('La fecha no es válida.');
+    const project = input.projectId ? uuid(input.projectId) : null;
+    if (project) {
+      const known = await sql('SELECT 1 FROM workspace.projects WHERE id = $1', [project]);
+      if (known.length === 0) throw notFound();
+    }
     const [row] = await sql<{ id: string }>(
-      'INSERT INTO workspace.tasks(organization_id, title, due_on, created_by) VALUES ($1, $2, $3, $4) RETURNING id',
-      [org, text(input.title, 'Título', 200), dueOn, actor.userId],
+      'INSERT INTO workspace.tasks(organization_id, title, due_on, created_by, project_id) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [org, text(input.title, 'Título', 200), dueOn, actor.userId, project],
     );
     return { id: row?.id ?? '' };
   }
   return {
     insert,
-    create: (actor: Actor, org: string, input: { title: unknown; dueOn?: unknown }) =>
-      access.run(actor, org, 'workspace.write', (sql) => insert(sql, actor, org, input)),
+    create: (
+      actor: Actor,
+      org: string,
+      input: { title: unknown; dueOn?: unknown; projectId?: unknown },
+    ) => access.run(actor, org, 'workspace.write', (sql) => insert(sql, actor, org, input)),
     list: (actor: Actor, org: string) =>
       access.run(actor, org, 'workspace.read', (sql) =>
-        sql<{ id: string; title: string; status: string; dueOn: string | null }>(
-          `SELECT id, title, status, to_char(due_on, 'YYYY-MM-DD') AS "dueOn" FROM workspace.tasks
-           ORDER BY status = 'done', due_on NULLS LAST, seq LIMIT 200`,
+        sql<{
+          id: string;
+          title: string;
+          status: string;
+          dueOn: string | null;
+          project: string | null;
+        }>(
+          `SELECT t.id, t.title, t.status, to_char(t.due_on, 'YYYY-MM-DD') AS "dueOn", p.name AS project
+           FROM workspace.tasks t LEFT JOIN workspace.projects p ON p.id = t.project_id
+           ORDER BY t.status = 'done', t.due_on NULLS LAST, t.seq LIMIT 200`,
         ),
       ),
     setStatus: (actor: Actor, org: string, id: string, status: unknown) =>
@@ -41,6 +56,36 @@ export function createTasks({ access }: Core) {
         const rows = await sql(
           'UPDATE workspace.tasks SET status = $2 WHERE id = $1 RETURNING id',
           [uuid(id), status],
+        );
+        if (rows.length === 0) throw notFound();
+      }),
+  };
+}
+
+export function createProjects({ access }: Core) {
+  return {
+    create: (actor: Actor, org: string, input: { name: unknown }) =>
+      access.run(actor, org, 'workspace.write', async (sql) => {
+        const [row] = await sql<{ id: string }>(
+          'INSERT INTO workspace.projects(organization_id, name) VALUES ($1, $2) RETURNING id',
+          [org, text(input.name, 'Nombre', 200)],
+        );
+        return { id: row?.id ?? '' };
+      }),
+    list: (actor: Actor, org: string) =>
+      access.run(actor, org, 'workspace.read', (sql) =>
+        sql<{ id: string; name: string; closed: boolean; total: number; done: number }>(
+          `SELECT p.id, p.name, p.closed, count(t.id)::int AS total,
+             count(t.id) FILTER (WHERE t.status = 'done')::int AS done
+           FROM workspace.projects p LEFT JOIN workspace.tasks t ON t.project_id = p.id
+           GROUP BY p.id ORDER BY p.closed, p.seq DESC LIMIT 100`,
+        ),
+      ),
+    close: (actor: Actor, org: string, id: string, closed: boolean) =>
+      access.run(actor, org, 'workspace.write', async (sql) => {
+        const rows = await sql(
+          'UPDATE workspace.projects SET closed = $2 WHERE id = $1 RETURNING id',
+          [uuid(id), closed],
         );
         if (rows.length === 0) throw notFound();
       }),

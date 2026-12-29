@@ -158,6 +158,7 @@ export function createPrivacy(
           );
           await sql('DELETE FROM core.members WHERE user_id = $1', [id]);
           await sql('DELETE FROM core.notifications WHERE user_id = $1', [id]);
+          await sql('DELETE FROM core.preferences WHERE user_id = $1', [id]);
           await sql('DELETE FROM core.tokens WHERE user_id = $1', [id]);
           await sql('DELETE FROM core.invitations WHERE email = $1', [email]);
           await sql(

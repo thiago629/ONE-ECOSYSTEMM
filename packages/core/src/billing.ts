@@ -84,6 +84,15 @@ export function createBilling({ db, now }: Deps, access: Access) {
       });
     },
 
+    /** Mientras todo sea gratis, nadie pierde el acceso por el paso del tiempo. */
+    renewFree: () =>
+      db.system(async (sql) => {
+        await sql(
+          'UPDATE core.subscriptions SET ends_at = $1 WHERE ends_at < $2 AND canceled_at IS NULL',
+          [minutes(now(), 366 * DAY), minutes(now(), 30 * DAY)],
+        );
+      }),
+
     overview: (actor: Actor, org: string) =>
       access.run(actor, org, 'billing.read', async (sql) => {
         const plans = await sql(

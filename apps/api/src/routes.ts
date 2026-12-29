@@ -1,14 +1,19 @@
+import type { Business } from '@one/business';
 import { type Cloud, imagesToPdf, MAX_FILE } from '@one/cloud';
 import { type Core, CoreError } from '@one/core';
+import type { Intelligence } from '@one/intelligence';
 import type { Vertebra } from '@one/vertebra';
 import { renderCard, type Workspace } from '@one/workspace';
 import type { Context, Route } from './server.ts';
+import { optional } from './skills.ts';
 
 export interface Services {
   core: Core;
   vertebra: Vertebra;
   workspace: Workspace;
   cloud: Cloud;
+  business: Business;
+  ai: Intelligence;
 }
 type Run = (context: Context, org: string) => Promise<unknown>;
 
@@ -36,7 +41,9 @@ const fileName = (c: Context): string => {
   }
 };
 
-export function createRoutes({ core, vertebra: v, workspace: w, cloud }: Services): Route[] {
+export function createRoutes(services: Services): Route[] {
+  const { core, vertebra: v, workspace: w, cloud, business, ai } = services;
+  const { finance, contacts, deals } = business;
   const { accounts, orgs, billing, notifications, audit, files, privacy, admin } = core;
   const mine = (
     path: string,
@@ -88,15 +95,20 @@ export function createRoutes({ core, vertebra: v, workspace: w, cloud }: Service
       email: actor.email,
       isAdmin: actor.isAdmin,
       organizations: await orgs.list(actor),
+      modules: await core.preferences.modules(actor),
       unread: (await notifications.list(actor)).filter((n) => !n.readAt).length,
     })),
+    mine('PUT /v1/me/modules', (c) => core.preferences.setModules(c.actor, c.body.modules)),
     mine('PATCH /v1/me', (c) => accounts.rename(c.actor, c.body.name)),
     mine('POST /v1/me/password', (c) =>
       accounts.changePassword(c.actor, c.body.current, c.body.next),
     ),
     mine('GET /v1/me/sessions', (c) => accounts.listSessions(c.actor)),
     mine('DELETE /v1/me/sessions/:id', (c) => accounts.revokeSession(c.actor, id(c))),
-    mine('GET /v1/me/export', (c) => privacy.exportData(c.actor)),
+    mine('GET /v1/me/export', async (c) => ({
+      ...(await privacy.exportData(c.actor)),
+      assistant: await ai.exportMine(c.actor),
+    })),
     mine('POST /v1/me/deletion', async (c) => {
       await privacy.requestDeletion(c.actor, c.body.password);
       c.session(null);
@@ -195,6 +207,76 @@ export function createRoutes({ core, vertebra: v, workspace: w, cloud }: Service
     inOrg('GET /keys', (c, org) => w.developers.listKeys(c.actor, org)),
     inOrg('POST /keys', (c, org) => w.developers.createKey(c.actor, org, c.body.name)),
     inOrg('DELETE /keys/:id', (c, org) => w.developers.revokeKey(c.actor, org, id(c))),
+
+    // Proyectos, cursos, clientes, ventas y finanzas
+    inOrg('GET /projects', (c, org) => w.projects.list(c.actor, org), { key: true }),
+    inOrg('POST /projects', (c, org) => w.projects.create(c.actor, org, c.body as never)),
+    inOrg('PATCH /projects/:id', (c, org) =>
+      w.projects.close(c.actor, org, id(c), c.body.closed === true),
+    ),
+    inOrg('GET /courses', (c, org) => w.courses.list(c.actor, org)),
+    inOrg('POST /courses', (c, org) => w.courses.create(c.actor, org, c.body as never)),
+    inOrg('GET /courses/:id', (c, org) => w.courses.get(c.actor, org, id(c))),
+    inOrg('POST /courses/:id/lessons', (c, org) =>
+      w.courses.addLesson(c.actor, org, id(c), c.body as never),
+    ),
+    inOrg('POST /lessons/:id/answer', (c, org) =>
+      w.courses.answer(c.actor, org, id(c), c.body.option),
+    ),
+    inOrg('GET /contacts', (c, org) => contacts.list(c.actor, org, c.query.get('q') ?? ''), {
+      key: true,
+    }),
+    inOrg('POST /contacts', (c, org) => contacts.create(c.actor, org, c.body as never)),
+    inOrg('DELETE /contacts/:id', (c, org) => contacts.remove(c.actor, org, id(c))),
+    inOrg('GET /deals', (c, org) => deals.list(c.actor, org), { key: true }),
+    inOrg('POST /deals', (c, org) => deals.create(c.actor, org, c.body as never)),
+    inOrg('PATCH /deals/:id', (c, org) => deals.move(c.actor, org, id(c), c.body.stage)),
+    inOrg('GET /finance', (c, org) => finance.summary(c.actor, org, c.query.get('month'))),
+    inOrg('POST /finance', (c, org) => finance.add(c.actor, org, c.body as never)),
+    inOrg('PUT /finance/limits', (c, org) => finance.setLimit(c.actor, org, c.body as never)),
+    inOrg('DELETE /finance/:id', (c, org) => finance.remove(c.actor, org, id(c))),
+
+    // Asistente: motor propio, con memoria y acciones que esperan un sí
+    inOrg('GET /assistant', (c, org) => ai.history(c.actor, org)),
+    inOrg('POST /assistant', async (c, org) => {
+      await accounts.limit(`ai:${c.actor.userId}`, 40, 1);
+      return ai.chat(c.actor, org, c.body.message, c.body.offset);
+    }),
+    inOrg('DELETE /assistant', (c, org) => ai.clear(c.actor, org)),
+    inOrg('POST /assistant/actions/:id', (c, org) =>
+      ai.decide(c.actor, org, id(c), c.body.approve === true, Number(c.body.offset) || 0),
+    ),
+    inOrg('GET /memories', (c, org) => ai.memories(c.actor, org)),
+    inOrg('DELETE /memories/:id', (c, org) => ai.forget(c.actor, org, id(c))),
+
+    /** Búsqueda en todo lo que esa persona puede ver. */
+    inOrg('GET /search', async (c, org) => {
+      const q = (c.query.get('q') ?? '').trim().slice(0, 100);
+      if (q.length < 2) return [];
+      const has = (value: string) => value.toLowerCase().includes(q.toLowerCase());
+      const hit = (kind: string, title: string, href: string) => ({ kind, title, href });
+      const found = [
+        (await optional(v.shopRobots(c.actor, org, q), [])).map((r) =>
+          hit('Robot', `${r.brand} ${r.model}`, `taller/${r.id}`),
+        ),
+        (await w.notes.search(c.actor, org, q, 6)).map((n) =>
+          hit('Nota', n.title, `notas/${n.id}`),
+        ),
+        (await w.tasks.list(c.actor, org))
+          .filter((t) => has(t.title))
+          .map((t) => hit('Tarea', t.title, 'tareas')),
+        (await w.projects.list(c.actor, org))
+          .filter((p) => has(p.name))
+          .map((p) => hit('Proyecto', p.name, 'proyectos')),
+        (await optional(contacts.list(c.actor, org, q), [])).map((x) =>
+          hit('Contacto', x.name, 'clientes'),
+        ),
+        (await optional(cloud.files.search(c.actor, org, q), [])).map((f) =>
+          hit('Archivo', f.name, 'archivos'),
+        ),
+      ];
+      return found.flatMap((group) => group.slice(0, 6));
+    }),
 
     // ONE CLOUD
     open('GET /v1/public/shares/:id', (c) => cloud.files.openShare(id(c)), { file: true }),
