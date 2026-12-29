@@ -19,17 +19,19 @@ export function createSecondFactor(
     typeof code === 'string' ? code.replace(/[\s-]/g, '').toUpperCase().slice(0, 20) : '';
 
   return {
-    /** Cifra las claves guardadas antes de existir la caja fuerte. */
+    /** Cierra con la clave de ahora lo que estuviera sin cifrar o con la anterior. */
     async protect(): Promise<void> {
-      if (!vault.active) return;
       await db.system(async (sql) => {
         for (const { user_id, secret } of await sql(
-          "SELECT user_id, secret FROM core.second_factors WHERE secret NOT LIKE 'v1.%'",
-        ))
-          await sql('UPDATE core.second_factors SET secret = $2 WHERE user_id = $1', [
-            user_id,
-            vault.seal(secret, place(user_id)),
-          ]);
+          'SELECT user_id, secret FROM core.second_factors FOR UPDATE',
+        )) {
+          const renewed = vault.renew(secret, place(user_id));
+          if (renewed)
+            await sql('UPDATE core.second_factors SET secret = $2 WHERE user_id = $1', [
+              user_id,
+              renewed,
+            ]);
+        }
       });
     },
     /** Tras acertar la contraseña. `false` si el código no vale o ya se usó. */

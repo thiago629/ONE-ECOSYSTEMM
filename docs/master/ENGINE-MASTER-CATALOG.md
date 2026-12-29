@@ -6,7 +6,7 @@
 
 Un motor es un módulo, no un servidor. El estado dice lo que funciona hoy en un solo ordenador, no lo previsto.
 
-Estado: **57 hechos**, **17 a medias** y **15 pendientes**.
+Estado: **61 hechos**, **13 a medias** y **15 pendientes**.
 
 Origen: **A** propio · **B** propio sobre código abierto · **C** servicio externo integrado · **D** infraestructura alquilada · **E** investigación futura.
 
@@ -39,7 +39,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Analítica** `analytics` | Métricas agregadas de uso de los productos | hecho | — | 02 | A | events, privacy | Product Analytics, Productivity Analytics, Learning Analytics, Community Analytics, Developer Analytics |
 | **Integraciones** `integrations` | Conexiones controladas con servicios externos | parcial | Conectores con servicios concretos | 02 | A | api, secrets | Integration |
 | **Idiomas y regiones** `i18n` | Textos, fechas, números y monedas | pendiente | Traducir todos los textos | 02 | B | profile | Localization, Internationalization |
-| **Secretos** `secrets` | Acceso y rotación de credenciales con un gestor probado | parcial | Cambiar la clave de cifrado sin perder datos | 02 | C | config | Secrets Integration, Secrets Management, Key Management, Encryption Integration, Secrets Vault |
+| **Secretos** `secrets` | Acceso y rotación de credenciales con un gestor probado | hecho | — | 02 | C | config | Secrets Integration, Secrets Management, Key Management, Encryption Integration, Secrets Vault |
 
 ## 01 · AI & Intelligence
 
@@ -79,10 +79,10 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 
 | Motor | Qué hace | Estado | Qué falta | Fase | Origen | Necesita | Reúne |
 |---|---|---|---|---|---|---|---|
-| **Estado de seguridad** `sec-posture` | Controles, riesgos y pruebas de cumplimiento | parcial | Panel único de controles | 05 | A | audit, cloud-control | Security Posture, Security Policy, Security Analytics, Security Reporting, Risk Management, Compliance Evidence, Infrastructure Security |
+| **Estado de seguridad** `sec-posture` | Controles, riesgos y pruebas de cumplimiento | hecho | — | 05 | A | audit, cloud-control | Security Posture, Security Policy, Security Analytics, Security Reporting, Risk Management, Compliance Evidence, Infrastructure Security |
 | **Vulnerabilidades** `sec-vulns` | Dependencias, hallazgos y su corrección | parcial | Seguimiento de cada corrección | 05 | B | sec-posture | Vulnerability Management, Dependency Scanning, Software Supply Chain, Security Testing, Application Security, API Security |
 | **Detección** `sec-detection` | Accesos raros y eventos sospechosos | hecho | — | 05 | A | audit, auth | Threat Detection, Access Anomaly Detection, Session Risk, Device Trust, Identity Protection, Security Event Processing |
-| **Fraude y abuso** `sec-abuse` | Frena spam, fraude y uso automatizado | parcial | Límite por conexión detrás de un proxy | 05 | A | usage, sec-detection | Fraud Detection, Abuse Prevention |
+| **Fraude y abuso** `sec-abuse` | Frena spam, fraude y uso automatizado | hecho | — | 05 | A | usage, sec-detection | Fraud Detection, Abuse Prevention |
 | **Incidentes** `sec-incidents` | Organiza la respuesta y deja lecciones escritas | hecho | — | 05 | A | sec-detection, support | Incident Response |
 
 ## 04 · Productivity & Life
@@ -124,7 +124,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 
 | Motor | Qué hace | Estado | Qué falta | Fase | Origen | Necesita | Reúne |
 |---|---|---|---|---|---|---|---|
-| **Mensajería** `messaging` | Conversaciones, mensajes y estados reales de entrega | parcial | Estados de entrega | 08 | A | orgs, files, events | Communication Core, Conversation, Message Delivery, Message Status |
+| **Mensajería** `messaging` | Conversaciones, mensajes y estados reales de entrega | hecho | — | 08 | A | orgs, files, events | Communication Core, Conversation, Message Delivery, Message Status |
 | **Tiempo real** `realtime` | Conexiones, presencia con privacidad y reconexión | hecho | — | 08 | B | auth, tenancy | Connection Management, Presence |
 | **Canales y comunidades** `communities` | Grupos, canales, normas y roles | hecho | — | 08 | A | messaging | Channel, Group, Community |
 | **Voz y vídeo** `meetings` | Llamadas y reuniones con tecnología WebRTC | pendiente | Llamadas WebRTC y un servidor de paso | 08 | C | realtime, calendar | Voice, Video, Meeting, Screen Sharing |

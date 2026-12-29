@@ -38,7 +38,11 @@ test('informa de todos los fallos a la vez y no muestra los valores recibidos', 
 
 test('plataforma: en producción exige https y clave de cifrado, sin mostrar valores', () => {
   const local = loadConfig({});
-  assert.deepEqual(loadPlatform({}, local), { dataDir: '.data', origin: 'http://localhost:3000' });
+  assert.deepEqual(loadPlatform({}, local), {
+    dataDir: '.data',
+    origin: 'http://localhost:3000',
+    trustedProxies: 0,
+  });
   const live = loadConfig({ NODE_ENV: 'production' });
   assert.throws(
     () => loadPlatform({ PUBLIC_ORIGIN: 'http://a.test' }, live),
@@ -53,4 +57,17 @@ test('plataforma: en producción exige https y clave de cifrado, sin mostrar val
     live,
   );
   assert.equal(ok.encryptionKey?.length, 32);
+});
+
+test('clave anterior y servidores intermedios: se comprueban', () => {
+  const config = loadConfig({});
+  const good = loadPlatform(
+    { ENCRYPTION_KEY_PREVIOUS: 'ab'.repeat(32), TRUSTED_PROXIES: '2' },
+    config,
+  );
+  assert.equal(good.previousKey?.length, 32);
+  assert.equal(good.trustedProxies, 2);
+  assert.equal(loadPlatform({}, config).trustedProxies, 0);
+  for (const bad of [{ ENCRYPTION_KEY_PREVIOUS: 'corta' }, { TRUSTED_PROXIES: 'todos' }])
+    assert.throws(() => loadPlatform(bad, config), ConfigError);
 });

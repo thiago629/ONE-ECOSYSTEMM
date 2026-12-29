@@ -166,3 +166,52 @@ export function createAnalytics({ access, now }: Core) {
       ),
   };
 }
+
+/** Controles que el programa puede comprobar por sí mismo. No sustituye a una auditoría. */
+export function createPosture({ access, db, now, vault }: Core) {
+  return {
+    async list(actor: Actor, org: string, lastBackup: number) {
+      const [incidents] = await access.run(actor, org, 'security.manage', (sql) =>
+        sql<{ open: number }>(
+          "SELECT count(*)::int AS open FROM platform.incidents WHERE status = 'open'",
+        ),
+      );
+      const [people] = await db.system((sql) =>
+        sql<{ total: number; safe: number }>(
+          `SELECT count(*)::int AS total, count(f.user_id)::int AS safe FROM core.members m
+           LEFT JOIN core.second_factors f ON f.user_id = m.user_id AND f.enabled
+           WHERE m.organization_id = $1`,
+          [org],
+        ),
+      );
+      const [total, safe, open] = [people?.total ?? 0, people?.safe ?? 0, incidents?.open ?? 0];
+      const recent = now().getTime() - lastBackup < 48 * 60 * 60_000;
+      return [
+        {
+          id: 'second-factor',
+          name: 'Segundo factor',
+          ok: total > 0 && safe === total,
+          detail: `Lo usan ${safe} de ${total} personas`,
+        },
+        {
+          id: 'incidents',
+          name: 'Incidencias',
+          ok: open === 0,
+          detail: open === 0 ? 'Ninguna abierta' : `Abiertas: ${open}`,
+        },
+        {
+          id: 'encryption',
+          name: 'Archivos y secretos cifrados',
+          ok: vault.active,
+          detail: vault.active ? 'Con la clave de esta instalación' : 'Falta la clave de cifrado',
+        },
+        {
+          id: 'backup',
+          name: 'Copia de seguridad',
+          ok: recent,
+          detail: recent ? 'Hecha en los dos últimos días' : 'No hay ninguna reciente',
+        },
+      ];
+    },
+  };
+}

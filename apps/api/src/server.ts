@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { isIP } from 'node:net';
 import { type Actor, CoreError } from '@one/core';
 import { type HealthCheck, type Logger, runHealthChecks } from '@one/observability';
 import type { Listener } from './live.ts';
@@ -47,8 +48,17 @@ export interface ApiOptions {
   pages?: (path: string) => Page | undefined;
   /** Después de cada cambio que ha salido bien. */
   onChange?: (path: string, org: string | undefined) => void;
+  /** Servidores intermedios propios delante de este. Cada uno añade una dirección al final. */
+  trustedProxies?: number;
   authenticate?: (token: string) => Promise<Actor | null>;
   authenticateKey?: (secret: string) => Promise<{ actor: Actor; organizationId: string } | null>;
+}
+
+/** Se cuenta desde el final: lo que escriba quien llama queda antes y no se mira. */
+function addressOf(req: IncomingMessage, proxies: number): string {
+  const listed = String(req.headers['x-forwarded-for'] ?? '').split(',');
+  const claimed = proxies > 0 ? (listed.at(-proxies)?.trim() ?? '') : '';
+  return isIP(claimed) ? claimed : (req.socket.remoteAddress ?? '');
 }
 
 const COOKIE = 'one_session';
@@ -187,7 +197,7 @@ export function createApiServer(options: ApiOptions): Server {
         query: url.searchParams,
         body: route.rawLimit ? {} : parseJson(raw, req.headers['content-type'] ?? ''),
         header: (name) => String(req.headers[name] ?? ''),
-        ip: req.socket.remoteAddress ?? '',
+        ip: addressOf(req, options.trustedProxies ?? 0),
         session: (token) => {
           const life = token ? 60 * 60 * 24 * 30 : 0;
           const secure = origin.startsWith('https:') ? '; Secure' : '';

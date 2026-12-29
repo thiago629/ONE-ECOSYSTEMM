@@ -362,14 +362,16 @@ async function plans() {
   ];
 }
 
+const badge = (text, kind = '') => h('span', { class: `tag ${kind}` }, text);
 async function security(org) {
   const base = `/orgs/${org.id}`;
-  const [sessions, shares, keys, team, log] = await Promise.all([
+  const [sessions, shares, keys, team, log, controls] = await Promise.all([
     soft(get('/me/sessions')),
     soft(get(`${base}/shares`)),
     soft(get(`${base}/keys`)),
     soft(get(`${base}/members`)),
     soft(get(`${base}/audit`)),
+    soft(get(`${base}/posture`)),
   ]);
   const card = (name, data, href, note) =>
     h(
@@ -390,6 +392,19 @@ async function security(org) {
         card('Claves de API', keys, 'ajustes', 'Solo pueden leer'),
         card('Personas con acceso', team, 'equipo', 'Revisa sus puestos'),
       ),
+      !controls.failed &&
+        panel(
+          'Controles',
+          list(
+            controls,
+            (c) => [
+              grow(c.name, h('br'), small(c.detail)),
+              badge(c.ok ? 'Bien' : 'Revisar', c.ok ? 'good' : ''),
+            ],
+            '',
+          ),
+          small('Lo que el programa comprueba por sí mismo. No sustituye a una auditoría.'),
+        ),
       panel(
         'Actividad reciente',
         log.failed
@@ -408,7 +423,7 @@ async function security(org) {
         h(
           'p',
           { class: 'muted' },
-          'Segundo factor de acceso, inicio de sesión de empresa y una auditoría externa. Están en desarrollo: no guardes aquí nada que no puedas perder sin tener otra copia.',
+          'Inicio de sesión de empresa, antivirus y una auditoría externa. Están en desarrollo: no guardes aquí nada que no puedas perder sin tener otra copia.',
         ),
       ),
     ),

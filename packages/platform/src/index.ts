@@ -13,7 +13,7 @@ import {
   peopleHandlers,
 } from './people.ts';
 import { EVENTS } from './shared.ts';
-import { createAnalytics, createCertificates, createIncidents } from './trust.ts';
+import { createAnalytics, createCertificates, createIncidents, createPosture } from './trust.ts';
 import { createWebhooks, type Post } from './webhooks.ts';
 
 export { EVENTS } from './shared.ts';
@@ -55,6 +55,7 @@ export function createPlatform(
     goals: createGoals(core),
     certificates: createCertificates(core),
     incidents: createIncidents(core),
+    posture: createPosture(core),
     knowledge: createKnowledge(core),
     research: createResearch(core),
     assets: createAssets(core),

@@ -11,13 +11,39 @@ export interface BlobStore {
 }
 
 /** Disco local con cifrado AES-256-GCM. La clave del objeto se autentica: no se pueden intercambiar archivos. */
-export function localStore(directory: string, secret: Buffer): BlobStore {
-  if (secret.length !== 32) throw new Error('La clave de cifrado debe tener 32 bytes');
+export function localStore(
+  directory: string,
+  secret: Buffer,
+  previous?: Buffer,
+): BlobStore & { renew(): Promise<number> } {
+  if (secret.length !== 32 || (previous && previous.length !== 32))
+    throw new Error('La clave de cifrado debe tener 32 bytes');
   const path = (key: string): string => {
     if (!/^[0-9a-f-]{36}\/[0-9a-f]{64}$/.test(key)) throw new Error('Clave de archivo no válida');
     return join(directory, key);
   };
-  return {
+  const open = (key: string, raw: Buffer, secret: Buffer): Buffer => {
+    try {
+      const decipher = createDecipheriv('aes-256-gcm', secret, raw.subarray(0, 12), {
+        authTagLength: 16,
+      });
+      decipher.setAAD(Buffer.from(key)).setAuthTag(raw.subarray(12, 28));
+      return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]);
+    } catch {
+      throw new Error('El archivo guardado está dañado o la clave de cifrado no es la correcta');
+    }
+  };
+  /** El contenido y si estaba cerrado con la clave anterior. */
+  const read = async (key: string): Promise<{ data: Buffer; old: boolean }> => {
+    const raw = await readFile(path(key));
+    try {
+      return { data: open(key, raw, secret), old: false };
+    } catch (error) {
+      if (!previous) throw error;
+      return { data: open(key, raw, previous), old: true };
+    }
+  };
+  const store: BlobStore = {
     async put(key, data) {
       const iv = randomBytes(12);
       const cipher = createCipheriv('aes-256-gcm', secret, iv).setAAD(Buffer.from(key));
@@ -28,18 +54,7 @@ export function localStore(directory: string, secret: Buffer): BlobStore {
       await writeFile(temporary, Buffer.concat([iv, cipher.getAuthTag(), body]));
       await rename(temporary, path(key));
     },
-    async get(key) {
-      const raw = await readFile(path(key));
-      try {
-        const decipher = createDecipheriv('aes-256-gcm', secret, raw.subarray(0, 12), {
-          authTagLength: 16,
-        });
-        decipher.setAAD(Buffer.from(key)).setAuthTag(raw.subarray(12, 28));
-        return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]);
-      } catch {
-        throw new Error('El archivo guardado está dañado o la clave de cifrado no es la correcta');
-      }
-    },
+    get: async (key) => (await read(key)).data,
     remove: (key) => rm(path(key), { force: true }),
     async list() {
       const entries = await readdir(directory, { recursive: true, withFileTypes: true }).catch(
@@ -53,6 +68,20 @@ export function localStore(directory: string, secret: Buffer): BlobStore {
             modifiedAt: (await stat(join(entry.parentPath, entry.name))).mtime,
           })),
       );
+    },
+  };
+  return {
+    ...store,
+    /** Vuelve a cerrar con la clave de ahora lo que tuviera la anterior. Se puede repetir si se corta. */
+    async renew() {
+      let renewed = 0;
+      for (const { key } of await store.list()) {
+        const { data, old } = await read(key);
+        if (!old) continue;
+        await store.put(key, data);
+        renewed++;
+      }
+      return renewed;
     },
   };
 }

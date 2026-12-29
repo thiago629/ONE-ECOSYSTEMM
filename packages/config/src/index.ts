@@ -48,6 +48,10 @@ export interface PlatformConfig {
   origin: string;
   /** Falta solo fuera de producción: entonces se crea una clave local. */
   encryptionKey?: Buffer;
+  /** Solo mientras se cambia la clave: la que se usaba antes. */
+  previousKey?: Buffer;
+  /** Cuántos servidores intermedios propios hay delante. */
+  trustedProxies: number;
 }
 
 export function loadPlatform(
@@ -62,11 +66,18 @@ export function loadPlatform(
   const key = env.ENCRYPTION_KEY;
   if (key === undefined ? production : !/^[0-9a-f]{64}$/i.test(key))
     problems.push('ENCRYPTION_KEY debe tener 64 caracteres hexadecimales');
+  const previous = env.ENCRYPTION_KEY_PREVIOUS;
+  if (previous !== undefined && !/^[0-9a-f]{64}$/i.test(previous))
+    problems.push('ENCRYPTION_KEY_PREVIOUS debe tener 64 caracteres hexadecimales');
+  const proxies = env.TRUSTED_PROXIES ?? '0';
+  if (!/^[0-5]$/.test(proxies)) problems.push('TRUSTED_PROXIES debe ser un número de 0 a 5');
   if (problems.length > 0)
     throw new ConfigError(`Configuración no válida:\n- ${problems.join('\n- ')}`);
   return {
+    trustedProxies: Number(proxies),
     dataDir: env.DATA_DIR ?? '.data',
     origin,
     ...(key ? { encryptionKey: Buffer.from(key, 'hex') } : {}),
+    ...(previous ? { previousKey: Buffer.from(previous, 'hex') } : {}),
   };
 }

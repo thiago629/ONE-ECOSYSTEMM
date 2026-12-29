@@ -59,3 +59,16 @@ test('avisa al entrar desde un dispositivo nuevo o tras varios fallos', async ()
   await enter('Firefox/121.0');
   assert.equal((await notices()).length, 2);
 });
+
+test('cambiar la clave: lo cerrado con la anterior se abre y se vuelve a cerrar con la nueva', () => {
+  const [before, after] = [Buffer.alloc(32, 3), Buffer.alloc(32, 4)];
+  const old = createVault(before).seal('secreto', 'a');
+  const vault = createVault(after, before);
+  assert.equal(vault.open(old, 'a'), 'secreto');
+  const renewed = vault.renew(old, 'a') ?? '';
+  assert.equal(createVault(after).open(renewed, 'a'), 'secreto');
+  assert.equal(vault.renew(renewed, 'a'), null);
+  assert.equal(vault.open(vault.renew('ANTIGUO', 'a') ?? '', 'a'), 'ANTIGUO');
+  assert.equal(createVault().renew('ANTIGUO', 'a'), null);
+  assert.throws(() => createVault(after).renew(old, 'a'), /clave de cifrado/);
+});

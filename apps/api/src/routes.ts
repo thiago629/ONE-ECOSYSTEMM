@@ -18,6 +18,7 @@ export interface Services {
   ai: Intelligence;
   agents: Agents;
   platform: Platform;
+  backupTime?: (() => Promise<number>) | undefined;
   /** Dibuja un código QR. */
   drawCode: (text: string) => string;
 }
@@ -205,6 +206,8 @@ export function createRoutes(services: Services): Route[] {
     inOrg('PUT /channels/:id/rules', (c, org) =>
       w.chat.setRules(c.actor, org, id(c), c.body.rules),
     ),
+    inOrg('POST /channels/:id/seen', (c, org) => w.chat.seen(c.actor, org, id(c), c.body.seq)),
+    inOrg('GET /channels/:id/seen', (c, org) => w.chat.readers(c.actor, org, id(c))),
     inOrg('GET /channels/:id/summary', (c, org) => w.chat.summary(c.actor, org, id(c))),
     inOrg('GET /removed', (c, org) => w.chat.removedMine(c.actor, org)),
     inOrg('POST /messages/:id/appeal', (c, org) =>
@@ -477,6 +480,9 @@ export function createRoutes(services: Services): Route[] {
     inOrg('POST /certificates', (c, org) => p.certificates.issue(c.actor, org, c.body.course)),
     inOrg('POST /certificates/:id/revoke', (c, org) => p.certificates.revoke(c.actor, org, id(c))),
     open('GET /v1/public/certificates/:id', (c) => p.certificates.check(id(c))),
+    inOrg('GET /posture', async (c, org) =>
+      p.posture.list(c.actor, org, (await services.backupTime?.()) ?? 0),
+    ),
     inOrg('GET /incidents', (c, org) => p.incidents.list(c.actor, org)),
     inOrg('POST /incidents', (c, org) => p.incidents.open(c.actor, org, c.body)),
     inOrg('POST /incidents/:id/notes', (c, org) =>

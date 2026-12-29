@@ -37,6 +37,9 @@ export interface AppOptions {
   liveCheck?: number;
   /** Clave de 32 bytes para los secretos de la base de datos. */
   key?: Buffer;
+  /** La anterior, mientras se cambia. */
+  previousKey?: Buffer;
+  trustedProxies?: number;
   /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
   allPlans?: boolean;
   /** Cuándo se hizo la última copia, si las hay. */
@@ -59,7 +62,13 @@ export async function createApp(options: AppOptions) {
     ...agentMigrations,
     ...platformMigrations,
   ]);
-  const core = createCore({ db, mailer, ...(now ? { now } : {}), ...(key ? { key } : {}) });
+  const core = createCore({
+    db,
+    mailer,
+    ...(now ? { now } : {}),
+    ...(key ? { key } : {}),
+    ...(options.previousKey ? { previousKey: options.previousKey } : {}),
+  });
   for (const install of [installVertebra, installWorkspace, installCloud]) await install(core);
   const vertebra = createVertebra(core);
   const workspace = createWorkspace(core, model ? { model } : {});
@@ -165,7 +174,18 @@ export async function createApp(options: AppOptions) {
   };
   routes.push(
     ...(options.allPlans ? [createWithPlans, sandbox] : []),
-    ...createRoutes({ core, vertebra, workspace, cloud, business, ai, agents, platform, drawCode }),
+    ...createRoutes({
+      core,
+      vertebra,
+      workspace,
+      cloud,
+      business,
+      ai,
+      agents,
+      platform,
+      drawCode,
+      backupTime: options.backupTime,
+    }),
     qr,
     { path: 'GET /v1/openapi.json', open: true, run: async () => describeApi(routes, origin) },
   );
@@ -197,6 +217,7 @@ export async function createApp(options: AppOptions) {
     },
   });
   const server = createApiServer({
+    trustedProxies: options.trustedProxies ?? 0,
     logger,
     origin,
     checks: { database: async () => void (await db.system((sql) => sql('SELECT 1'))) },

@@ -69,13 +69,16 @@ async function localMail(mail: Mail): Promise<void> {
 }
 
 const key = platform.encryptionKey ?? localKey();
+const store = localStore(inData('files'), key, platform.previousKey);
 const db = await openDatabase(inData('database'));
 const app = await createApp({
   db,
   key,
   logger,
   origin: platform.origin,
-  store: localStore(inData('files'), key),
+  store,
+  trustedProxies: platform.trustedProxies,
+  ...(platform.previousKey ? { previousKey: platform.previousKey } : {}),
   mailer: localMail,
   // Primera etapa: todo gratis. Los planes de pago llegarán en 2028.
   allPlans: true,
@@ -86,6 +89,7 @@ const app = await createApp({
   ),
   ...(process.env.ONE_AI_MODEL ? { model: localModel(process.env.ONE_AI_MODEL) } : {}),
 });
+if (platform.previousKey) logger.info('clave de cifrado cambiada', { files: await store.renew() });
 if (process.argv.includes('--demo')) {
   if (config.environment !== 'development') throw new Error('--demo solo vale en desarrollo.');
   await seedDemo(app);

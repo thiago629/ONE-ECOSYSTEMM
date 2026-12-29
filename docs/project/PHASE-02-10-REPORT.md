@@ -53,7 +53,7 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 
 1. Revisión de seguridad completa y por una persona externa. Aquí solo hay pruebas propias de ataque.
 2. Servidor PostgreSQL, correo, alojamiento en la UE y antivirus.
-3. Límite de intentos por conexión adaptado al proxy que se use: hoy contaría a todos como uno.
+3. Poner en `TRUSTED_PROXIES` cuántos servidores intermedios propios hay delante, para que el límite de intentos cuente a cada persona.
 4. Aviso legal, privacidad y evaluación de riesgos de los datos.
-5. Poder cambiar la clave de cifrado. La clave del segundo factor y la de los webhooks ya se guardan cifradas con ella.
+5. Probar con datos reales de tamaño el cambio de la clave de cifrado (`ENCRYPTION_KEY_PREVIOUS`): solo se ha probado con pocos archivos.
 6. Guardar la clave de cifrado fuera del servidor. Sin ella, las copias de archivos no sirven.

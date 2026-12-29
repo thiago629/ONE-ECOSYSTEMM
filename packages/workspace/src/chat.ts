@@ -60,6 +60,33 @@ export function createChat({ access, now }: Core) {
         ),
       ),
 
+    /** Apunta hasta dónde ha leído. Nunca retrocede ni pasa del último mensaje. */
+    seen: (actor: Actor, org: string, channel: string, seq: unknown) =>
+      access.run(actor, org, 'workspace.read', async (sql) => {
+        if (!Number.isSafeInteger(seq) || Number(seq) < 0)
+          throw new CoreError('INVALID_INPUT', 'Mensaje no válido.');
+        const found = await sql('SELECT 1 FROM workspace.channels WHERE id = $1', [uuid(channel)]);
+        if (found.length === 0) throw notFound();
+        await sql(
+          `INSERT INTO workspace.channel_reads AS r (organization_id, channel_id, user_id, seq)
+           SELECT $1, $2, $3, least($4::bigint, coalesce(max(seq), 0))
+           FROM workspace.messages WHERE channel_id = $2
+           ON CONFLICT (channel_id, user_id) DO UPDATE SET seq = greatest(r.seq, excluded.seq)`,
+          [org, channel, actor.userId, seq],
+        );
+      }),
+
+    /** Hasta dónde ha leído cada una de las demás personas. */
+    readers: (actor: Actor, org: string, channel: string) =>
+      access.run(actor, org, 'workspace.read', (sql) =>
+        sql<{ name: string; seq: number }>(
+          `SELECT n.name, r.seq::int AS seq FROM workspace.channel_reads r
+           JOIN core.member_names() n ON n.user_id = r.user_id
+           WHERE r.channel_id = $1 AND r.user_id <> $2 ORDER BY n.name`,
+          [uuid(channel), actor.userId],
+        ),
+      ),
+
     /** Elige frases reales del canal. No redacta ni envía nada fuera. */
     summary: (actor: Actor, org: string, channel: string) =>
       access.run(actor, org, 'workspace.read', async (sql) => {
@@ -129,6 +156,18 @@ export function createChat({ access, now }: Core) {
         if (!found) throw notFound();
         if (found.author_id === actor.userId)
           throw new CoreError('FORBIDDEN', 'Tu apelación la tiene que decidir otra persona.');
+        // Quien retiró el mensaje no revisa su propia decisión, salvo que no haya nadie más.
+        const [conflict] = await sql(
+          `SELECT 1 FROM workspace.reports r WHERE r.message_id = $1 AND r.decision = 'remove' AND r.decided_by = $2
+             AND EXISTS (SELECT 1 FROM core.members m JOIN core.role_permissions p ON p.role = m.role
+               WHERE m.organization_id = $3 AND p.permission = 'workspace.moderate' AND m.user_id NOT IN ($2, $4))`,
+          [found.message_id, actor.userId, org, found.author_id],
+        );
+        if (conflict)
+          throw new CoreError(
+            'FORBIDDEN',
+            'Retiraste tú el mensaje: lo tiene que revisar otra persona.',
+          );
         await sql('UPDATE workspace.appeals SET decision = $2, decided_by = $3 WHERE id = $1', [
           id,
           decision,
@@ -168,6 +207,12 @@ export function createChat({ access, now }: Core) {
       access.run(actor, org, 'workspace.moderate', async (sql) => {
         if (decision !== 'keep' && decision !== 'remove')
           throw new CoreError('INVALID_INPUT', 'Elige mantener o retirar.');
+        const [own] = await sql(
+          'SELECT 1 FROM workspace.reports r JOIN workspace.messages m ON m.id = r.message_id WHERE r.id = $1 AND m.author_id = $2',
+          [uuid(id), actor.userId],
+        );
+        if (own)
+          throw new CoreError('FORBIDDEN', 'Es tu mensaje: lo tiene que decidir otra persona.');
         const [report] = await sql(
           'UPDATE workspace.reports SET decision = $2, decided_by = $3 WHERE id = $1 AND decision IS NULL RETURNING message_id',
           [uuid(id), decision, actor.userId],

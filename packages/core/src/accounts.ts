@@ -30,22 +30,20 @@ export function createAccounts(deps: Deps) {
   async function issue(sql: Sql, userId: string, purpose: string, life: number): Promise<string> {
     const token = newToken();
     await sql('DELETE FROM core.tokens WHERE user_id = $1 AND purpose = $2', [userId, purpose]);
-    await sql('INSERT INTO core.tokens VALUES ($1, $2, $3, $4)', [
-      hashToken(token),
-      userId,
-      purpose,
-      minutes(now(), life),
-    ]);
+    await sql(
+      'INSERT INTO core.tokens(hash, user_id, purpose, expires_at) VALUES ($1, $2, $3, $4)',
+      [hashToken(token), userId, purpose, minutes(now(), life)],
+    );
     return token;
   }
 
-  async function redeem(sql: Sql, token: unknown, purpose: string): Promise<string> {
+  async function redeem(sql: Sql, token: unknown, purpose: string) {
     const [row] = await sql(
-      'DELETE FROM core.tokens WHERE hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING user_id',
+      'DELETE FROM core.tokens WHERE hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING user_id, password_hash, name',
       [hashToken(token), purpose, now()],
     );
     if (!row) throw invalidToken();
-    return row.user_id;
+    return row as { user_id: string; password_hash: string | null; name: string | null };
   }
 
   /** Avisa dentro de la app de una entrada desde otro sitio o después de varios fallos. */
@@ -98,15 +96,22 @@ export function createAccounts(deps: Deps) {
       await limit(`register:${email}`, 5, 60);
       const token = await db.system(async (sql) => {
         const [created] = await sql(
-          `INSERT INTO core.users(email, password_hash, name, created_at) VALUES ($1, $2, $3, $4)
-           ON CONFLICT (email) DO UPDATE SET password_hash = $2, name = $3
+          `INSERT INTO core.users(email, name, created_at) VALUES ($1, $2, $3)
+           ON CONFLICT (email) DO UPDATE SET email = excluded.email
              WHERE core.users.status = 'pending'
            RETURNING id`,
-          [email, hash, name, now()],
+          [email, name, now()],
         );
         if (!created) return undefined;
         await audit(sql, { actor: created.id, action: 'account.registered' });
-        return issue(sql, created.id, 'verify', DAY);
+        // Registrarse otra vez no cambia nada de quien lo hizo antes: cada enlace trae lo suyo.
+        const token = newToken();
+        await sql(
+          `INSERT INTO core.tokens(hash, user_id, purpose, expires_at, password_hash, name)
+           VALUES ($1, $2, 'verify', $3, $4, $5)`,
+          [hashToken(token), created.id, minutes(now(), DAY), hash, name],
+        );
+        return token;
       });
       await mailer(
         token
@@ -117,10 +122,13 @@ export function createAccounts(deps: Deps) {
 
     async verifyEmail(token: unknown): Promise<void> {
       await db.system(async (sql) => {
-        const id = await redeem(sql, token, 'verify');
-        await sql("UPDATE core.users SET status = 'active' WHERE id = $1 AND status = 'pending'", [
-          id,
-        ]);
+        const { user_id: id, password_hash, name } = await redeem(sql, token, 'verify');
+        await sql(
+          `UPDATE core.users SET status = 'active', password_hash = coalesce($2, password_hash),
+             name = coalesce($3, name) WHERE id = $1 AND status = 'pending'`,
+          [id, password_hash, name],
+        );
+        await sql("DELETE FROM core.tokens WHERE user_id = $1 AND purpose = 'verify'", [id]);
         await audit(sql, { actor: id, action: 'account.verified' });
       });
     },
@@ -258,7 +266,7 @@ export function createAccounts(deps: Deps) {
     async recover(token: unknown, password: unknown): Promise<void> {
       const hash = await hashPassword(password);
       await db.system(async (sql) => {
-        const id = await redeem(sql, token, 'recover');
+        const { user_id: id } = await redeem(sql, token, 'recover');
         await sql('UPDATE core.users SET password_hash = $2 WHERE id = $1', [id, hash]);
         await sql('DELETE FROM core.sessions WHERE user_id = $1', [id]);
         await audit(sql, { actor: id, action: 'password.recovered' });

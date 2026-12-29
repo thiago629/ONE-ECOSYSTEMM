@@ -10,18 +10,20 @@ import { createLogger } from '@one/observability';
 import { createApp } from '../src/app.ts';
 import { backup, restore } from '../src/backup.ts';
 import { DEMO, seedDemo } from '../src/demo.ts';
+import { createApiServer, type Route } from '../src/server.ts';
 
 const directory = await mkdtemp(join(tmpdir(), 'one-extras-'));
 const db = await openDatabase();
 const origin = 'http://localhost:9996';
 const key = Buffer.alloc(32, 7);
 const sent: Record<string, string>[] = [];
+const logger = createLogger({ level: 'error', write: () => {} });
 const app = await createApp({
   db,
   key,
   origin,
   store: localStore(directory, key),
-  logger: createLogger({ level: 'error', write: () => {} }),
+  logger,
   mailer: async () => {},
   allPlans: true,
   liveCheck: 50,
@@ -160,4 +162,54 @@ test('la clave de los webhooks y la copia de la base se guardan cifradas', async
   await assert.rejects(restore(target, name, join(directory, 'a')), /clave de cifrado/);
   const { database } = await restore(target, name, join(directory, 'a'), vault);
   assert.equal(database.subarray(0, 2).toString('hex'), '1f8b');
+});
+
+test('leído por: cada persona avanza y nadie retrocede ni se adelanta', async () => {
+  const { id: channel } = await good('POST', `${at}/channels`, { name: 'Lecturas' });
+  await good('POST', `${at}/channels/${channel}/messages`, { body: 'Hola' });
+  const [message] = await good('GET', `${at}/channels/${channel}/messages`);
+  const seen = `${at}/channels/${channel}/seen`;
+  await good('POST', seen, { seq: 1e9 });
+  await good('POST', seen, { seq: 0 });
+  // Quien pregunta no se ve a sí mismo.
+  assert.deepEqual(await good('GET', seen), []);
+  const [row] = await db.system((sql) =>
+    sql('SELECT seq::int AS seq FROM workspace.channel_reads WHERE channel_id = $1', [channel]),
+  );
+  assert.equal(row?.seq, message.seq);
+  assert.equal((await call('POST', seen, { seq: 'x' })).status, 400);
+  const other = '00000000-0000-4000-8000-000000000000';
+  assert.equal((await call('POST', `${at}/channels/${other}/seen`, { seq: 1 })).status, 404);
+});
+
+test('estado de seguridad: dice lo que hay de verdad', async () => {
+  const controls = await good('GET', `${at}/posture`);
+  const of = (id: string) => controls.find((c: { id: string }) => c.id === id);
+  assert.equal(of('encryption').ok, true);
+  assert.equal(of('second-factor').ok, false);
+  assert.equal(of('backup').ok, false);
+  assert.equal(of('incidents').ok, true);
+  await good('POST', `${at}/incidents`, { title: 'Prueba', severity: 'low' });
+  const after = await good('GET', `${at}/posture`);
+  assert.equal(after.find((c: { id: string }) => c.id === 'incidents').ok, false);
+});
+
+test('detrás de un proxy, el límite de intentos es por persona y no se puede falsear', async () => {
+  const reply: Route = { path: 'GET /v1/quien', open: true, run: async (c) => c.ip };
+  const ask = async (trustedProxies: number, from: string) => {
+    const server = createApiServer({ logger, checks: {}, routes: [reply], trustedProxies });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const { port } = server.address() as AddressInfo;
+    const answer = await fetch(`http://127.0.0.1:${port}/v1/quien`, {
+      headers: { 'x-forwarded-for': from, connection: 'close' },
+    });
+    server.close();
+    return answer.json();
+  };
+  // Lo que añade quien ataca queda a la izquierda; solo cuenta lo que pone el proxy.
+  assert.equal(await ask(1, '10.0.0.1, 203.0.113.9'), '203.0.113.9');
+  assert.equal(await ask(2, '10.0.0.1, 203.0.113.9, 192.0.2.1'), '203.0.113.9');
+  assert.equal(await ask(1, 'mentira'), '127.0.0.1');
+  assert.equal(await ask(2, '203.0.113.9'), '127.0.0.1');
+  assert.equal(await ask(0, '203.0.113.9'), '127.0.0.1');
 });

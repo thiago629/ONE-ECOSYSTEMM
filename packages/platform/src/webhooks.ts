@@ -15,6 +15,11 @@ export const sign = (secret: string, id: string, timestamp: number, body: string
     .update(`${id}.${timestamp}.${body}`)
     .digest('base64')}`;
 
+/** Quien lo creó sigue dentro y con permiso. Si no, no sale nada. */
+const ALLOWED = `EXISTS (SELECT 1 FROM core.members m JOIN core.role_permissions p ON p.role = m.role
+  JOIN core.users u ON u.id = m.user_id AND u.status = 'active'
+  WHERE m.organization_id = w.organization_id AND m.user_id = w.created_by AND p.permission = 'developer.manage')`;
+
 export function createWebhooks(core: Core, post: Post) {
   const { access, db, now, vault } = core;
   const place = (org: string) => `webhook:${org}`;
@@ -41,17 +46,16 @@ export function createWebhooks(core: Core, post: Post) {
     );
 
   return {
-    /** Cifra las claves guardadas antes de existir la caja fuerte. */
+    /** Cierra con la clave de ahora lo que estuviera sin cifrar o con la anterior. */
     async protect(): Promise<void> {
-      if (!vault.active) return;
       await db.system(async (sql) => {
         for (const { id, org, secret } of await sql(
-          "SELECT id, organization_id AS org, secret FROM platform.webhooks WHERE secret NOT LIKE 'v1.%'",
-        ))
-          await sql('UPDATE platform.webhooks SET secret = $2 WHERE id = $1', [
-            id,
-            vault.seal(secret, place(org)),
-          ]);
+          'SELECT id, organization_id AS org, secret FROM platform.webhooks FOR UPDATE',
+        )) {
+          const renewed = vault.renew(secret, place(org));
+          if (renewed)
+            await sql('UPDATE platform.webhooks SET secret = $2 WHERE id = $1', [id, renewed]);
+        }
       });
     },
     async create(actor: Actor, org: string, input: { url?: unknown; events?: unknown }) {
@@ -125,7 +129,8 @@ export function createWebhooks(core: Core, post: Post) {
 
     async onEvent(event: CoreEvent, sql: Sql): Promise<void> {
       const hooks = await sql(
-        'SELECT id, organization_id AS org FROM platform.webhooks WHERE organization_id = $1 AND enabled AND $2 = ANY(events)',
+        `SELECT w.id, w.organization_id AS org FROM platform.webhooks w
+         WHERE w.organization_id = $1 AND w.enabled AND $2 = ANY(w.events) AND ${ALLOWED}`,
         [event.organizationId, event.type],
       );
       for (const hook of hooks)
@@ -141,7 +146,7 @@ export function createWebhooks(core: Core, post: Post) {
           `SELECT d.id, d.body, d.attempts, w.url, w.secret, w.organization_id AS org, w.id AS hook, w.created_by AS author
            FROM platform.deliveries d JOIN platform.webhooks w ON w.id = d.webhook_id
              JOIN core.organizations o ON o.id = d.organization_id AND o.status = 'active'
-           WHERE d.status = 'pending' AND w.enabled AND d.next_at <= $1 ORDER BY d.seq LIMIT 20`,
+           WHERE d.status = 'pending' AND w.enabled AND ${ALLOWED} AND d.next_at <= $1 ORDER BY d.seq LIMIT 20`,
           [now()],
         );
       });

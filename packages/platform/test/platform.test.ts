@@ -431,3 +431,23 @@ test('al borrar una cuenta desaparecen sus datos personales; antes se pueden exp
   const after = await p.exportMine(m.actor);
   assert.deepEqual([after.goals.length, after.messages.length], [0, 0]);
 });
+
+test('webhooks: al perder el permiso quien lo creó, no sale nada más', async () => {
+  const a = await company('saliente');
+  const m = await join(a.org, a.actor, 'quesale', 'admin');
+  await p.webhooks.create(m.actor, a.org, {
+    url: 'https://destino.example/entrada',
+    events: ['task.created'],
+  });
+  await addTask(a.actor, a.org, 'Antes');
+  await s.core.events.process(p.handlers);
+  sent.length = 0;
+  await s.db.system((sql) =>
+    sql("UPDATE core.members SET role = 'member' WHERE user_id = $1", [m.actor.userId]),
+  );
+  await p.webhooks.work();
+  await addTask(a.actor, a.org, 'Después');
+  await s.core.events.process(p.handlers);
+  await p.webhooks.work();
+  assert.equal(sent.length, 0);
+});

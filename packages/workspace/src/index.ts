@@ -17,6 +17,7 @@ export const workspaceMigrations: Migration[] = [
   '001_workspace',
   '002_projects_courses',
   '003_repeats_appeals',
+  '004_reads',
 ].map((id) => ({
   id: `workspace/${id}`,
   sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),

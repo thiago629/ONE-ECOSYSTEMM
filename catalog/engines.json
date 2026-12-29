@@ -366,8 +366,8 @@
       "Encryption Integration",
       "Secrets Vault"
     ],
-    "state": "parcial",
-    "missing": "Cambiar la clave de cifrado sin perder datos"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ai-core",
@@ -714,8 +714,8 @@
       "Compliance Evidence",
       "Infrastructure Security"
     ],
-    "state": "parcial",
-    "missing": "Panel único de controles"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "sec-vulns",
@@ -764,8 +764,8 @@
     "does": "Frena spam, fraude y uso automatizado",
     "needs": ["usage", "sec-detection"],
     "absorbs": ["Fraud Detection", "Abuse Prevention"],
-    "state": "parcial",
-    "missing": "Límite por conexión detrás de un proxy"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "sec-incidents",
@@ -1061,8 +1061,8 @@
     "does": "Conversaciones, mensajes y estados reales de entrega",
     "needs": ["orgs", "files", "events"],
     "absorbs": ["Communication Core", "Conversation", "Message Delivery", "Message Status"],
-    "state": "parcial",
-    "missing": "Estados de entrega"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "realtime",

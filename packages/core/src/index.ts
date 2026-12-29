@@ -28,6 +28,7 @@ export const coreMigrations: Migration[] = [
   '002_preferences',
   '003_second_factor',
   '004_devices',
+  '005_registration',
 ].map((id) => ({
   id: `core/${id}`,
   sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),
@@ -39,9 +40,11 @@ export function createCore(options: {
   now?: () => Date;
   /** 32 bytes. Cifra los secretos que se guardan en la base. */
   key?: Buffer;
+  /** La clave anterior, mientras se cambia por la nueva. */
+  previousKey?: Buffer;
 }) {
-  const { key, ...given } = options;
-  const deps: Deps = { now: () => new Date(), ...given, vault: createVault(key) };
+  const { key, previousKey, ...given } = options;
+  const deps: Deps = { now: () => new Date(), ...given, vault: createVault(key, previousKey) };
   const access = createAccess(deps.db);
   const events = createEvents(deps);
   const accounts = createAccounts(deps);

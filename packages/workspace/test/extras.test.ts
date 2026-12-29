@@ -113,10 +113,24 @@ test('canales: normas, resumen sin inventar y apelación que decide otra persona
   const own = await w.chat.send(ana, org, channel, 'Mensaje de Ana');
   await w.chat.report(luis.actor, org, own.id, 'Prueba');
   const [again] = await w.chat.reports(ana, org);
-  await w.chat.decide(ana, org, again?.id ?? '', 'remove');
+  await assert.rejects(w.chat.decide(ana, org, again?.id ?? '', 'keep'), code('FORBIDDEN'));
+  const eva = await s.user('eva');
+  await s.core.orgs.invite(ana, org, { email: eva.email, role: 'manager' });
+  await s.core.orgs.accept(eva.actor, s.lastToken(eva.email));
+  await w.chat.decide(eva.actor, org, again?.id ?? '', 'remove');
   await w.chat.appeal(ana, org, own.id, 'Es mío');
   const [mine] = await w.chat.appeals(ana, org);
   await assert.rejects(w.chat.resolve(ana, org, mine?.id ?? '', 'accept'), code('FORBIDDEN'));
+
+  // Quien retira no revisa su propia decisión si hay otra persona que pueda hacerlo.
+  const next = await w.chat.send(luis.actor, org, channel, 'Otro mensaje');
+  await w.chat.report(luis.actor, org, next.id, 'Prueba');
+  const [third] = await w.chat.reports(ana, org);
+  await w.chat.decide(ana, org, third?.id ?? '', 'remove');
+  await w.chat.appeal(luis.actor, org, next.id, 'Vale');
+  const last = (await w.chat.appeals(ana, org)).find((a) => a.reason === 'Vale')?.id ?? '';
+  await assert.rejects(w.chat.resolve(ana, org, last, 'accept'), code('FORBIDDEN'));
+  await w.chat.resolve(eva.actor, org, last, 'accept');
 });
 
 test('tutor: da una pista de la lección y reconoce cuando no la tiene', async () => {

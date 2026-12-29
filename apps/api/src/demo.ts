@@ -17,7 +17,11 @@ export async function seedDemo({
   if (existing.length > 0) return;
   await core.accounts.register({ ...DEMO, name: 'Persona de ejemplo' });
   await core.db.system((sql) =>
-    sql("UPDATE core.users SET status = 'active', is_admin = true WHERE email = $1", [DEMO.email]),
+    sql(
+      `UPDATE core.users u SET status = 'active', is_admin = true, password_hash = t.password_hash
+       FROM core.tokens t WHERE t.user_id = u.id AND u.email = $1`,
+      [DEMO.email],
+    ),
   );
   const { token } = await core.accounts.login(DEMO);
   const actor = (await core.accounts.authenticate(token)) as Actor;

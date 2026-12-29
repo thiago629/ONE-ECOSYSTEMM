@@ -753,6 +753,7 @@ async function chat(org, id, { go }) {
     'aria-live': 'polite',
     'aria-label': `Mensajes de ${channel.name}`,
   });
+  const readers = h('p', { class: 'small muted' });
   let since = 0;
   const more = async () => {
     const news = (await get(`${base}/channels/${channel.id}/messages?since=${since}`)).filter(
@@ -782,7 +783,13 @@ async function chat(org, id, { go }) {
         ),
       );
     }
-    if (news.length > 0) box.scrollTop = box.scrollHeight;
+    const seen = `${base}/channels/${channel.id}/seen`;
+    if (news.length > 0) {
+      box.scrollTop = box.scrollHeight;
+      if (!document.hidden) await api('POST', seen, { seq: since });
+    }
+    const names = (await get(seen)).filter((r) => r.seq >= since).map((r) => r.name);
+    readers.textContent = since > 0 && names.length > 0 ? `Leído por ${names.join(', ')}` : '';
   };
   await more();
   onLive(org.id, 'channels', box, more);
@@ -812,6 +819,7 @@ async function chat(org, id, { go }) {
     ),
     stack(
       box,
+      readers,
       form(
         [['body', 'Mensaje', { maxlength: 4000, autocomplete: 'off' }]],
         'Enviar',
