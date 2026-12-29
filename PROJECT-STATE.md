@@ -29,7 +29,7 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
-- 29-12-2026: segundo factor, paquete `platform` con quince motores, OpenAPI, cliente de JavaScript, rotación de copias y trece pantallas. 174 pruebas pasan. Cobertura: 95 % de líneas, 85 % de ramas, 86 % de funciones. Pantallas nuevas abiertas a 1280 y 375 px. Sin probar: un webhook contra un servidor real de internet y una aplicación de códigos en un teléfono. Sin publicar.
+- 29-12-2026: segundo factor, paquete `platform` con quince motores, OpenAPI, cliente de JavaScript, rotación de copias y trece pantallas. 174 pruebas pasan. Cobertura: 95 % de líneas, 85 % de ramas, 86 % de funciones. Pantallas nuevas abiertas a 1280 y 375 px. Sin probar: un webhook contra un servidor real de internet y una aplicación de códigos en un teléfono. El programa de Windows nuevo abre los datos de la versión publicada y los conserva. Sin publicar.
 - 29-12-2026: web nueva y programa para Windows publicados en Vercel; archivos y huella comprobados desde internet. Corregido el texto que se pisaba con el robot en ventanas casi cuadradas.
 - 29-12-2026: motor de agentes, investigación web con fuentes, oficina ONE HQ y logo nuevo en todo. 144 pruebas; en una prueba real, 76 trabajos terminados sin fallos y 14 consultas a internet. Sin probar: Brave con clave, un modelo real de Ollama y funcionamiento continuo durante días.
 - 29-12-2026: escritorio digital nuevo, asistente propio, clientes, ventas, finanzas, proyectos, cursos, editor de imagen, presentaciones y página de planes. 115 pruebas; 32 pantallas revisadas en móvil y las principales en ordenador. Web y descarga actualizadas en Vercel.
