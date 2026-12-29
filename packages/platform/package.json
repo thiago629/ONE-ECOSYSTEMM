@@ -5,6 +5,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
+    "@one/agents": "0.1.0",
     "@one/core": "0.1.0",
     "@one/database": "0.1.0"
   }

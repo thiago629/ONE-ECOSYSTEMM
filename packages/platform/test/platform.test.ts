@@ -395,7 +395,10 @@ test('metas y hábitos: privados y con racha real', async () => {
 
 test('incidencias: no se cierran sin escribir qué se aprendió', async () => {
   const a = await company('susto');
-  const { id } = await p.incidents.open(a.actor, a.org, { title: 'Portátil perdido', severity: 'high' });
+  const { id } = await p.incidents.open(a.actor, a.org, {
+    title: 'Portátil perdido',
+    severity: 'high',
+  });
   await p.incidents.note(a.actor, a.org, id, 'Sesiones cerradas');
   await assert.rejects(p.incidents.close(a.actor, a.org, id, ''), code('INVALID_INPUT'));
   await p.incidents.close(a.actor, a.org, id, 'Cifrar los portátiles');
@@ -423,9 +426,7 @@ test('al borrar una cuenta desaparecen sus datos personales; antes se pueden exp
   await p.directs.send(m.actor, a.org, a.id, 'privado');
   const mine = await p.exportMine(m.actor);
   assert.deepEqual([mine.goals.length, mine.messages.length], [1, 1]);
-  await s.db.system((sql) =>
-    s.core.events.emit(sql, 'account.deleted', { userId: m.id }),
-  );
+  await s.db.system((sql) => s.core.events.emit(sql, 'account.deleted', { userId: m.id }));
   await turn();
   const after = await p.exportMine(m.actor);
   assert.deepEqual([after.goals.length, after.messages.length], [0, 0]);

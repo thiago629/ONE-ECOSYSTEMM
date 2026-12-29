@@ -21,10 +21,12 @@ export { CoreError, forbidden, notFound, text, uuid } from './errors.ts';
 export type { CoreEvent, EventHandler } from './events.ts';
 export { type Actor, audit, DAY, type Mail, minutes } from './shared.ts';
 
-export const coreMigrations: Migration[] = ['001_core', '002_preferences'].map((id) => ({
-  id: `core/${id}`,
-  sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),
-}));
+export const coreMigrations: Migration[] = ['001_core', '002_preferences', '003_second_factor'].map(
+  (id) => ({
+    id: `core/${id}`,
+    sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),
+  }),
+);
 
 export function createCore(options: {
   db: Database;

@@ -34,8 +34,7 @@ test('los códigos coinciden con los ejemplos oficiales del RFC 6238', () => {
 
 test('con segundo factor, la contraseña sola no basta y un código no vale dos veces', async () => {
   const u = await protect('doble');
-  const login = (extra: object) =>
-    accounts.login({ email: u.email, password: PASSWORD, ...extra });
+  const login = (extra: object) => accounts.login({ email: u.email, password: PASSWORD, ...extra });
   await assert.rejects(login({}), code('CODE_REQUIRED'));
   await assert.rejects(login({ code: '000000' }), code('INVALID_LOGIN'));
   // Con la contraseña mal no se dice si hay segundo factor.
@@ -52,8 +51,7 @@ test('cada código de recuperación sirve una vez; al apagarlo, vuelve a bastar 
   const u = await protect('rescate');
   assert.equal(new Set(u.recoveryCodes).size, 8);
   const [first] = u.recoveryCodes;
-  const login = (extra: object) =>
-    accounts.login({ email: u.email, password: PASSWORD, ...extra });
+  const login = (extra: object) => accounts.login({ email: u.email, password: PASSWORD, ...extra });
   assert.ok((await login({ code: first })).token);
   await assert.rejects(login({ code: first }), code('INVALID_LOGIN'));
   assert.deepEqual(await accounts.secondFactor.status(u.actor), { enabled: true, left: 7 });

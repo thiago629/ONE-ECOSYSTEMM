@@ -1,6 +1,7 @@
 import type { Sql } from '@one/database';
 import { checkPassword, hashPassword, hashToken, newToken } from './crypto.ts';
 import { CoreError, email as cleanEmail, notFound, text, uuid } from './errors.ts';
+import { createSecondFactor } from './second-factor.ts';
 import { type Actor, audit, DAY, type Deps, minutes } from './shared.ts';
 
 const SESSION_DAYS = 30;
@@ -54,9 +55,12 @@ export function createAccounts({ db, mailer, now }: Deps) {
     if (!(await checkPassword(password, user?.password_hash ?? null))) throw invalidLogin();
   }
 
+  const secondFactor = createSecondFactor({ db, mailer, now }, confirmPassword, limit);
+
   return {
     limit,
     confirmPassword,
+    secondFactor,
 
     /** Responde igual exista o no la cuenta. */
     async register(input: { email: unknown; password: unknown; name: unknown }): Promise<void> {
@@ -93,7 +97,7 @@ export function createAccounts({ db, mailer, now }: Deps) {
       });
     },
 
-    async login(input: { email: unknown; password: unknown; userAgent?: string }) {
+    async login(input: { email: unknown; password: unknown; code?: unknown; userAgent?: string }) {
       const email = cleanEmail(input.email);
       await limit(`login:${email}`, 10, 15);
       const [user] = await db.system((sql) =>
@@ -103,6 +107,10 @@ export function createAccounts({ db, mailer, now }: Deps) {
       if (!user || !correct || !['active', 'deletion_requested'].includes(user.status)) {
         if (user) await db.system((sql) => audit(sql, { actor: user.id, action: 'login.failed' }));
         throw invalidLogin();
+      }
+      if (!(await secondFactor.pass(user.id, input.code))) {
+        await db.system((sql) => audit(sql, { actor: user.id, action: 'login.failed' }));
+        throw new CoreError('INVALID_LOGIN', 'El código no es correcto o ya se ha usado.');
       }
       const token = newToken();
       const restored = user.status === 'deletion_requested';
