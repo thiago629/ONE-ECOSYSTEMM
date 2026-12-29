@@ -1,0 +1,5 @@
+{
+  "files": { "includes": ["**", "!**/node_modules", "!**/coverage", "!MASTER-PROMPTS"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } }
+}

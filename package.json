@@ -1,0 +1,28 @@
+{
+  "name": "one-ecosystem",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "start": "node --env-file-if-exists=.env apps/api/src/main.ts",
+    "test": "node --test \"packages/*/test/*.test.ts\" \"apps/*/test/*.test.ts\" \"tests/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 --test-coverage-exclude=\"**/*.test.ts\" \"packages/*/test/*.test.ts\" \"apps/*/test/*.test.ts\" \"tests/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "catalog": "node scripts/catalog.ts --write",
+    "check:repo": "node scripts/check-repo.ts",
+    "check": "npm run lint && npm run typecheck && npm run check:repo && npm run test:coverage"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

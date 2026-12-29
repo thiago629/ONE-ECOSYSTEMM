@@ -1,0 +1,1 @@
+{ "name": "@one/api", "version": "0.1.0", "private": true, "type": "module", "dependencies": { "@one/config": "0.1.0", "@one/observability": "0.1.0" } }
