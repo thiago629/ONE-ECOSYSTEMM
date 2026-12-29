@@ -1,0 +1,43 @@
+# Decisiones técnicas
+
+Fecha: 29-12-2026. **Provisionales** hasta que las apruebe el fundador. Las versiones y licencias se consultaron en npm ese día.
+
+## 1. Un repositorio y un monolito modular
+
+**Por qué:** un equipo mínimo no puede operar decenas de servicios. **A cambio:** hay que vigilar las fronteras, y lo hace un programa. **Descartado:** microservicios y varios repositorios, por coste y complejidad. **Salida:** cada módulo tiene interfaz propia y se puede extraer.
+
+## 2. TypeScript sobre Node.js 24
+
+**Por qué:** un solo lenguaje para servidor y web, y Node ejecuta TypeScript directamente, sin paso de compilación. **A cambio:** solo se admite TypeScript «borrable» (sin `enum`). **Descartado:** Go, por sumar otro lenguaje; Python queda para entrenamiento de IA si hace falta.
+
+## 3. PostgreSQL
+
+**Por qué:** relaciones, transacciones, seguridad por filas, búsqueda de texto y vectores (extensión pgvector) en un solo sistema. **Descartado por ahora:** Redis, Kafka, bases vectoriales y de grafos, hasta que una medición los pida. **Desarrollo:** PGlite (Apache-2.0) ejecuta PostgreSQL sin instalar nada. **A comprobar en la fase 02:** que PGlite sirva para probar la seguridad por filas; si no, PostgreSQL real en CI.
+
+## 4. REST antes que GraphQL
+
+**Por qué:** más sencillo de proteger, documentar y ofrecer fuera. **Descartado:** GraphQL, porque aún no hay clientes con consultas variadas.
+
+## 5. Autenticación: decidir al empezar la fase 02
+
+Opciones: una biblioteca abierta y mantenida dentro de nuestro servidor, o un servicio externo. **Preferencia:** biblioteca abierta, para no enviar las cuentas fuera. En ningún caso criptografía propia.
+
+## 6. Web: React con Next.js, sin instalar todavía
+
+**Por qué:** la web corporativa necesita SEO y el portal, interactividad. **A cambio:** es una dependencia grande. Se confirmará al construir la primera pantalla. Vértebra seguirá usando Three.js para su recorrido 3D.
+
+## 7. Pocas dependencias
+
+| Dependencia    | Para qué          | Licencia         | Datos que recibe | Coste                | Alternativa       |
+| -------------- | ----------------- | ---------------- | ---------------- | -------------------- | ----------------- |
+| Node.js 24     | Ejecutar y probar | MIT              | Ninguno          | 0 €                  | Deno, Bun         |
+| typescript     | Revisar tipos     | Apache-2.0       | Ninguno          | 0 €                  | —                 |
+| @types/node    | Tipos de Node     | MIT              | Ninguno          | 0 €                  | —                 |
+| @biomejs/biome | Formato y errores | MIT o Apache-2.0 | Ninguno          | 0 €                  | ESLint y Prettier |
+| GitHub         | Código y CI       | Servicio externo | El código        | 0 € en el uso actual | GitLab            |
+
+Las tres de npm son solo de desarrollo: **el servidor no usa ninguna dependencia externa**. Si una deja de mantenerse, el servidor sigue funcionando.
+
+## 8. Alojamiento: sin decidir
+
+Se comparará en la fase 04 con precios del momento: ubicación en la UE, copias, coste y facilidad para irse. No se ha contratado nada.

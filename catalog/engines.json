@@ -1,0 +1,1011 @@
+[
+  {
+    "id": "identity",
+    "name": "Identidad",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Cuentas y su ciclo de vida: alta, verificación, suspensión y baja",
+    "needs": [],
+    "absorbs": ["Account Lifecycle", "Email Verification"]
+  },
+  {
+    "id": "auth",
+    "name": "Autenticación",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Entrar, salir, sesiones, recuperar acceso y segundo factor",
+    "needs": ["identity"],
+    "absorbs": [
+      "Authentication",
+      "Multi-Factor Authentication",
+      "Session",
+      "Account Recovery",
+      "Device Management"
+    ]
+  },
+  {
+    "id": "orgs",
+    "name": "Organizaciones",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Empresas, miembros, invitaciones y espacios de trabajo",
+    "needs": ["identity"],
+    "absorbs": [
+      "Organization",
+      "Organization Membership",
+      "Invitation",
+      "Workspace",
+      "Workspace Identity",
+      "Membership"
+    ]
+  },
+  {
+    "id": "access",
+    "name": "Permisos",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Decide quién puede hacer qué; por defecto, nadie",
+    "needs": ["identity", "orgs"],
+    "absorbs": [
+      "Access Control",
+      "Authorization Policy",
+      "Role Management",
+      "Permission Registry",
+      "Permission Scope",
+      "Administrative Access",
+      "Service Identity",
+      "AI Permissions"
+    ]
+  },
+  {
+    "id": "tenancy",
+    "name": "Aislamiento",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Impide que una organización vea datos de otra",
+    "needs": ["orgs", "access"],
+    "absorbs": ["Tenant Isolation"]
+  },
+  {
+    "id": "profile",
+    "name": "Perfil",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Preferencias, idioma, zona horaria y accesibilidad",
+    "needs": ["identity"],
+    "absorbs": []
+  },
+  {
+    "id": "registry",
+    "name": "Registro de productos",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Lista oficial de productos, funciones y estado real",
+    "needs": ["access"],
+    "absorbs": ["Product Registry", "Feature Registry", "Service Registry", "Product Access"]
+  },
+  {
+    "id": "entitlements",
+    "name": "Derechos",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Qué funciones y límites tiene cada cuenta",
+    "needs": ["registry", "orgs"],
+    "absorbs": ["Entitlement", "Quota Management"]
+  },
+  {
+    "id": "subscriptions",
+    "name": "Suscripciones",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Planes, pruebas, cambios y cancelaciones, sin cobrar",
+    "needs": ["entitlements"],
+    "absorbs": ["Subscription", "Plan Management"]
+  },
+  {
+    "id": "usage",
+    "name": "Consumo",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Cuenta el uso una sola vez y aplica cuotas",
+    "needs": ["tenancy", "entitlements"],
+    "absorbs": ["Usage Metering"]
+  },
+  {
+    "id": "billing",
+    "name": "Cobros",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "C",
+    "does": "Conexión con un proveedor de pago; requiere permiso aparte",
+    "needs": ["subscriptions", "usage"],
+    "absorbs": [
+      "Billing Integration",
+      "Payment Status Integration",
+      "Invoice Reference",
+      "Developer Billing"
+    ]
+  },
+  {
+    "id": "api",
+    "name": "API",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Rutas, versiones, validación, errores y límites de peticiones",
+    "needs": ["auth", "access"],
+    "absorbs": ["API Gateway", "API Versioning", "Rate Limiting"]
+  },
+  {
+    "id": "events",
+    "name": "Eventos y tareas",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Avisos entre módulos y trabajos en segundo plano con reintentos",
+    "needs": ["tenancy"],
+    "absorbs": ["Event", "Message Queue", "Job", "Scheduling", "Queue Infrastructure", "Scheduler"]
+  },
+  {
+    "id": "notifications",
+    "name": "Avisos",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Avisos en la app, por correo y push según preferencias",
+    "needs": ["events", "profile"],
+    "absorbs": [
+      "Notification",
+      "Notification Integration",
+      "Email Delivery",
+      "Push Notification",
+      "Reminder"
+    ]
+  },
+  {
+    "id": "audit",
+    "name": "Auditoría",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Registro de acciones importantes que un usuario no puede alterar",
+    "needs": ["tenancy"],
+    "absorbs": ["Audit Evidence"]
+  },
+  {
+    "id": "privacy",
+    "name": "Privacidad",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Consentimiento, exportación, borrado y plazos de conservación",
+    "needs": ["audit", "events"],
+    "absorbs": [
+      "Consent Management",
+      "Data Export",
+      "Data Deletion Workflow",
+      "Data Governance",
+      "Privacy Management",
+      "Data Protection"
+    ]
+  },
+  {
+    "id": "files",
+    "name": "Archivos",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Subida, permisos, cuotas y enlaces temporales",
+    "needs": ["tenancy", "usage"],
+    "absorbs": ["File Management", "Storage", "Object Storage", "File Sharing"]
+  },
+  {
+    "id": "search",
+    "name": "Búsqueda",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Búsqueda común que respeta permisos",
+    "needs": ["tenancy"],
+    "absorbs": ["Message Search", "Educational Search", "AI Search", "Conversation Search"]
+  },
+  {
+    "id": "config",
+    "name": "Configuración",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Ajustes por entorno y funciones activables",
+    "needs": [],
+    "absorbs": ["Configuration", "Feature Flag", "Infrastructure Configuration"]
+  },
+  {
+    "id": "observability",
+    "name": "Observabilidad",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Registros, métricas, salud y errores",
+    "needs": ["config"],
+    "absorbs": [
+      "Logging",
+      "Metrics",
+      "Health Check",
+      "Infrastructure Monitoring",
+      "AI Observability"
+    ]
+  },
+  {
+    "id": "admin",
+    "name": "Administración",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Herramientas internas, siempre auditadas",
+    "needs": ["audit", "registry"],
+    "absorbs": ["Administration", "Communication Administration"]
+  },
+  {
+    "id": "support",
+    "name": "Soporte",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Solicitudes de ayuda e incidencias de clientes",
+    "needs": ["notifications", "admin"],
+    "absorbs": ["Developer Support"]
+  },
+  {
+    "id": "analytics",
+    "name": "Analítica",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Métricas agregadas de uso de los productos",
+    "needs": ["events", "privacy"],
+    "absorbs": [
+      "Product Analytics",
+      "Productivity Analytics",
+      "Learning Analytics",
+      "Community Analytics",
+      "Developer Analytics"
+    ]
+  },
+  {
+    "id": "integrations",
+    "name": "Integraciones",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "A",
+    "does": "Conexiones controladas con servicios externos",
+    "needs": ["api", "secrets"],
+    "absorbs": ["Integration"]
+  },
+  {
+    "id": "i18n",
+    "name": "Idiomas y regiones",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "B",
+    "does": "Textos, fechas, números y monedas",
+    "needs": ["profile"],
+    "absorbs": ["Localization", "Internationalization"]
+  },
+  {
+    "id": "secrets",
+    "name": "Secretos",
+    "owner": "ONE CORE",
+    "phase": 2,
+    "origin": "C",
+    "does": "Acceso y rotación de credenciales con un gestor probado",
+    "needs": ["config"],
+    "absorbs": [
+      "Secrets Integration",
+      "Secrets Management",
+      "Key Management",
+      "Encryption Integration",
+      "Secrets Vault"
+    ]
+  },
+  {
+    "id": "ai-core",
+    "name": "Núcleo de IA",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Recibe cada petición, comprueba permiso y límite y la ejecuta",
+    "needs": ["access", "usage", "audit"],
+    "absorbs": ["AI Core", "Inference Management", "AI Task Execution"]
+  },
+  {
+    "id": "ai-gateway",
+    "name": "Pasarela de modelos",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "C",
+    "does": "Una sola forma de hablar con distintos modelos",
+    "needs": ["ai-core", "secrets"],
+    "absorbs": ["Model Gateway", "Model Adapter"]
+  },
+  {
+    "id": "ai-router",
+    "name": "Registro y elección de modelos",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Lista de modelos aprobados y elección por tarea y coste",
+    "needs": ["ai-gateway"],
+    "absorbs": ["Model Registry", "Model Versioning", "Model Router"]
+  },
+  {
+    "id": "ai-prompts",
+    "name": "Instrucciones",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Plantillas con versiones, pruebas y vuelta atrás",
+    "needs": ["ai-core"],
+    "absorbs": ["Prompt", "Prompt Management", "Prompt Versioning"]
+  },
+  {
+    "id": "ai-retrieval",
+    "name": "Recuperación",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "B",
+    "does": "Busca en documentos autorizados y cita la fuente",
+    "needs": ["files", "search", "ai-gateway"],
+    "absorbs": ["Retrieval", "Embedding", "Vector Index", "Document Understanding"]
+  },
+  {
+    "id": "ai-memory",
+    "name": "Contexto y memoria",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Prepara la información y recuerda solo lo permitido",
+    "needs": ["ai-retrieval", "privacy"],
+    "absorbs": ["Memory", "Context", "Memory Retrieval"]
+  },
+  {
+    "id": "knowledge-graph",
+    "name": "Grafo de conocimiento",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "B",
+    "does": "Relaciones entre conceptos, en tablas normales al principio",
+    "needs": ["ai-retrieval"],
+    "absorbs": ["Knowledge Graph"]
+  },
+  {
+    "id": "agents",
+    "name": "Agentes",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Planifica y ejecuta tareas con límites y cancelación",
+    "needs": ["ai-core", "ai-prompts", "ai-memory", "agent-tools"],
+    "absorbs": [
+      "Agent Runtime",
+      "Agent Planning",
+      "Agent State",
+      "Agent Orchestrator",
+      "Multi-Agent Coordination"
+    ]
+  },
+  {
+    "id": "agent-tools",
+    "name": "Herramientas y aprobación",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Herramientas permitidas y visto bueno humano",
+    "needs": ["ai-core", "access"],
+    "absorbs": ["Agent Tool Execution", "Human Approval"]
+  },
+  {
+    "id": "workflows",
+    "name": "Flujos",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Automatizaciones con disparadores, condiciones y aprobación",
+    "needs": ["events", "access"],
+    "absorbs": [
+      "AI Workflow",
+      "Personal Workflow",
+      "Automation",
+      "Workflow Integration",
+      "Creative Workflow"
+    ]
+  },
+  {
+    "id": "ai-guardrails",
+    "name": "Protecciones de IA",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Defensa ante instrucciones maliciosas y fugas de datos",
+    "needs": ["ai-core"],
+    "absorbs": ["Guardrails", "AI Guardrails", "AI Safety", "AI Security", "Agent Security"]
+  },
+  {
+    "id": "ai-evals",
+    "name": "Evaluación",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Pruebas repetibles de calidad, coste y fallos",
+    "needs": ["ai-core", "ai-router"],
+    "absorbs": ["AI Feedback", "AI Evaluation", "Model Evaluation Pipeline", "AI Cost Management"]
+  },
+  {
+    "id": "ai-media",
+    "name": "Visión y voz",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "C",
+    "does": "Imagen, audio y transcripción mediante modelos externos",
+    "needs": ["ai-gateway", "files"],
+    "absorbs": [
+      "Transcription Integration",
+      "Vision",
+      "Image Understanding",
+      "Audio",
+      "Speech",
+      "Transcription",
+      "Multimodal",
+      "Voice Generation"
+    ]
+  },
+  {
+    "id": "ai-training",
+    "name": "Datos y entrenamiento",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "E",
+    "does": "Conjuntos de datos con derechos y ajuste de modelos",
+    "needs": ["ai-evals"],
+    "absorbs": [
+      "Dataset Management",
+      "Data Validation",
+      "Training Pipeline",
+      "Fine-Tuning Pipeline",
+      "Experiment Tracking"
+    ]
+  },
+  {
+    "id": "cloud-control",
+    "name": "Panel de control",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "A",
+    "does": "Inventario de recursos, dueños, entornos y estado",
+    "needs": ["admin", "audit"],
+    "absorbs": [
+      "Cloud Control Plane",
+      "Resource Discovery",
+      "Service Discovery",
+      "Environment Management",
+      "Cloud Operations",
+      "Resource Allocation"
+    ]
+  },
+  {
+    "id": "cloud-providers",
+    "name": "Proveedores",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "A",
+    "does": "Adaptadores para no depender de una sola nube",
+    "needs": ["cloud-control", "secrets"],
+    "absorbs": ["Provider Registry", "Provider Adapter", "Provider Health"]
+  },
+  {
+    "id": "deployments",
+    "name": "Despliegues",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "B",
+    "does": "Publicar versiones con aprobación y vuelta atrás",
+    "needs": ["cloud-providers"],
+    "absorbs": [
+      "Deployment",
+      "Release Management",
+      "Rollback",
+      "Container Management",
+      "Container Registry"
+    ]
+  },
+  {
+    "id": "compute",
+    "name": "Capacidad",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "D",
+    "does": "Cómputo, escalado con topes y planificación",
+    "needs": ["cloud-providers"],
+    "absorbs": ["Scaling", "Resource Scheduling", "Capacity Planning"]
+  },
+  {
+    "id": "databases",
+    "name": "Bases de datos",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "D",
+    "does": "Estado, migraciones, caché y mantenimiento",
+    "needs": ["cloud-providers"],
+    "absorbs": ["Database Management", "Database Migration", "Cache"]
+  },
+  {
+    "id": "backups",
+    "name": "Copias y recuperación",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "B",
+    "does": "Copias cifradas y restauraciones ensayadas",
+    "needs": ["databases", "files"],
+    "absorbs": ["Backup", "Recovery", "Disaster Recovery"]
+  },
+  {
+    "id": "network",
+    "name": "Red y distribución",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "D",
+    "does": "Red, dominios y contenido cercano al usuario",
+    "needs": ["cloud-providers"],
+    "absorbs": ["Network Management", "CDN and Edge"]
+  },
+  {
+    "id": "cloud-costs",
+    "name": "Control de costes",
+    "owner": "02 · Cloud & Infrastructure",
+    "phase": 5,
+    "origin": "A",
+    "does": "Gasto por producto con alertas y límites",
+    "needs": ["cloud-providers", "usage"],
+    "absorbs": ["Cost Control"]
+  },
+  {
+    "id": "sec-posture",
+    "name": "Estado de seguridad",
+    "owner": "03 · Security & Trust",
+    "phase": 5,
+    "origin": "A",
+    "does": "Controles, riesgos y pruebas de cumplimiento",
+    "needs": ["audit", "cloud-control"],
+    "absorbs": [
+      "Security Posture",
+      "Security Policy",
+      "Security Analytics",
+      "Security Reporting",
+      "Risk Management",
+      "Compliance Evidence",
+      "Infrastructure Security"
+    ]
+  },
+  {
+    "id": "sec-vulns",
+    "name": "Vulnerabilidades",
+    "owner": "03 · Security & Trust",
+    "phase": 5,
+    "origin": "B",
+    "does": "Dependencias, hallazgos y su corrección",
+    "needs": ["sec-posture"],
+    "absorbs": [
+      "Vulnerability Management",
+      "Dependency Scanning",
+      "Software Supply Chain",
+      "Security Testing",
+      "Application Security",
+      "API Security"
+    ]
+  },
+  {
+    "id": "sec-detection",
+    "name": "Detección",
+    "owner": "03 · Security & Trust",
+    "phase": 5,
+    "origin": "A",
+    "does": "Accesos raros y eventos sospechosos",
+    "needs": ["audit", "auth"],
+    "absorbs": [
+      "Threat Detection",
+      "Access Anomaly Detection",
+      "Session Risk",
+      "Device Trust",
+      "Identity Protection",
+      "Security Event Processing"
+    ]
+  },
+  {
+    "id": "sec-abuse",
+    "name": "Fraude y abuso",
+    "owner": "03 · Security & Trust",
+    "phase": 5,
+    "origin": "A",
+    "does": "Frena spam, fraude y uso automatizado",
+    "needs": ["usage", "sec-detection"],
+    "absorbs": ["Fraud Detection", "Abuse Prevention"]
+  },
+  {
+    "id": "sec-incidents",
+    "name": "Incidentes",
+    "owner": "03 · Security & Trust",
+    "phase": 5,
+    "origin": "A",
+    "does": "Organiza la respuesta y deja lecciones escritas",
+    "needs": ["sec-detection", "support"],
+    "absorbs": ["Incident Response"]
+  },
+  {
+    "id": "tasks",
+    "name": "Tareas y proyectos",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "A",
+    "does": "Tareas, prioridades, fases, hábitos y objetivos",
+    "needs": ["orgs", "notifications"],
+    "absorbs": ["Task", "Project", "Habit", "Routine", "Goal Management"]
+  },
+  {
+    "id": "calendar",
+    "name": "Calendario",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "A",
+    "does": "Eventos, repeticiones, zonas horarias y disponibilidad",
+    "needs": ["orgs", "notifications", "i18n"],
+    "absorbs": ["Study Planning", "Meeting Preparation"]
+  },
+  {
+    "id": "docs",
+    "name": "Notas y documentos",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "B",
+    "does": "Notas, documentos y versiones",
+    "needs": ["files", "search"],
+    "absorbs": [
+      "Notes",
+      "Document",
+      "Document Versioning",
+      "Personal Knowledge",
+      "File Organization"
+    ]
+  },
+  {
+    "id": "collaboration",
+    "name": "Colaboración",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "A",
+    "does": "Comentarios, menciones, revisiones y actividad",
+    "needs": ["orgs", "notifications"],
+    "absorbs": ["Activity", "Creative Collaboration"]
+  },
+  {
+    "id": "assistant",
+    "name": "Asistente personal",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "A",
+    "does": "Ayuda con tareas y agenda; pide permiso antes de cambiar algo",
+    "needs": ["agents", "tasks", "calendar", "docs"],
+    "absorbs": ["Personal Assistant", "Personal Dashboard"]
+  },
+  {
+    "id": "learning",
+    "name": "Aprendizaje",
+    "owner": "07 · Education & Knowledge",
+    "phase": 6,
+    "origin": "A",
+    "does": "Rutas, lecciones y progreso",
+    "needs": ["orgs", "analytics"],
+    "absorbs": [
+      "Learning Path",
+      "Lesson Management",
+      "Progress",
+      "Educational Recommendation",
+      "Learning Feedback"
+    ]
+  },
+  {
+    "id": "courses",
+    "name": "Cursos",
+    "owner": "07 · Education & Knowledge",
+    "phase": 6,
+    "origin": "A",
+    "does": "Crear y publicar contenido con versiones",
+    "needs": ["learning", "docs"],
+    "absorbs": ["Course Builder", "Educational Content", "Content Versioning"]
+  },
+  {
+    "id": "assessment",
+    "name": "Evaluación educativa",
+    "owner": "07 · Education & Knowledge",
+    "phase": 6,
+    "origin": "A",
+    "does": "Preguntas, corrección revisable y repaso espaciado",
+    "needs": ["learning"],
+    "absorbs": ["Question Bank", "Grading", "Spaced Repetition", "Assessment Engine"]
+  },
+  {
+    "id": "tutor",
+    "name": "Tutor con IA",
+    "owner": "07 · Education & Knowledge",
+    "phase": 6,
+    "origin": "A",
+    "does": "Explica y da pistas; reconoce cuando no está seguro",
+    "needs": ["learning", "ai-retrieval", "ai-guardrails"],
+    "absorbs": ["Tutor AI"]
+  },
+  {
+    "id": "research",
+    "name": "Investigación y citas",
+    "owner": "07 · Education & Knowledge",
+    "phase": 6,
+    "origin": "A",
+    "does": "Fuentes, notas y bibliografía sin inventar datos",
+    "needs": ["docs", "ai-retrieval"],
+    "absorbs": ["Citation", "Source Management"]
+  },
+  {
+    "id": "certificates",
+    "name": "Certificados",
+    "owner": "07 · Education & Knowledge",
+    "phase": 6,
+    "origin": "A",
+    "does": "Emitir y comprobar certificados internos, no oficiales",
+    "needs": ["assessment", "audit"],
+    "absorbs": ["Certification"]
+  },
+  {
+    "id": "creative-core",
+    "name": "Proyectos creativos",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "A",
+    "does": "Proyectos, recursos, marca y plantillas",
+    "needs": ["files", "orgs"],
+    "absorbs": [
+      "Creative Core",
+      "Creative Project",
+      "Asset Management",
+      "Asset Metadata",
+      "Brand Kit",
+      "Template"
+    ]
+  },
+  {
+    "id": "provenance",
+    "name": "Derechos y origen",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "A",
+    "does": "Licencia, autor e historial de cada recurso",
+    "needs": ["creative-core", "audit"],
+    "absorbs": ["Asset Rights"]
+  },
+  {
+    "id": "render",
+    "name": "Proceso y exportación",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "B",
+    "does": "Cola de trabajos pesados y comprobación del resultado",
+    "needs": ["events", "usage", "creative-core"],
+    "absorbs": [
+      "Rendering",
+      "Export",
+      "Image Processing",
+      "Video Processing",
+      "Audio Processing",
+      "Video Rendering"
+    ]
+  },
+  {
+    "id": "generation",
+    "name": "Generación",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "C",
+    "does": "Imagen, vídeo, música y 3D con modelos externos",
+    "needs": ["ai-gateway", "creative-core", "provenance"],
+    "absorbs": [
+      "Image Generation",
+      "Video Generation",
+      "Audio Generation",
+      "Music",
+      "3D Generation",
+      "Creative AI Assistance"
+    ]
+  },
+  {
+    "id": "image-design",
+    "name": "Imagen y diseño",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "B",
+    "does": "Lienzo, capas, edición y presentaciones",
+    "needs": ["creative-core", "render"],
+    "absorbs": ["Image Editing", "Image Composition", "Design Canvas", "Presentation"]
+  },
+  {
+    "id": "video-audio",
+    "name": "Vídeo y audio",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "B",
+    "does": "Línea de tiempo, cortes, pistas y subtítulos",
+    "needs": ["creative-core", "render"],
+    "absorbs": ["Video Project", "Video Timeline", "Audio Editing", "Subtitle"]
+  },
+  {
+    "id": "three-d",
+    "name": "3D",
+    "owner": "08 · Creative Studio",
+    "phase": 7,
+    "origin": "B",
+    "does": "Escenas, materiales y edición básica",
+    "needs": ["creative-core", "render"],
+    "absorbs": ["3D Editing", "3D Scene", "Materials"]
+  },
+  {
+    "id": "messaging",
+    "name": "Mensajería",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "A",
+    "does": "Conversaciones, mensajes y estados reales de entrega",
+    "needs": ["orgs", "files", "events"],
+    "absorbs": ["Communication Core", "Conversation", "Message Delivery", "Message Status"]
+  },
+  {
+    "id": "realtime",
+    "name": "Tiempo real",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "B",
+    "does": "Conexiones, presencia con privacidad y reconexión",
+    "needs": ["auth", "tenancy"],
+    "absorbs": ["Connection Management", "Presence"]
+  },
+  {
+    "id": "communities",
+    "name": "Canales y comunidades",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "A",
+    "does": "Grupos, canales, normas y roles",
+    "needs": ["messaging"],
+    "absorbs": ["Channel", "Group", "Community"]
+  },
+  {
+    "id": "meetings",
+    "name": "Voz y vídeo",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "C",
+    "does": "Llamadas y reuniones con tecnología WebRTC",
+    "needs": ["realtime", "calendar"],
+    "absorbs": ["Voice", "Video", "Meeting", "Screen Sharing"]
+  },
+  {
+    "id": "moderation",
+    "name": "Moderación",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "A",
+    "does": "Denuncias, decisiones humanas y apelaciones",
+    "needs": ["communities", "sec-abuse"],
+    "absorbs": ["Reporting"]
+  },
+  {
+    "id": "comms-ai",
+    "name": "IA en conversaciones",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "A",
+    "does": "Traducir y resumir solo con autorización",
+    "needs": ["messaging", "ai-guardrails", "ai-media"],
+    "absorbs": ["AI Translation", "Conversation Summary"]
+  },
+  {
+    "id": "comms-security",
+    "name": "Seguridad de mensajes",
+    "owner": "09 · Communication & Community",
+    "phase": 8,
+    "origin": "E",
+    "does": "Estudio de cifrado de extremo a extremo con protocolos auditados",
+    "needs": ["messaging"],
+    "absorbs": ["Communication Security"]
+  },
+  {
+    "id": "dev-apps",
+    "name": "Aplicaciones y claves",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "A",
+    "does": "Registro de apps, claves y permisos concedidos",
+    "needs": ["api", "access"],
+    "absorbs": [
+      "Developer Account",
+      "Developer Organization",
+      "Application Registry",
+      "API Key",
+      "API Key Management"
+    ]
+  },
+  {
+    "id": "dev-portal",
+    "name": "Portal y documentación",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "A",
+    "does": "Catálogo de APIs, guías y panel",
+    "needs": ["dev-apps"],
+    "absorbs": ["API Management", "Documentation", "Developer Portal"]
+  },
+  {
+    "id": "dev-sdk",
+    "name": "SDK y línea de comandos",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "A",
+    "does": "Librerías y herramientas para integrar",
+    "needs": ["api"],
+    "absorbs": ["SDK", "SDK Generation", "CLI"]
+  },
+  {
+    "id": "dev-sandbox",
+    "name": "Entorno de pruebas",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "A",
+    "does": "Datos y claves de prueba separados de los reales",
+    "needs": ["dev-apps", "tenancy"],
+    "absorbs": ["Test Credential", "Integration Testing", "Sandbox"]
+  },
+  {
+    "id": "webhooks",
+    "name": "Webhooks",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "A",
+    "does": "Envío firmado de eventos con reintentos",
+    "needs": ["events", "dev-apps"],
+    "absorbs": ["Webhook"]
+  },
+  {
+    "id": "extensions",
+    "name": "Extensiones",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "B",
+    "does": "Código de terceros aislado y con permisos mínimos",
+    "needs": ["dev-apps", "sec-vulns"],
+    "absorbs": ["Plugin", "Extension Runtime"]
+  },
+  {
+    "id": "marketplace",
+    "name": "Marketplace",
+    "owner": "10 · Developer Ecosystem",
+    "phase": 9,
+    "origin": "A",
+    "does": "Fichas, revisión e instalación de extensiones",
+    "needs": ["extensions", "subscriptions"],
+    "absorbs": ["Publisher Management", "Application Review"]
+  }
+]
