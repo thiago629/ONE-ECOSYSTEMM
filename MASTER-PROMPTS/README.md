@@ -16,4 +16,5 @@ Si algo se contradice, manda este orden: `CLAUDE.md`, decisiones aprobadas, docu
 | 08 | [Comunicación](MASTER-08-COMMUNICATION.md) |
 | 09 | [Desarrolladores](MASTER-09-DEVELOPER-ECOSYSTEM.md) |
 | 10 | [Expansión](MASTER-10-GLOBAL-EXPANSION.md) |
+| Nube | [ONE CLOUD](MASTER-ONE-CLOUD.md) |
 | Web | [Web, portal y PWA](MASTER-WEB-PORTAL-PWA.md) |
