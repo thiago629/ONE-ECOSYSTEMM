@@ -7,7 +7,9 @@
     "origin": "A",
     "does": "Cuentas y su ciclo de vida: alta, verificación, suspensión y baja",
     "needs": [],
-    "absorbs": ["Account Lifecycle", "Email Verification"]
+    "absorbs": ["Account Lifecycle", "Email Verification"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "auth",
@@ -23,7 +25,9 @@
       "Session",
       "Account Recovery",
       "Device Management"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "orgs",
@@ -40,7 +44,9 @@
       "Workspace",
       "Workspace Identity",
       "Membership"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "access",
@@ -59,7 +65,9 @@
       "Administrative Access",
       "Service Identity",
       "AI Permissions"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "tenancy",
@@ -69,7 +77,9 @@
     "origin": "B",
     "does": "Impide que una organización vea datos de otra",
     "needs": ["orgs", "access"],
-    "absorbs": ["Tenant Isolation"]
+    "absorbs": ["Tenant Isolation"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "profile",
@@ -79,7 +89,9 @@
     "origin": "A",
     "does": "Preferencias, idioma, zona horaria y accesibilidad",
     "needs": ["identity"],
-    "absorbs": []
+    "absorbs": [],
+    "state": "parcial",
+    "missing": "Foto, idioma y accesibilidad a medida"
   },
   {
     "id": "registry",
@@ -89,7 +101,9 @@
     "origin": "A",
     "does": "Lista oficial de productos, funciones y estado real",
     "needs": ["access"],
-    "absorbs": ["Product Registry", "Feature Registry", "Service Registry", "Product Access"]
+    "absorbs": ["Product Registry", "Feature Registry", "Service Registry", "Product Access"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "entitlements",
@@ -99,7 +113,9 @@
     "origin": "A",
     "does": "Qué funciones y límites tiene cada cuenta",
     "needs": ["registry", "orgs"],
-    "absorbs": ["Entitlement", "Quota Management"]
+    "absorbs": ["Entitlement", "Quota Management"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "subscriptions",
@@ -109,7 +125,9 @@
     "origin": "A",
     "does": "Planes, pruebas, cambios y cancelaciones, sin cobrar",
     "needs": ["entitlements"],
-    "absorbs": ["Subscription", "Plan Management"]
+    "absorbs": ["Subscription", "Plan Management"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "usage",
@@ -119,7 +137,9 @@
     "origin": "A",
     "does": "Cuenta el uso una sola vez y aplica cuotas",
     "needs": ["tenancy", "entitlements"],
-    "absorbs": ["Usage Metering"]
+    "absorbs": ["Usage Metering"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "billing",
@@ -134,7 +154,9 @@
       "Payment Status Integration",
       "Invoice Reference",
       "Developer Billing"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Proveedor de pago y tu permiso"
   },
   {
     "id": "api",
@@ -144,7 +166,9 @@
     "origin": "A",
     "does": "Rutas, versiones, validación, errores y límites de peticiones",
     "needs": ["auth", "access"],
-    "absorbs": ["API Gateway", "API Versioning", "Rate Limiting"]
+    "absorbs": ["API Gateway", "API Versioning", "Rate Limiting"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "events",
@@ -154,7 +178,9 @@
     "origin": "B",
     "does": "Avisos entre módulos y trabajos en segundo plano con reintentos",
     "needs": ["tenancy"],
-    "absorbs": ["Event", "Message Queue", "Job", "Scheduling", "Queue Infrastructure", "Scheduler"]
+    "absorbs": ["Event", "Message Queue", "Job", "Scheduling", "Queue Infrastructure", "Scheduler"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "notifications",
@@ -170,7 +196,9 @@
       "Email Delivery",
       "Push Notification",
       "Reminder"
-    ]
+    ],
+    "state": "parcial",
+    "missing": "Correo (proveedor) y avisos al móvil"
   },
   {
     "id": "audit",
@@ -180,7 +208,9 @@
     "origin": "A",
     "does": "Registro de acciones importantes que un usuario no puede alterar",
     "needs": ["tenancy"],
-    "absorbs": ["Audit Evidence"]
+    "absorbs": ["Audit Evidence"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "privacy",
@@ -197,7 +227,9 @@
       "Data Governance",
       "Privacy Management",
       "Data Protection"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "files",
@@ -207,7 +239,9 @@
     "origin": "B",
     "does": "Subida, permisos, cuotas y enlaces temporales",
     "needs": ["tenancy", "usage"],
-    "absorbs": ["File Management", "Storage", "Object Storage", "File Sharing"]
+    "absorbs": ["File Management", "Storage", "Object Storage", "File Sharing"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "search",
@@ -217,7 +251,9 @@
     "origin": "B",
     "does": "Búsqueda común que respeta permisos",
     "needs": ["tenancy"],
-    "absorbs": ["Message Search", "Educational Search", "AI Search", "Conversation Search"]
+    "absorbs": ["Message Search", "Educational Search", "AI Search", "Conversation Search"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "config",
@@ -227,7 +263,9 @@
     "origin": "A",
     "does": "Ajustes por entorno y funciones activables",
     "needs": [],
-    "absorbs": ["Configuration", "Feature Flag", "Infrastructure Configuration"]
+    "absorbs": ["Configuration", "Feature Flag", "Infrastructure Configuration"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "observability",
@@ -243,7 +281,9 @@
       "Health Check",
       "Infrastructure Monitoring",
       "AI Observability"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "admin",
@@ -253,7 +293,9 @@
     "origin": "A",
     "does": "Herramientas internas, siempre auditadas",
     "needs": ["audit", "registry"],
-    "absorbs": ["Administration", "Communication Administration"]
+    "absorbs": ["Administration", "Communication Administration"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "support",
@@ -263,7 +305,9 @@
     "origin": "A",
     "does": "Solicitudes de ayuda e incidencias de clientes",
     "needs": ["notifications", "admin"],
-    "absorbs": ["Developer Support"]
+    "absorbs": ["Developer Support"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "analytics",
@@ -279,7 +323,9 @@
       "Learning Analytics",
       "Community Analytics",
       "Developer Analytics"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "integrations",
@@ -289,7 +335,9 @@
     "origin": "A",
     "does": "Conexiones controladas con servicios externos",
     "needs": ["api", "secrets"],
-    "absorbs": ["Integration"]
+    "absorbs": ["Integration"],
+    "state": "parcial",
+    "missing": "Conectores con servicios concretos"
   },
   {
     "id": "i18n",
@@ -299,7 +347,9 @@
     "origin": "B",
     "does": "Textos, fechas, números y monedas",
     "needs": ["profile"],
-    "absorbs": ["Localization", "Internationalization"]
+    "absorbs": ["Localization", "Internationalization"],
+    "state": "pendiente",
+    "missing": "Traducir todos los textos"
   },
   {
     "id": "secrets",
@@ -315,7 +365,9 @@
       "Key Management",
       "Encryption Integration",
       "Secrets Vault"
-    ]
+    ],
+    "state": "parcial",
+    "missing": "Cifrar claves en la base de datos y cambiar la clave de cifrado"
   },
   {
     "id": "ai-core",
@@ -325,7 +377,9 @@
     "origin": "A",
     "does": "Recibe cada petición, comprueba permiso y límite y la ejecuta",
     "needs": ["access", "usage", "audit"],
-    "absorbs": ["AI Core", "Inference Management", "AI Task Execution"]
+    "absorbs": ["AI Core", "Inference Management", "AI Task Execution"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ai-gateway",
@@ -335,7 +389,9 @@
     "origin": "C",
     "does": "Una sola forma de hablar con distintos modelos",
     "needs": ["ai-core", "secrets"],
-    "absorbs": ["Model Gateway", "Model Adapter"]
+    "absorbs": ["Model Gateway", "Model Adapter"],
+    "state": "parcial",
+    "missing": "Probarlo con un modelo real"
   },
   {
     "id": "ai-router",
@@ -345,7 +401,9 @@
     "origin": "A",
     "does": "Lista de modelos aprobados y elección por tarea y coste",
     "needs": ["ai-gateway"],
-    "absorbs": ["Model Registry", "Model Versioning", "Model Router"]
+    "absorbs": ["Model Registry", "Model Versioning", "Model Router"],
+    "state": "pendiente",
+    "missing": "Tener más de un modelo"
   },
   {
     "id": "ai-prompts",
@@ -355,7 +413,9 @@
     "origin": "A",
     "does": "Plantillas con versiones, pruebas y vuelta atrás",
     "needs": ["ai-core"],
-    "absorbs": ["Prompt", "Prompt Management", "Prompt Versioning"]
+    "absorbs": ["Prompt", "Prompt Management", "Prompt Versioning"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ai-retrieval",
@@ -365,7 +425,9 @@
     "origin": "B",
     "does": "Busca en documentos autorizados y cita la fuente",
     "needs": ["files", "search", "ai-gateway"],
-    "absorbs": ["Retrieval", "Embedding", "Vector Index", "Document Understanding"]
+    "absorbs": ["Retrieval", "Embedding", "Vector Index", "Document Understanding"],
+    "state": "parcial",
+    "missing": "Probarlo con un modelo real"
   },
   {
     "id": "ai-memory",
@@ -375,7 +437,9 @@
     "origin": "A",
     "does": "Prepara la información y recuerda solo lo permitido",
     "needs": ["ai-retrieval", "privacy"],
-    "absorbs": ["Memory", "Context", "Memory Retrieval"]
+    "absorbs": ["Memory", "Context", "Memory Retrieval"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "knowledge-graph",
@@ -385,7 +449,9 @@
     "origin": "B",
     "does": "Relaciones entre conceptos, en tablas normales al principio",
     "needs": ["ai-retrieval"],
-    "absorbs": ["Knowledge Graph"]
+    "absorbs": ["Knowledge Graph"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "agents",
@@ -401,7 +467,9 @@
       "Agent State",
       "Agent Orchestrator",
       "Multi-Agent Coordination"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "agent-tools",
@@ -411,7 +479,9 @@
     "origin": "A",
     "does": "Herramientas permitidas y visto bueno humano",
     "needs": ["ai-core", "access"],
-    "absorbs": ["Agent Tool Execution", "Human Approval"]
+    "absorbs": ["Agent Tool Execution", "Human Approval"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "agent-hq",
@@ -421,7 +491,9 @@
     "origin": "A",
     "does": "Plantilla, horarios, encargos, hallazgos y decisiones con su estado real",
     "needs": ["agents", "agent-tools", "access"],
-    "absorbs": ["ONE HQ", "Continuous Workforce"]
+    "absorbs": ["ONE HQ", "Continuous Workforce"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "web-intelligence",
@@ -431,7 +503,9 @@
     "origin": "A",
     "does": "Lee fuentes públicas autorizadas con fecha, fiabilidad y límites",
     "needs": ["agents"],
-    "absorbs": ["Web Search", "Watchlists"]
+    "absorbs": ["Web Search", "Watchlists"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "workflows",
@@ -447,7 +521,9 @@
       "Automation",
       "Workflow Integration",
       "Creative Workflow"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ai-guardrails",
@@ -457,7 +533,9 @@
     "origin": "A",
     "does": "Defensa ante instrucciones maliciosas y fugas de datos",
     "needs": ["ai-core"],
-    "absorbs": ["Guardrails", "AI Guardrails", "AI Safety", "AI Security", "Agent Security"]
+    "absorbs": ["Guardrails", "AI Guardrails", "AI Safety", "AI Security", "Agent Security"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ai-evals",
@@ -467,7 +545,9 @@
     "origin": "A",
     "does": "Pruebas repetibles de calidad, coste y fallos",
     "needs": ["ai-core", "ai-router"],
-    "absorbs": ["AI Feedback", "AI Evaluation", "Model Evaluation Pipeline", "AI Cost Management"]
+    "absorbs": ["AI Feedback", "AI Evaluation", "Model Evaluation Pipeline", "AI Cost Management"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ai-media",
@@ -486,7 +566,9 @@
       "Transcription",
       "Multimodal",
       "Voice Generation"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Modelo externo de pago"
   },
   {
     "id": "ai-training",
@@ -502,7 +584,9 @@
       "Training Pipeline",
       "Fine-Tuning Pipeline",
       "Experiment Tracking"
-    ]
+    ],
+    "state": "parcial",
+    "missing": "Un modelo de lenguaje propio: datos, máquinas y dinero"
   },
   {
     "id": "cloud-control",
@@ -519,7 +603,9 @@
       "Environment Management",
       "Cloud Operations",
       "Resource Allocation"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Cuenta en una nube"
   },
   {
     "id": "cloud-providers",
@@ -529,7 +615,9 @@
     "origin": "A",
     "does": "Adaptadores para no depender de una sola nube",
     "needs": ["cloud-control", "secrets"],
-    "absorbs": ["Provider Registry", "Provider Adapter", "Provider Health"]
+    "absorbs": ["Provider Registry", "Provider Adapter", "Provider Health"],
+    "state": "pendiente",
+    "missing": "Cuenta en una nube"
   },
   {
     "id": "deployments",
@@ -545,7 +633,9 @@
       "Rollback",
       "Container Management",
       "Container Registry"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Cuenta en una nube"
   },
   {
     "id": "compute",
@@ -555,7 +645,9 @@
     "origin": "D",
     "does": "Cómputo, escalado con topes y planificación",
     "needs": ["cloud-providers"],
-    "absorbs": ["Scaling", "Resource Scheduling", "Capacity Planning"]
+    "absorbs": ["Scaling", "Resource Scheduling", "Capacity Planning"],
+    "state": "pendiente",
+    "missing": "Cuenta en una nube"
   },
   {
     "id": "databases",
@@ -565,7 +657,9 @@
     "origin": "D",
     "does": "Estado, migraciones, caché y mantenimiento",
     "needs": ["cloud-providers"],
-    "absorbs": ["Database Management", "Database Migration", "Cache"]
+    "absorbs": ["Database Management", "Database Migration", "Cache"],
+    "state": "parcial",
+    "missing": "Servidor PostgreSQL"
   },
   {
     "id": "backups",
@@ -575,7 +669,9 @@
     "origin": "B",
     "does": "Copias cifradas y restauraciones ensayadas",
     "needs": ["databases", "files"],
-    "absorbs": ["Backup", "Recovery", "Disaster Recovery"]
+    "absorbs": ["Backup", "Recovery", "Disaster Recovery"],
+    "state": "parcial",
+    "missing": "Cifrar la copia de la base de datos"
   },
   {
     "id": "network",
@@ -585,7 +681,9 @@
     "origin": "D",
     "does": "Red, dominios y contenido cercano al usuario",
     "needs": ["cloud-providers"],
-    "absorbs": ["Network Management", "CDN and Edge"]
+    "absorbs": ["Network Management", "CDN and Edge"],
+    "state": "pendiente",
+    "missing": "Dominio y alojamiento"
   },
   {
     "id": "cloud-costs",
@@ -595,7 +693,9 @@
     "origin": "A",
     "does": "Gasto por producto con alertas y límites",
     "needs": ["cloud-providers", "usage"],
-    "absorbs": ["Cost Control"]
+    "absorbs": ["Cost Control"],
+    "state": "pendiente",
+    "missing": "Tener gasto de nube que medir"
   },
   {
     "id": "sec-posture",
@@ -613,7 +713,9 @@
       "Risk Management",
       "Compliance Evidence",
       "Infrastructure Security"
-    ]
+    ],
+    "state": "parcial",
+    "missing": "Panel único de controles"
   },
   {
     "id": "sec-vulns",
@@ -630,7 +732,9 @@
       "Security Testing",
       "Application Security",
       "API Security"
-    ]
+    ],
+    "state": "parcial",
+    "missing": "Seguimiento de cada corrección"
   },
   {
     "id": "sec-detection",
@@ -647,7 +751,9 @@
       "Device Trust",
       "Identity Protection",
       "Security Event Processing"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Avisar de accesos raros"
   },
   {
     "id": "sec-abuse",
@@ -657,7 +763,9 @@
     "origin": "A",
     "does": "Frena spam, fraude y uso automatizado",
     "needs": ["usage", "sec-detection"],
-    "absorbs": ["Fraud Detection", "Abuse Prevention"]
+    "absorbs": ["Fraud Detection", "Abuse Prevention"],
+    "state": "parcial",
+    "missing": "Límite por conexión detrás de un proxy"
   },
   {
     "id": "sec-incidents",
@@ -667,7 +775,9 @@
     "origin": "A",
     "does": "Organiza la respuesta y deja lecciones escritas",
     "needs": ["sec-detection", "support"],
-    "absorbs": ["Incident Response"]
+    "absorbs": ["Incident Response"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "tasks",
@@ -677,7 +787,9 @@
     "origin": "A",
     "does": "Tareas, prioridades, fases, hábitos y objetivos",
     "needs": ["orgs", "notifications"],
-    "absorbs": ["Task", "Project", "Habit", "Routine", "Goal Management"]
+    "absorbs": ["Task", "Project", "Habit", "Routine", "Goal Management"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "calendar",
@@ -687,7 +799,9 @@
     "origin": "A",
     "does": "Eventos, repeticiones, zonas horarias y disponibilidad",
     "needs": ["orgs", "notifications", "i18n"],
-    "absorbs": ["Study Planning", "Meeting Preparation"]
+    "absorbs": ["Study Planning", "Meeting Preparation"],
+    "state": "parcial",
+    "missing": "Citas que se repiten, borrar y exportar"
   },
   {
     "id": "docs",
@@ -703,7 +817,9 @@
       "Document Versioning",
       "Personal Knowledge",
       "File Organization"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "collaboration",
@@ -713,7 +829,9 @@
     "origin": "A",
     "does": "Comentarios, menciones, revisiones y actividad",
     "needs": ["orgs", "notifications"],
-    "absorbs": ["Activity", "Creative Collaboration"]
+    "absorbs": ["Activity", "Creative Collaboration"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "assistant",
@@ -723,7 +841,9 @@
     "origin": "A",
     "does": "Ayuda con tareas y agenda; pide permiso antes de cambiar algo",
     "needs": ["agents", "tasks", "calendar", "docs"],
-    "absorbs": ["Personal Assistant", "Personal Dashboard"]
+    "absorbs": ["Personal Assistant", "Personal Dashboard"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "crm",
@@ -733,7 +853,9 @@
     "origin": "A",
     "does": "Contactos y ventas por fases de cada organización",
     "needs": ["orgs", "access"],
-    "absorbs": ["CRM", "Sales Pipeline"]
+    "absorbs": ["CRM", "Sales Pipeline"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "ledger",
@@ -743,7 +865,9 @@
     "origin": "A",
     "does": "Registro de movimientos, topes por categoría y resumen mensual. No mueve dinero",
     "needs": ["orgs", "access"],
-    "absorbs": ["Finance Tracking", "Budgets"]
+    "absorbs": ["Finance Tracking", "Budgets"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "learning",
@@ -759,7 +883,9 @@
       "Progress",
       "Educational Recommendation",
       "Learning Feedback"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "courses",
@@ -769,7 +895,9 @@
     "origin": "A",
     "does": "Crear y publicar contenido con versiones",
     "needs": ["learning", "docs"],
-    "absorbs": ["Course Builder", "Educational Content", "Content Versioning"]
+    "absorbs": ["Course Builder", "Educational Content", "Content Versioning"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "assessment",
@@ -779,7 +907,9 @@
     "origin": "A",
     "does": "Preguntas, corrección revisable y repaso espaciado",
     "needs": ["learning"],
-    "absorbs": ["Question Bank", "Grading", "Spaced Repetition", "Assessment Engine"]
+    "absorbs": ["Question Bank", "Grading", "Spaced Repetition", "Assessment Engine"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "tutor",
@@ -789,7 +919,9 @@
     "origin": "A",
     "does": "Explica y da pistas; reconoce cuando no está seguro",
     "needs": ["learning", "ai-retrieval", "ai-guardrails"],
-    "absorbs": ["Tutor AI"]
+    "absorbs": ["Tutor AI"],
+    "state": "pendiente",
+    "missing": "Pistas en las lecciones"
   },
   {
     "id": "research",
@@ -799,7 +931,9 @@
     "origin": "A",
     "does": "Fuentes, notas y bibliografía sin inventar datos",
     "needs": ["docs", "ai-retrieval"],
-    "absorbs": ["Citation", "Source Management"]
+    "absorbs": ["Citation", "Source Management"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "certificates",
@@ -809,7 +943,9 @@
     "origin": "A",
     "does": "Emitir y comprobar certificados internos, no oficiales",
     "needs": ["assessment", "audit"],
-    "absorbs": ["Certification"]
+    "absorbs": ["Certification"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "creative-core",
@@ -826,7 +962,9 @@
       "Asset Metadata",
       "Brand Kit",
       "Template"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "provenance",
@@ -836,7 +974,9 @@
     "origin": "A",
     "does": "Licencia, autor e historial de cada recurso",
     "needs": ["creative-core", "audit"],
-    "absorbs": ["Asset Rights"]
+    "absorbs": ["Asset Rights"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "render",
@@ -853,7 +993,9 @@
       "Video Processing",
       "Audio Processing",
       "Video Rendering"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Trabajos pesados que encolar"
   },
   {
     "id": "generation",
@@ -870,7 +1012,9 @@
       "Music",
       "3D Generation",
       "Creative AI Assistance"
-    ]
+    ],
+    "state": "pendiente",
+    "missing": "Modelo externo de pago"
   },
   {
     "id": "image-design",
@@ -880,7 +1024,9 @@
     "origin": "B",
     "does": "Lienzo, capas, edición y presentaciones",
     "needs": ["creative-core", "render"],
-    "absorbs": ["Image Editing", "Image Composition", "Design Canvas", "Presentation"]
+    "absorbs": ["Image Editing", "Image Composition", "Design Canvas", "Presentation"],
+    "state": "parcial",
+    "missing": "Capas y edición en equipo"
   },
   {
     "id": "video-audio",
@@ -890,7 +1036,9 @@
     "origin": "B",
     "does": "Línea de tiempo, cortes, pistas y subtítulos",
     "needs": ["creative-core", "render"],
-    "absorbs": ["Video Project", "Video Timeline", "Audio Editing", "Subtitle"]
+    "absorbs": ["Video Project", "Video Timeline", "Audio Editing", "Subtitle"],
+    "state": "pendiente",
+    "missing": "Editor de vídeo"
   },
   {
     "id": "three-d",
@@ -900,7 +1048,9 @@
     "origin": "B",
     "does": "Escenas, materiales y edición básica",
     "needs": ["creative-core", "render"],
-    "absorbs": ["3D Editing", "3D Scene", "Materials"]
+    "absorbs": ["3D Editing", "3D Scene", "Materials"],
+    "state": "pendiente",
+    "missing": "Editor 3D"
   },
   {
     "id": "messaging",
@@ -910,7 +1060,9 @@
     "origin": "A",
     "does": "Conversaciones, mensajes y estados reales de entrega",
     "needs": ["orgs", "files", "events"],
-    "absorbs": ["Communication Core", "Conversation", "Message Delivery", "Message Status"]
+    "absorbs": ["Communication Core", "Conversation", "Message Delivery", "Message Status"],
+    "state": "parcial",
+    "missing": "Estados de entrega"
   },
   {
     "id": "realtime",
@@ -920,7 +1072,9 @@
     "origin": "B",
     "does": "Conexiones, presencia con privacidad y reconexión",
     "needs": ["auth", "tenancy"],
-    "absorbs": ["Connection Management", "Presence"]
+    "absorbs": ["Connection Management", "Presence"],
+    "state": "pendiente",
+    "missing": "Avisos al instante"
   },
   {
     "id": "communities",
@@ -930,7 +1084,9 @@
     "origin": "A",
     "does": "Grupos, canales, normas y roles",
     "needs": ["messaging"],
-    "absorbs": ["Channel", "Group", "Community"]
+    "absorbs": ["Channel", "Group", "Community"],
+    "state": "parcial",
+    "missing": "Normas por canal"
   },
   {
     "id": "meetings",
@@ -940,7 +1096,9 @@
     "origin": "C",
     "does": "Llamadas y reuniones con tecnología WebRTC",
     "needs": ["realtime", "calendar"],
-    "absorbs": ["Voice", "Video", "Meeting", "Screen Sharing"]
+    "absorbs": ["Voice", "Video", "Meeting", "Screen Sharing"],
+    "state": "pendiente",
+    "missing": "Llamadas WebRTC y un servidor de paso"
   },
   {
     "id": "moderation",
@@ -950,7 +1108,9 @@
     "origin": "A",
     "does": "Denuncias, decisiones humanas y apelaciones",
     "needs": ["communities", "sec-abuse"],
-    "absorbs": ["Reporting"]
+    "absorbs": ["Reporting"],
+    "state": "parcial",
+    "missing": "Apelaciones"
   },
   {
     "id": "comms-ai",
@@ -960,7 +1120,9 @@
     "origin": "A",
     "does": "Traducir y resumir solo con autorización",
     "needs": ["messaging", "ai-guardrails", "ai-media"],
-    "absorbs": ["AI Translation", "Conversation Summary"]
+    "absorbs": ["AI Translation", "Conversation Summary"],
+    "state": "pendiente",
+    "missing": "Resumir conversaciones"
   },
   {
     "id": "comms-security",
@@ -970,7 +1132,9 @@
     "origin": "E",
     "does": "Estudio de cifrado de extremo a extremo con protocolos auditados",
     "needs": ["messaging"],
-    "absorbs": ["Communication Security"]
+    "absorbs": ["Communication Security"],
+    "state": "pendiente",
+    "missing": "Estudio de cifrado con una persona experta"
   },
   {
     "id": "dev-apps",
@@ -986,7 +1150,9 @@
       "Application Registry",
       "API Key",
       "API Key Management"
-    ]
+    ],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "dev-portal",
@@ -996,7 +1162,9 @@
     "origin": "A",
     "does": "Catálogo de APIs, guías y panel",
     "needs": ["dev-apps"],
-    "absorbs": ["API Management", "Documentation", "Developer Portal"]
+    "absorbs": ["API Management", "Documentation", "Developer Portal"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "dev-sdk",
@@ -1006,7 +1174,9 @@
     "origin": "A",
     "does": "Librerías y herramientas para integrar",
     "needs": ["api"],
-    "absorbs": ["SDK", "SDK Generation", "CLI"]
+    "absorbs": ["SDK", "SDK Generation", "CLI"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "dev-sandbox",
@@ -1016,7 +1186,9 @@
     "origin": "A",
     "does": "Datos y claves de prueba separados de los reales",
     "needs": ["dev-apps", "tenancy"],
-    "absorbs": ["Test Credential", "Integration Testing", "Sandbox"]
+    "absorbs": ["Test Credential", "Integration Testing", "Sandbox"],
+    "state": "pendiente",
+    "missing": "Entorno de pruebas separado"
   },
   {
     "id": "webhooks",
@@ -1026,7 +1198,9 @@
     "origin": "A",
     "does": "Envío firmado de eventos con reintentos",
     "needs": ["events", "dev-apps"],
-    "absorbs": ["Webhook"]
+    "absorbs": ["Webhook"],
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "extensions",
@@ -1036,7 +1210,9 @@
     "origin": "B",
     "does": "Código de terceros aislado y con permisos mínimos",
     "needs": ["dev-apps", "sec-vulns"],
-    "absorbs": ["Plugin", "Extension Runtime"]
+    "absorbs": ["Plugin", "Extension Runtime"],
+    "state": "pendiente",
+    "missing": "Aislar código de terceros"
   },
   {
     "id": "marketplace",
@@ -1046,6 +1222,8 @@
     "origin": "A",
     "does": "Fichas, revisión e instalación de extensiones",
     "needs": ["extensions", "subscriptions"],
-    "absorbs": ["Publisher Management", "Application Review"]
+    "absorbs": ["Publisher Management", "Application Review"],
+    "state": "parcial",
+    "missing": "Aplicaciones de terceros y cobros"
   }
 ]

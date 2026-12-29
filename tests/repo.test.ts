@@ -12,6 +12,8 @@ const engine = (id: string, extra: Partial<Engine> = {}): Engine => ({
   does: 'algo',
   needs: [],
   absorbs: [],
+  state: 'hecho',
+  missing: '',
   ...extra,
 });
 

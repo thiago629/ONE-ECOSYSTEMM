@@ -9,6 +9,9 @@ export interface Engine {
   does: string;
   needs: string[];
   absorbs: string[];
+  /** Lo que de verdad funciona hoy, no lo previsto. */
+  state: 'hecho' | 'parcial' | 'pendiente';
+  missing: string;
 }
 
 export const CATALOG = 'catalog/engines.json';
@@ -20,6 +23,8 @@ export function validateCatalog(engines: Engine[]): string[] {
   const names = new Map<string, string>();
 
   for (const engine of engines) {
+    if ((engine.state === 'hecho') !== (engine.missing === ''))
+      errors.push(`${engine.id}: di qué falta, o márcalo como hecho`);
     const own = new Set([engine.id, engine.name, ...engine.absorbs].map((n) => n.toLowerCase()));
     for (const name of own) {
       const previous = names.get(name);
@@ -50,6 +55,7 @@ export function validateCatalog(engines: Engine[]): string[] {
 
 export function renderCatalog(engines: Engine[]): string {
   const merged = engines.reduce((total, engine) => total + engine.absorbs.length, 0);
+  const count = (state: Engine['state']) => engines.filter((e) => e.state === state).length;
   const lines = [
     '# Catálogo maestro de motores',
     '',
@@ -57,19 +63,21 @@ export function renderCatalog(engines: Engine[]): string {
     '',
     `**${engines.length} motores** con un único dueño cada uno. Reúnen otros ${merged} nombres de los prompts que eran repetidos o partes del mismo trabajo.`,
     '',
-    'Un motor es un módulo, no un servidor. Todos están **sin empezar** salvo que `PROJECT-STATE.md` diga otra cosa.',
+    'Un motor es un módulo, no un servidor. El estado dice lo que funciona hoy en un solo ordenador, no lo previsto.',
+    '',
+    `Estado: **${count('hecho')} hechos**, **${count('parcial')} a medias** y **${count('pendiente')} pendientes**.`,
     '',
     'Origen: **A** propio · **B** propio sobre código abierto · **C** servicio externo integrado · **D** infraestructura alquilada · **E** investigación futura.',
   ];
   for (const owner of new Set(engines.map((engine) => engine.owner))) {
     lines.push('', `## ${owner}`, '');
     lines.push(
-      '| Motor | Qué hace | Fase | Origen | Necesita | Reúne |',
-      '|---|---|---|---|---|---|',
+      '| Motor | Qué hace | Estado | Qué falta | Fase | Origen | Necesita | Reúne |',
+      '|---|---|---|---|---|---|---|---|',
     );
     for (const e of engines.filter((engine) => engine.owner === owner))
       lines.push(
-        `| **${e.name}** \`${e.id}\` | ${e.does} | ${String(e.phase).padStart(2, '0')} | ${e.origin} | ${e.needs.join(', ') || '—'} | ${e.absorbs.join(', ') || '—'} |`,
+        `| **${e.name}** \`${e.id}\` | ${e.does} | ${e.state} | ${e.missing || '—'} | ${String(e.phase).padStart(2, '0')} | ${e.origin} | ${e.needs.join(', ') || '—'} | ${e.absorbs.join(', ') || '—'} |`,
       );
   }
   return `${lines.join('\n')}\n`;
