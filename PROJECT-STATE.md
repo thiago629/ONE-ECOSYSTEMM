@@ -15,7 +15,7 @@
 | Clientes, ventas y finanzas (`packages/business`) | Funcionan en local |
 | Portal y PWA | Escritorio nuevo con diez módulos, en local |
 | Planes | Todo gratis. PRO y BUSINESS «en desarrollo, disponible en 2028», sin precio |
-| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app **con el diseño anterior**; la nueva, con el logo y los agentes, está lista en local. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
+| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app con el logo y los agentes. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
 | Programa para Windows | `npm run package:windows`. Sin firmar, versión de prueba |
 
 Qué funciona, qué es parcial y qué falta: [informe](docs/project/PHASE-02-10-REPORT.md).
@@ -28,6 +28,7 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
+- 29-12-2026: web nueva y programa para Windows publicados en Vercel; archivos y huella comprobados desde internet. Corregido el texto que se pisaba con el robot en ventanas casi cuadradas.
 - 29-12-2026: motor de agentes, investigación web con fuentes, oficina ONE HQ y logo nuevo en todo. 144 pruebas; en una prueba real, 76 trabajos terminados sin fallos y 14 consultas a internet. Sin probar: Brave con clave, un modelo real de Ollama y funcionamiento continuo durante días.
 - 29-12-2026: escritorio digital nuevo, asistente propio, clientes, ventas, finanzas, proyectos, cursos, editor de imagen, presentaciones y página de planes. 115 pruebas; 32 pantallas revisadas en móvil y las principales en ordenador. Web y descarga actualizadas en Vercel.
 - 29-12-2026: landing 3D con descarga, programa para Windows y arreglo de la base de datos que no reabría en carpetas de solo lectura. `npm run check` en verde; paquete final arrancado con `ONE.cmd`.

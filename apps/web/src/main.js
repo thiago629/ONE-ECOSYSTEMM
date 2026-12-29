@@ -4,6 +4,8 @@ import { createRobot, random } from './robot.js';
 
 const canvas = document.getElementById('scene');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+// La misma condición está en style.css: el texto va debajo del robot.
+const stacked = matchMedia('(max-width: 799px), (max-aspect-ratio: 5/4)');
 const ease = (from, to, x) => T.MathUtils.smootherstep(x, from, to);
 const v = (...xyz) => new T.Vector3(...xyz);
 
@@ -257,7 +259,7 @@ function start() {
   function draw(time) {
     born ??= time;
     const calm = still.matches;
-    const narrow = innerWidth < 800;
+    const narrow = stacked.matches;
     const enter = calm || at > 0.02 ? 1 : ease(0, 1900, time - born);
     // getPoint reparte por parada, no por distancia: cada texto coincide con su plano.
     const [track, look] = paths[narrow ? 1 : 0];
@@ -295,6 +297,9 @@ function start() {
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
+    // Con menos de 16:10 se abre el plano para que el robot no llegue al texto.
+    const squeeze = stacked.matches ? 1 : Math.max(1, 1.6 / camera.aspect);
+    camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(18)) * squeeze));
     camera.updateProjectionMatrix();
     draw(performance.now());
   }
