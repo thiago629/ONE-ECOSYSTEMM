@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { agentMigrations, createAgents, type Web } from '@one/agents';
 import { businessMigrations, createBusiness } from '@one/business';
 import { type BlobStore, cloudMigrations, createCloud, installCloud } from '@one/cloud';
 import { coreMigrations, createCore, type EventHandler, type Mail } from '@one/core';
@@ -8,6 +9,7 @@ import type { Logger } from '@one/observability';
 import { createVertebra, installVertebra, vertebraMigrations } from '@one/vertebra';
 import { createWorkspace, installWorkspace, type Model, workspaceMigrations } from '@one/workspace';
 import qrcode from 'qrcode-generator';
+import { createAgentTools } from './agent-tools.ts';
 import { loadPages } from './pages.ts';
 import { createRoutes } from './routes.ts';
 import { createApiServer, type Route } from './server.ts';
@@ -23,6 +25,9 @@ export interface AppOptions {
   now?: () => Date;
   /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
   allPlans?: boolean;
+  /** Cuándo se hizo la última copia, si las hay. */
+  backupTime?: () => Promise<number>;
+  web?: Web;
 }
 
 /** Une los módulos. Cada uno sigue sin conocer a los demás. */
@@ -35,6 +40,7 @@ export async function createApp(options: AppOptions) {
     ...cloudMigrations,
     ...businessMigrations,
     ...intelligenceMigrations,
+    ...agentMigrations,
   ]);
   const core = createCore({ db, mailer, ...(now ? { now } : {}) });
   for (const install of [installVertebra, installWorkspace, installCloud]) await install(core);
@@ -45,8 +51,27 @@ export async function createApp(options: AppOptions) {
   const business = createBusiness(core);
   const ai = createIntelligence(core, createSkills({ core, vertebra, workspace, business }));
 
+  const pages = loadPages(join(import.meta.dirname, '../../portal/public'));
+  const routes: Route[] = [];
+  const agents = createAgents(core, {
+    ...(options.web ? { web: options.web } : {}),
+    ...(model ? { model } : {}),
+    tools: createAgentTools({
+      core,
+      workspace,
+      cloud,
+      business,
+      ai,
+      routes: () => routes,
+      style: pages('/style.css')?.data.toString('utf8') ?? '',
+      backupTime: options.backupTime,
+      model,
+      webSearchKey: options.web?.providers.some((p) => p.paid && p.ready) ?? false,
+    }),
+  });
+
   const handlers: Record<string, EventHandler> = {};
-  for (const [type, handler] of [vertebra, cloud, ai].flatMap((module) =>
+  for (const [type, handler] of [vertebra, cloud, ai, agents].flatMap((module) =>
     Object.entries(module.handlers),
   )) {
     const previous = handlers[type];
@@ -76,16 +101,17 @@ export async function createApp(options: AppOptions) {
       return org;
     },
   };
+  routes.push(
+    ...(options.allPlans ? [createWithPlans] : []),
+    ...createRoutes({ core, vertebra, workspace, cloud, business, ai, agents }),
+    qr,
+  );
   const server = createApiServer({
     logger,
     origin,
     checks: { database: async () => void (await db.system((sql) => sql('SELECT 1'))) },
-    routes: [
-      ...(options.allPlans ? [createWithPlans] : []),
-      ...createRoutes({ core, vertebra, workspace, cloud, business, ai }),
-      qr,
-    ],
-    pages: loadPages(join(import.meta.dirname, '../../portal/public')),
+    routes,
+    pages,
     authenticate: core.accounts.authenticate,
     authenticateKey: workspace.developers.authenticate,
   });
@@ -98,6 +124,7 @@ export async function createApp(options: AppOptions) {
     cloud,
     business,
     ai,
+    agents,
     /** Tareas de fondo. Un fallo en una no impide las demás. */
     async tick(): Promise<void> {
       const jobs = {

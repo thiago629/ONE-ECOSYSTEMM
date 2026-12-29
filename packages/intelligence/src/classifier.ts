@@ -69,9 +69,15 @@ function train(examples: Examples, epochs = 60, rate = 1.5) {
   };
 }
 
-export const classify = train(
-  JSON.parse(readFileSync(join(import.meta.dirname, '../data/entrenamiento.json'), 'utf8')),
-);
+const phrases = (name: string): Examples =>
+  JSON.parse(readFileSync(join(import.meta.dirname, `../data/${name}.json`), 'utf8'));
+/** Frases con las que aprende y frases apartadas para medir. */
+export const datasets = () => ({
+  training: phrases('entrenamiento'),
+  unseen: phrases('evaluacion'),
+});
+
+export const classify = train(phrases('entrenamiento'));
 
 /** Mide el acierto con frases que no se usaron para aprender. */
 export function evaluate(examples: Examples) {

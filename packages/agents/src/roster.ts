@@ -116,7 +116,10 @@ const github = (repo: string, page = 'releases') => `https://github.com/${repo}/
 export const FEEDS: Record<string, { title: string; url: string }> = {
   'arxiv-ai': { title: 'arXiv: inteligencia artificial', url: 'https://rss.arxiv.org/rss/cs.AI' },
   'arxiv-security': { title: 'arXiv: seguridad', url: 'https://rss.arxiv.org/rss/cs.CR' },
-  'arxiv-society': { title: 'arXiv: tecnología y sociedad', url: 'https://rss.arxiv.org/rss/cs.CY' },
+  'arxiv-society': {
+    title: 'arXiv: tecnología y sociedad',
+    url: 'https://rss.arxiv.org/rss/cs.CY',
+  },
   node: { title: 'Node.js: versiones', url: github('nodejs/node') },
   'node-security': {
     title: 'Node.js: fallos de seguridad',

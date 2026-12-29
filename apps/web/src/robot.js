@@ -109,11 +109,11 @@ export function createRobot() {
     gloss: plastic('#07090a', 0.12, 1),
     rubber: plastic('#1d2022', 0.92),
     brush: plastic('#d99a16', 0.6),
-    teal: plastic('#0c6b62', 0.4, 0.4),
+    teal: plastic('#4a35c4', 0.4, 0.4),
     steel: metal('#c3c8ca', 0.28),
     dark: metal('#5b6266', 0.42),
     copper: metal('#c9803f', 0.3),
-    led: new T.MeshStandardMaterial({ color: '#fff', emissive: '#7ff5e2', emissiveIntensity: 3 }),
+    led: new T.MeshStandardMaterial({ color: '#fff', emissive: '#7fd8ff', emissiveIntensity: 3 }),
   };
   function add(parent, geometry, material, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0]) {
     const mesh = new T.Mesh(geometry, material);
@@ -418,6 +418,17 @@ export function createRobot() {
     ]),
     m.white,
   );
+  const emblem = new T.TextureLoader().load('/logo.png');
+  emblem.colorSpace = T.SRGBColorSpace;
+  emblem.anisotropy = 8;
+  const crest = add(
+    laser,
+    new T.PlaneGeometry(0.7, 0.7),
+    new T.MeshStandardMaterial({ map: emblem, transparent: true, roughness: 0.4 }),
+    [0, 1.104, 0],
+    [-Math.PI / 2, 0, 0],
+  );
+  crest.castShadow = false;
 
   return { robot, layers, roller, sweeper, turret, led: m.led };
 }

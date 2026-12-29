@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@one/agents": "0.1.0",
     "@one/business": "0.1.0",
     "@one/cloud": "0.1.0",
     "@one/config": "0.1.0",

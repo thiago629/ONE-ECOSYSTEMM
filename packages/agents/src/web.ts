@@ -111,7 +111,14 @@ const connect: Transport = (url, headers = {}) =>
     req.end();
   });
 
-const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const named: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
 const decode = (text: string) =>
   text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, code: string) => {
     if (code[0] !== '#') return named[code.toLowerCase()] ?? all;

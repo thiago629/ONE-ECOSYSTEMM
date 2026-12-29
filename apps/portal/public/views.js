@@ -1,4 +1,5 @@
 import { deskViews } from './desk.js';
+import { hqViews } from './hq.js';
 import { icon } from './icons.js';
 import { studioViews } from './studio.js';
 import {
@@ -1369,6 +1370,7 @@ export const publicShare = (token) =>
 
 export const views = {
   ...deskViews,
+  ...hqViews,
   ...workViews,
   ...studioViews,
   robots: myRobots,

@@ -10,10 +10,12 @@
 | ONE CLOUD | Archivos, bóveda y expedientes en local |
 | 04 (nube) y 10 (marketplace) | Solo copias de seguridad y claves de API |
 | Asistente propio (`packages/intelligence`) | Primera versión: órdenes, memoria y respuestas con fuente. No es un modelo de lenguaje |
+| Agentes y oficina (`packages/agents`) | 106 fichas: 96 con trabajo real y 10 a la espera de un motor. Apagados de fábrica; trabajan con el programa abierto. [Detalle](docs/architecture/AGENTS.md) |
+| Marca | Logo ONE ECOSYSTEM en portal, PWA, web y programa. Nombre y logo sin comprobar en OEPM y EUIPO |
 | Clientes, ventas y finanzas (`packages/business`) | Funcionan en local |
-| Portal y PWA | Escritorio nuevo con nueve módulos, en local |
+| Portal y PWA | Escritorio nuevo con diez módulos, en local |
 | Planes | Todo gratis. PRO y BUSINESS «en desarrollo, disponible en 2028», sin precio |
-| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
+| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app **con el diseño anterior**; la nueva, con el logo y los agentes, está lista en local. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
 | Programa para Windows | `npm run package:windows`. Sin firmar, versión de prueba |
 
 Qué funciona, qué es parcial y qué falta: [informe](docs/project/PHASE-02-10-REPORT.md).
@@ -26,6 +28,7 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
+- 29-12-2026: motor de agentes, investigación web con fuentes, oficina ONE HQ y logo nuevo en todo. 144 pruebas; en una prueba real, 76 trabajos terminados sin fallos y 14 consultas a internet. Sin probar: Brave con clave, un modelo real de Ollama y funcionamiento continuo durante días.
 - 29-12-2026: escritorio digital nuevo, asistente propio, clientes, ventas, finanzas, proyectos, cursos, editor de imagen, presentaciones y página de planes. 115 pruebas; 32 pantallas revisadas en móvil y las principales en ordenador. Web y descarga actualizadas en Vercel.
 - 29-12-2026: landing 3D con descarga, programa para Windows y arreglo de la base de datos que no reabría en carpetas de solo lectura. `npm run check` en verde; paquete final arrancado con `ONE.cmd`.
 - 29-12-2026: fases 02 a 10 en su primera versión, ONE CLOUD, API, copias, web y PWA. 90 pruebas.

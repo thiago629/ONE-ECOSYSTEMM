@@ -1,6 +1,18 @@
 /** Mapa del escritorio. Cada persona enciende solo lo que usa; los permisos los decide el servidor. */
 export const modules = [
   [
+    'hq',
+    'Agentes',
+    'Una plantilla de agentes que revisa tu empresa y te pide permiso antes de cambiar algo.',
+    [
+      ['oficina', 'Oficina'],
+      ['encargos', 'Trabajos'],
+      ['hallazgos', 'Hallazgos'],
+      ['investigacion', 'Investigación'],
+      ['control', 'Control'],
+    ],
+  ],
+  [
     'ai',
     'AI',
     'Asistente propio que busca, recuerda y propone acciones.',

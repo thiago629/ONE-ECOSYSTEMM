@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { createWeb } from '@one/agents';
 import { localStore } from '@one/cloud';
 import { loadConfig, loadPlatform } from '@one/config';
 import type { Mail } from '@one/core';
@@ -74,6 +75,10 @@ const app = await createApp({
   mailer: localMail,
   // Primera etapa: todo gratis. Los planes de pago llegarán en 2028.
   allPlans: true,
+  backupTime: () => lastBackupTime(inData('backups')),
+  web: createWeb(
+    process.env.BRAVE_SEARCH_API_KEY ? { braveKey: process.env.BRAVE_SEARCH_API_KEY } : {},
+  ),
   ...(process.env.ONE_AI_MODEL ? { model: localModel(process.env.ONE_AI_MODEL) } : {}),
 });
 if (process.argv.includes('--demo')) {
@@ -99,6 +104,18 @@ const timer = setInterval(() => {
   });
 }, 10_000);
 
+// Aparte de las tareas de fondo: una consulta lenta a internet no retrasa lo demás.
+let working: Promise<void> | null = null;
+const workTimer = setInterval(() => {
+  working ??= app.agents
+    .work()
+    .then(() => undefined)
+    .catch((error) => logger.error('los agentes han fallado', { name: (error as Error).name }))
+    .finally(() => {
+      working = null;
+    });
+}, 5_000);
+
 app.server.on('error', (error) => {
   logger.error('el servidor no pudo arrancar', { error });
   process.exit(1);
@@ -110,6 +127,7 @@ app.server.listen(config.port, config.host, () => {
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
     clearInterval(timer);
-    app.server.close(() => void running.then(() => db.close()));
+    clearInterval(workTimer);
+    app.server.close(() => void Promise.all([running, working]).then(() => db.close()));
     app.server.closeIdleConnections();
   });

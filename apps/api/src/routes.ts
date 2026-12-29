@@ -1,3 +1,4 @@
+import type { Agents } from '@one/agents';
 import type { Business } from '@one/business';
 import { type Cloud, imagesToPdf, MAX_FILE } from '@one/cloud';
 import { type Core, CoreError } from '@one/core';
@@ -14,6 +15,7 @@ export interface Services {
   cloud: Cloud;
   business: Business;
   ai: Intelligence;
+  agents: Agents;
 }
 type Run = (context: Context, org: string) => Promise<unknown>;
 
@@ -42,7 +44,7 @@ const fileName = (c: Context): string => {
 };
 
 export function createRoutes(services: Services): Route[] {
-  const { core, vertebra: v, workspace: w, cloud, business, ai } = services;
+  const { core, vertebra: v, workspace: w, cloud, business, ai, agents } = services;
   const { finance, contacts, deals } = business;
   const { accounts, orgs, billing, notifications, audit, files, privacy, admin } = core;
   const mine = (
@@ -345,6 +347,36 @@ export function createRoutes(services: Services): Route[] {
     inOrg('POST /records/:id/status', (c, org) =>
       cloud.records.setStatus(c.actor, org, id(c), c.body.status),
     ),
+
+    // Agentes
+    inOrg('GET /agents', (c, org) => agents.office(c.actor, org)),
+    inOrg('PUT /agents', async (c, org) => {
+      await agents.configure(c.actor, org, c.body);
+      return agents.office(c.actor, org);
+    }),
+    inOrg('GET /agents/tasks', (c, org) =>
+      agents.tasks(c.actor, org, { agent: c.query.get('agent'), status: c.query.get('status') }),
+    ),
+    inOrg('POST /agents/tasks', async (c, org) => {
+      await accounts.limit(`agents:${c.actor.userId}`, 60, 60);
+      return agents.assign(c.actor, org, c.body as never);
+    }),
+    inOrg('DELETE /agents/tasks/:id', (c, org) => agents.cancel(c.actor, org, id(c))),
+    inOrg('POST /agents/tasks/:id/decision', (c, org) =>
+      agents.decide(c.actor, org, id(c), c.body.approve === true),
+    ),
+    inOrg('POST /agents/tasks/:id/retry', (c, org) => agents.retry(c.actor, org, id(c))),
+    inOrg('GET /agents/findings', (c, org) => agents.findings(c.actor, org)),
+    inOrg('DELETE /agents/findings/:id', (c, org) => agents.dismiss(c.actor, org, id(c))),
+    inOrg('GET /agents/activity', (c, org) => agents.activity(c.actor, org, c.query.get('agent'))),
+    inOrg('GET /agents/sources', (c, org) => agents.sources(c.actor, org)),
+    inOrg('GET /agents/feeds', (c, org) => agents.feeds(c.actor, org)),
+    inOrg('POST /agents/feeds', (c, org) => agents.addFeed(c.actor, org, c.body as never)),
+    inOrg('DELETE /agents/feeds/:id', (c, org) => agents.removeFeed(c.actor, org, id(c))),
+    inOrg('GET /agents/:id', (c, org) => agents.profile(c.actor, org, id(c))),
+    inOrg('PUT /agents/:id/state', (c, org) => agents.setState(c.actor, org, id(c), c.body.state)),
+    inOrg('POST /agents/:id/run', (c, org) => agents.runNow(c.actor, org, id(c))),
+    inOrg('POST /agents/:id/review', (c, org) => agents.review(c.actor, org, id(c))),
 
     // Administración interna
     mine('GET /v1/admin', (c) => admin.overview(c.actor)),

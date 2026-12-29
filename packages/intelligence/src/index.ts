@@ -14,7 +14,7 @@ import {
 import type { Migration } from '@one/database';
 import { answerFrom, type Slots, type Source, splitSteps, understand } from './understand.ts';
 
-export { classify, evaluate } from './classifier.ts';
+export { classify, datasets, evaluate } from './classifier.ts';
 export { answerFrom, type Slots, type Source, splitSteps, understand } from './understand.ts';
 
 export const intelligenceMigrations: Migration[] = [

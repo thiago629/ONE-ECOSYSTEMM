@@ -2,7 +2,7 @@
 
 > Generado desde `catalog/engines.json` con `npm run catalog`. No lo edites a mano.
 
-**87 motores** con un único dueño cada uno. Reúnen otros 291 nombres de los prompts que eran repetidos o partes del mismo trabajo.
+**89 motores** con un único dueño cada uno. Reúnen otros 295 nombres de los prompts que eran repetidos o partes del mismo trabajo.
 
 Un motor es un módulo, no un servidor. Todos están **sin empezar** salvo que `PROJECT-STATE.md` diga otra cosa.
 
@@ -52,6 +52,8 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Grafo de conocimiento** `knowledge-graph` | Relaciones entre conceptos, en tablas normales al principio | 03 | B | ai-retrieval | Knowledge Graph |
 | **Agentes** `agents` | Planifica y ejecuta tareas con límites y cancelación | 03 | A | ai-core, ai-prompts, ai-memory, agent-tools | Agent Runtime, Agent Planning, Agent State, Agent Orchestrator, Multi-Agent Coordination |
 | **Herramientas y aprobación** `agent-tools` | Herramientas permitidas y visto bueno humano | 03 | A | ai-core, access | Agent Tool Execution, Human Approval |
+| **Oficina de agentes** `agent-hq` | Plantilla, horarios, encargos, hallazgos y decisiones con su estado real | 03 | A | agents, agent-tools, access | ONE HQ, Continuous Workforce |
+| **Investigación web** `web-intelligence` | Lee fuentes públicas autorizadas con fecha, fiabilidad y límites | 03 | A | agents | Web Search, Watchlists |
 | **Flujos** `workflows` | Automatizaciones con disparadores, condiciones y aprobación | 03 | A | events, access | AI Workflow, Personal Workflow, Automation, Workflow Integration, Creative Workflow |
 | **Protecciones de IA** `ai-guardrails` | Defensa ante instrucciones maliciosas y fugas de datos | 03 | A | ai-core | Guardrails, AI Guardrails, AI Safety, AI Security, Agent Security |
 | **Evaluación** `ai-evals` | Pruebas repetibles de calidad, coste y fallos | 03 | A | ai-core, ai-router | AI Feedback, AI Evaluation, Model Evaluation Pipeline, AI Cost Management |

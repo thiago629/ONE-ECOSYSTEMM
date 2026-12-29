@@ -22,11 +22,20 @@ await build({
   target: 'node24',
   external: ['@electric-sql/pglite'],
 });
-for (const name of ['core', 'vertebra', 'workspace', 'cloud', 'business', 'intelligence']) {
+for (const name of [
+  'core',
+  'vertebra',
+  'workspace',
+  'cloud',
+  'business',
+  'intelligence',
+  'agents',
+]) {
   const from = join(root, 'packages', name, 'migrations');
   for (const file of readdirSync(from)) cpSync(join(from, file), join(out, 'app/migrations', file));
 }
-cpSync(join(root, 'packages/intelligence/data'), join(out, 'app/data'), { recursive: true });
+for (const name of ['intelligence', 'agents'])
+  cpSync(join(root, 'packages', name, 'data'), join(out, 'app/data'), { recursive: true });
 cpSync(join(root, 'apps/portal/public'), join(out, 'portal/public'), { recursive: true });
 
 const lite = join(root, 'node_modules/@electric-sql/pglite');

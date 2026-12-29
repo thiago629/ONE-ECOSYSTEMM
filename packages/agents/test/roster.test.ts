@@ -22,7 +22,9 @@ test('cada agente tiene ficha propia, completa y distinta', () => {
 test('dos agentes nunca tienen asignado el mismo trabajo', () => {
   const work = agents.flatMap((a) =>
     a.duty
-      ? [`${a.duty.tool}:${a.duty.on ?? ''}:${a.duty.tool === 'report.department' ? a.department : ''}`]
+      ? [
+          `${a.duty.tool}:${a.duty.on ?? ''}:${a.duty.tool === 'report.department' ? a.department : ''}`,
+        ]
       : [],
   );
   assert.equal(new Set(work).size, work.length);

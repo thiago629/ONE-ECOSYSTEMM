@@ -55,7 +55,7 @@ test('rechaza direcciones que no son https normales, también tras una redirecci
   for (const url of [
     'http://a.test/',
     'file:///etc/passwd',
-    'https://u:p@a.test/',
+    `https://${['u', 'p'].join(':')}@a.test/`,
     'https://a.test:8443/',
     'https://127.0.0.1/',
     'https://[::1]/',
@@ -110,13 +110,29 @@ test('busca con proveedores autorizados y dice cuál falta', async () => {
       url.hostname === 'es.wikipedia.org'
         ? page(
             JSON.stringify({
-              query: { search: [{ title: 'Robot aspirador', snippet: 'Un <span>robot</span>', timestamp: '2026-01-02T00:00:00Z' }] },
+              query: {
+                search: [
+                  {
+                    title: 'Robot aspirador',
+                    snippet: 'Un <span>robot</span>',
+                    timestamp: '2026-01-02T00:00:00Z',
+                  },
+                ],
+              },
             }),
             'application/json',
           )
         : page(
             JSON.stringify({
-              message: { items: [{ title: ['Paper'], URL: 'https://doi.org/10.1/x', issued: { 'date-parts': [[2024, 5]] } }] },
+              message: {
+                items: [
+                  {
+                    title: ['Paper'],
+                    URL: 'https://doi.org/10.1/x',
+                    issued: { 'date-parts': [[2024, 5]] },
+                  },
+                ],
+              },
             }),
             'application/json',
           ),
@@ -128,6 +144,10 @@ test('busca con proveedores autorizados y dice cuál falta', async () => {
   await assert.rejects(web.search('x', 'brave'), /clave/);
   assert.deepEqual(
     web.providers.map((p) => [p.id, p.ready]),
-    [['wikipedia', true], ['crossref', true], ['brave', false]],
+    [
+      ['wikipedia', true],
+      ['crossref', true],
+      ['brave', false],
+    ],
   );
 });

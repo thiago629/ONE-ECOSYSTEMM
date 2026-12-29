@@ -13,6 +13,7 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 | Trabajo | tasks, calendar, docs | Tareas en tablero, proyectos, agenda con aviso de coincidencias, notas con versiones |
 | ONE CLOUD | files, search | Carpetas, versiones, conflictos, bóveda, papelera, cuota, enlaces que caducan, expedientes, avisos de caducidad, fotos a PDF |
 | Asistente propio | ai-core, ai-memory, ai-evals, ai-guardrails, agent-tools, assistant | Clasificador entrenado con frases propias (acierta 68 de 72 frases que no vio al aprender), fechas e importes en español, varios pasos por orden, aprobación antes de cambiar nada, memoria privada, respuestas con fuente |
+| Agentes | agents, agent-tools, agent-hq, web-intelligence | 106 fichas; 96 con un trabajo real y 10 a la espera de un motor. Horarios, reintentos, límites, aprobaciones, oficina y fuentes públicas ([detalle](../architecture/AGENTS.md)) |
 | Negocio | crm, ledger | Clientes y proveedores, ventas por fases, ingresos, gastos y topes |
 | Aprendizaje | learning, courses, assessment | Tarjetas de repaso, cursos con lecciones y pregunta |
 | Escritorio | — | Módulos que cada persona enciende o apaga, búsqueda general (Ctrl+K), tema claro y oscuro |
@@ -34,7 +35,7 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 ## Sin empezar
 
 - **Necesitan un proveedor o gasto:** cobros, envío de correos, despliegue y panel de nube, IA de voz, imagen, vídeo y 3D, llamadas, lectura de texto en imágenes, antivirus.
-- **Necesitan más producto o usuarios:** entrenamiento de modelos, grafo de conocimiento, agentes autónomos, flujos, certificados, webhooks, SDK, extensiones, analítica, soporte, idiomas, sincronización de escritorio, segundo factor.
+- **Necesitan más producto o usuarios:** entrenamiento de modelos, grafo de conocimiento, agentes que razonen con un modelo de lenguaje, flujos, certificados, webhooks, SDK, extensiones, analítica, soporte, idiomas, sincronización de escritorio, segundo factor.
 - **Necesita asesoría:** firma y registro con validez legal, eIDAS.
 
 ## Comprobaciones

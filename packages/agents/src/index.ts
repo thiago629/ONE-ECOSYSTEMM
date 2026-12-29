@@ -127,7 +127,9 @@ export function createAgents(
       ],
     );
     if (!row) return null;
-    const type = { queued: 'task.created', waiting: 'task.waiting', blocked: 'task.blocked' }[status];
+    const type = { queued: 'task.created', waiting: 'task.waiting', blocked: 'task.blocked' }[
+      status
+    ];
     await log(sql, org, task.agent, type, task.title, row.id);
     return row.id;
   }
@@ -137,7 +139,14 @@ export function createAgents(
     tool: agent.duty?.tool ?? '',
     on: agent.duty?.on ?? '',
     origin: 'schedule',
-    priority: /^ONE-(SECURITY|CLOUD)/.test(agent.id) ? 1 : agent.duty?.tool === 'feeds.watch' ? 3 : 2,
+    // Los informes, al final: resumen lo que han hecho los demás.
+    priority: agent.duty?.tool.startsWith('report.')
+      ? 4
+      : /^ONE-(SECURITY|CLOUD)/.test(agent.id)
+        ? 1
+        : agent.duty?.tool === 'feeds.watch'
+          ? 3
+          : 2,
     dedupe: `duty:${agent.id}`,
     ...extra,
   });
@@ -214,7 +223,14 @@ export function createAgents(
       if (denied || !agent || !tool) {
         await finish(
           async (sql) =>
-            void (await log(sql, org, task.agent, 'policy.denied', `${task.tool}: ${denied}`, task.id)),
+            void (await log(
+              sql,
+              org,
+              task.agent,
+              'policy.denied',
+              `${task.tool}: ${denied}`,
+              task.id,
+            )),
           "status = 'blocked', summary = $3, finished_at = $4",
           [denied, now()],
         );
@@ -267,7 +283,14 @@ export function createAgents(
         const tomorrow = new Date(`${today()}T00:00:00Z`).getTime() + 24 * HOUR;
         await finish(
           async (sql) =>
-            void (await log(sql, org, task.agent, 'limit.reached', 'Límite diario: sigue mañana', task.id)),
+            void (await log(
+              sql,
+              org,
+              task.agent,
+              'limit.reached',
+              'Límite diario: sigue mañana',
+              task.id,
+            )),
           "status = 'queued', attempts = attempts - 1, available_at = $3, summary = 'Espera a mañana: límite diario.'",
           [new Date(tomorrow)],
         );
@@ -281,7 +304,14 @@ export function createAgents(
       const last = task.attempts >= MAX_ATTEMPTS;
       await finish(
         async (sql) =>
-          void (await log(sql, org, task.agent, last ? 'task.failed' : 'task.retry', reason, task.id)),
+          void (await log(
+            sql,
+            org,
+            task.agent,
+            last ? 'task.failed' : 'task.retry',
+            reason,
+            task.id,
+          )),
         'status = $3, summary = $4, available_at = $5, finished_at = $6',
         [
           last ? 'failed' : 'queued',
@@ -337,12 +367,25 @@ export function createAgents(
            first_at = CASE WHEN f.status = 'solved' THEN excluded.first_at ELSE f.first_at END,
            task = CASE WHEN f.status = 'solved' THEN NULL ELSE f.task END,
            status = CASE WHEN f.status = 'solved' THEN 'open' ELSE f.status END`,
-        [org, agent.id, source, f.key, f.severity, f.title.slice(0, 300), f.detail ?? '', f.href ?? '', now()],
+        [
+          org,
+          agent.id,
+          source,
+          f.key,
+          f.severity,
+          f.title.slice(0, 300),
+          f.detail ?? '',
+          f.href ?? '',
+          now(),
+        ],
       );
       if (before && before.status !== 'solved') continue;
       await log(sql, org, agent.id, 'finding.new', f.title, task.id);
       if (f.severity === 'high')
-        await notifications.send(sql, runBy, { title: f.title, body: `Lo ha visto: ${agent.name}` });
+        await notifications.send(sql, runBy, {
+          title: f.title,
+          body: `Lo ha visto: ${agent.name}`,
+        });
     }
     // Lo que ya no aparece en la misma revisión está resuelto.
     await sql(
@@ -392,11 +435,10 @@ export function createAgents(
         if (!agent?.duty || !tool || (tool.web && !settings.web)) continue;
         await add(sql, org, dutyTask(agent));
         // Los periodos perdidos no se acumulan: se hace una vez y se sigue.
-        await sql('UPDATE agents.states SET next_at = $3 WHERE organization_id = $1 AND agent = $2', [
-          org,
-          id,
-          new Date(now().getTime() + agent.duty.hours * HOUR),
-        ]);
+        await sql(
+          'UPDATE agents.states SET next_at = $3 WHERE organization_id = $1 AND agent = $2',
+          [org, id, new Date(now().getTime() + agent.duty.hours * HOUR)],
+        );
       }
 
       const [used] = await sql<{ amount: number }>(
@@ -436,7 +478,9 @@ export function createAgents(
     if (cleaned === today()) return;
     cleaned = today();
     await db.system(async (sql) => {
-      await sql("DELETE FROM agents.events WHERE at < $1::timestamptz - interval '90 days'", [now()]);
+      await sql("DELETE FROM agents.events WHERE at < $1::timestamptz - interval '90 days'", [
+        now(),
+      ]);
       await sql(
         "DELETE FROM agents.tasks WHERE finished_at < $1::timestamptz - interval '90 days'",
         [now()],
@@ -558,11 +602,7 @@ export function createAgents(
     });
   }
 
-  const tasks = (
-    actor: Actor,
-    org: string,
-    filter: { agent?: unknown; status?: unknown } = {},
-  ) =>
+  const tasks = (actor: Actor, org: string, filter: { agent?: unknown; status?: unknown } = {}) =>
     look(actor, org, (sql) =>
       sql<{
         id: string;
@@ -700,7 +740,8 @@ export function createAgents(
           if (topic) {
             const agent = pool.find((a) => a.web >= 1);
             if (!agent) return 'Ese agente no tiene acceso a internet.';
-            if (!settings.web) return 'Internet está apagado para los agentes: enciéndelo en Control.';
+            if (!settings.web)
+              return 'Internet está apagado para los agentes: enciéndelo en Control.';
             return { agent, tool: 'web.search', on: topic };
           }
           const able = pool.filter((a) => {
@@ -709,12 +750,15 @@ export function createAgents(
           });
           const best = matches(
             title,
-            able.map((a) => ({ item: a, words: `${a.mission} ${dutyTool(a)?.does}`, name: a.name })),
+            able.map((a) => ({
+              item: a,
+              words: `${a.mission} ${dutyTool(a)?.does}`,
+              name: a.name,
+            })),
             fixed ? 1 : 2,
           );
           if (best) return { agent: best, tool: best.duty?.tool ?? '', on: best.duty?.on ?? '' };
-          if (options.model)
-            return { agent: pool[0] as Agent, tool: 'model.draft', on: title };
+          if (options.model) return { agent: pool[0] as Agent, tool: 'model.draft', on: title };
           return fixed
             ? `${fixed.name} solo sabe hacer esto: ${fixed.needs ? 'nada todavía' : fixed.mission.toLowerCase()}. Para encargos libres hace falta un modelo de lenguaje.`
             : 'Ningún agente tiene una herramienta para esto. Para encargos libres hace falta un modelo de lenguaje.';
@@ -756,7 +800,8 @@ export function createAgents(
         const agent = knownAgent(id);
         const settings = await mustBeOn(sql);
         const tool = dutyTool(agent);
-        if (!tool) throw new CoreError('CONFLICT', `Todavía no puede trabajar. ${agent.needs ?? ''}`);
+        if (!tool)
+          throw new CoreError('CONFLICT', `Todavía no puede trabajar. ${agent.needs ?? ''}`);
         if (tool.web && !settings.web)
           throw new CoreError('CONFLICT', 'Enciende antes internet para los agentes en Control.');
         const task = await add(
@@ -810,7 +855,14 @@ export function createAgents(
           [uuid(id), approve ? 'queued' : 'cancelled', actor.userId, now()],
         );
         if (!task) throw notFound();
-        await log(sql, org, task.agent, approve ? 'task.approved' : 'task.rejected', task.title, id);
+        await log(
+          sql,
+          org,
+          task.agent,
+          approve ? 'task.approved' : 'task.rejected',
+          task.title,
+          id,
+        );
         await audit(sql, {
           actor: actor.userId,
           org,

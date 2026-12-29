@@ -10,7 +10,7 @@ const v = (...xyz) => new T.Vector3(...xyz);
 /** Estudio fotográfico: paneles de luz que se reflejan en el plástico y el metal. */
 function studio(renderer) {
   const room = new T.Scene();
-  room.background = new T.Color('#1b2422');
+  room.background = new T.Color('#1a2036');
   const panel = (color, power, [w, h], position) => {
     const light = new T.Mesh(
       new T.PlaneGeometry(w, h),
@@ -134,8 +134,8 @@ function start() {
   renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   const scene = new T.Scene();
-  scene.background = new T.Color('#0d1211');
-  scene.fog = new T.Fog('#0d1211', 12, 27);
+  scene.background = new T.Color('#060c1b');
+  scene.fog = new T.Fog('#060c1b', 12, 27);
   scene.environment = studio(renderer);
   scene.environmentIntensity = 0.75;
 

@@ -1,3 +1,5 @@
+![ONE ECOSYSTEM](apps/web/public/marca.jpg)
+
 # ONE ECOSYSTEM
 
 Base tecnológica común para crear productos digitales conectados.

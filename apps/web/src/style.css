@@ -1,12 +1,12 @@
 :root {
-  --ink: #eef3f1;
-  --muted: #a9b8b3;
-  --ground: #0d1211;
-  --paper: #f4f6f3;
-  --night: #14211f;
-  --brand: #0a5c55;
-  --tape: #ffd23f;
-  --line: #cfd8d3;
+  --ink: #eef1fb;
+  --muted: #a9b3cc;
+  --ground: #060c1b;
+  --paper: #f4f5fb;
+  --night: #0c1630;
+  --brand: #35249b;
+  --tape: #5cc8f5;
+  --line: #d0d5e6;
   --fast: 0.18s;
   --slow: 0.6s;
   --smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -90,13 +90,13 @@ a {
   font-weight: 650;
   text-decoration: none;
   background: var(--tape);
-  color: #17150a;
+  color: #06101f;
   transition:
     transform var(--fast) var(--smooth),
     background var(--fast);
 }
 .button:hover {
-  background: #ffe07a;
+  background: #8fdcfb;
   transform: translateY(-2px);
 }
 .button:active {
@@ -121,14 +121,21 @@ header {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-weight: 800;
-  font-size: 1.2rem;
+  font-weight: 300;
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
   text-decoration: none;
 }
+.brand b {
+  font-weight: 800;
+}
 .brand img {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
+  width: 40px;
+  height: 40px;
+}
+.mark {
+  display: block;
+  margin-bottom: 1rem;
 }
 header nav {
   display: flex;
@@ -176,7 +183,7 @@ main {
   justify-content: center;
 }
 .stop p {
-  color: #d5dfdb;
+  color: #d5dbec;
 }
 .row {
   display: flex;
@@ -187,7 +194,7 @@ main {
   content: "";
   position: absolute;
   inset: 0 55% 0 0;
-  background: linear-gradient(90deg, rgb(13 18 17 / 72%), transparent);
+  background: linear-gradient(90deg, rgb(6 12 27 / 72%), transparent);
 }
 .tags {
   position: fixed;
@@ -230,7 +237,7 @@ main {
   position: relative;
   background: var(--paper);
   color: var(--night);
-  --muted: #51625e;
+  --muted: #535d7a;
   color-scheme: light;
 }
 .after section {
@@ -250,7 +257,7 @@ main {
   display: block;
   border-radius: 10px;
   border: 1px solid var(--line);
-  box-shadow: 0 30px 60px -30px rgb(20 33 31 / 45%);
+  box-shadow: 0 30px 60px -30px rgb(12 22 48 / 45%);
 }
 .shot figure {
   margin: 0;
@@ -276,7 +283,7 @@ figcaption {
 .download {
   background: var(--brand);
   color: #fff;
-  --muted: #c6ded9;
+  --muted: #d2cdf5;
 }
 .download .wrap {
   display: grid;
@@ -345,12 +352,12 @@ footer {
     position: absolute;
     z-index: -1;
     inset: 38% calc(var(--edge) * -1) 0;
-    background: linear-gradient(transparent, rgb(13 18 17 / 92%) 38%);
+    background: linear-gradient(transparent, rgb(6 12 27 / 92%) 38%);
   }
   .tags span {
     text-shadow:
-      0 0 6px #0d1211,
-      0 0 2px #0d1211;
+      0 0 6px #060c1b,
+      0 0 2px #060c1b;
     padding-left: 34px;
     font-size: 0.8rem;
   }

@@ -23,6 +23,14 @@ const theme = (next) => {
 };
 theme(localStorage.getItem('theme') ?? 'dark');
 
+const brand = (href, note) =>
+  h(
+    'a',
+    { class: 'brand', href },
+    h('img', { src: '/logo.png', alt: '' }),
+    h('span', null, h('b', null, 'ONE'), ' ECOSYSTEM', note),
+  );
+
 function shell(page, content) {
   const org = currentOrg();
   const active = moduleOf(page);
@@ -31,7 +39,7 @@ function shell(page, content) {
   const side = h(
     'aside',
     { class: 'side', id: 'menu' },
-    h('a', { class: 'brand', href: '#/inicio' }, h('img', { src: '/icon.svg', alt: '' }), 'ONE'),
+    brand('#/inicio'),
     org &&
       h(
         'select',
@@ -154,7 +162,7 @@ const center = (...children) =>
   h(
     'main',
     { class: 'center' },
-    h('a', { class: 'brand', href: '/' }, h('img', { src: '/icon.svg', alt: '' }), 'ONE'),
+    brand('/', h('small', null, 'Global Technology Company')),
     children,
   );
 const email = ['email', 'Correo', { type: 'email', autocomplete: 'email' }];

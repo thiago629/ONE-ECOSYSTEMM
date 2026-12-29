@@ -17,4 +17,5 @@ Si algo se contradice, manda este orden: `CLAUDE.md`, decisiones aprobadas, docu
 | 09 | [Desarrolladores](MASTER-09-DEVELOPER-ECOSYSTEM.md) |
 | 10 | [Expansión](MASTER-10-GLOBAL-EXPANSION.md) |
 | Nube | [ONE CLOUD](MASTER-ONE-CLOUD.md) |
+| Agentes | [ONE AGENTS y ONE HQ](MASTER-ONE-AGENTS-HQ.md) · [Trabajo continuo y web](MASTER-ONE-WORKFORCE-WEB.md) |
 | Web | [Web, portal y PWA](MASTER-WEB-PORTAL-PWA.md) |

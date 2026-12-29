@@ -8,7 +8,7 @@
 | 2 | ¿Repositorio público o privado? | Privado: contiene la estrategia | No se sube nada |
 | 3 | Primer producto | Vértebra, si las 15 entrevistas lo apoyan | Se construye sin saber si hay demanda |
 | 4 | Licencia del código | Ninguna por ahora: todos los derechos reservados | Igual |
-| 5 | Marca «ONE ECOSYSTEM» | Buscar en OEPM y EUIPO antes de gastar en imagen; es un nombre muy genérico | Riesgo de tener que cambiarlo |
+| 5 | Marca «ONE ECOSYSTEM» | El logo ya está en todo el producto. Falta buscar nombre y logo en OEPM y EUIPO antes de gastar en imagen; es un nombre muy genérico | Riesgo de tener que cambiarlo |
 | 6 | Presupuesto mensual | Fijar un tope antes de contratar | Todo sigue en local y gratis |
 
 ## Riesgos

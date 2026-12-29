@@ -11,7 +11,12 @@ const ok: Outcome = { summary: 'Todo en orden', evidence: ['1 cosa revisada'] };
 let tasksResult: () => Promise<Outcome> = async () => ok;
 const created: string[] = [];
 const tools: Tool[] = [
-  { id: 'tasks.review', does: 'Revisar tareas con retraso', risk: 'read', run: () => tasksResult() },
+  {
+    id: 'tasks.review',
+    does: 'Revisar tareas con retraso',
+    risk: 'read',
+    run: () => tasksResult(),
+  },
   { id: 'calendar.review', does: 'Revisar citas de la agenda', risk: 'read', run: async () => ok },
   {
     id: 'workspace.task',
@@ -132,7 +137,10 @@ test('un trabajo interrumpido se recupera al volver', async () => {
   await stuck;
   tasksResult = async () => ok;
   const [task] = await agents.tasks(c.actor, c.org, { agent: TASKS });
-  assert.deepEqual([task?.summary, task?.attempts, task?.status], ['Segundo intento', 2, 'verified']);
+  assert.deepEqual(
+    [task?.summary, task?.attempts, task?.status],
+    ['Segundo intento', 2, 'verified'],
+  );
   await close(c);
 });
 
@@ -170,7 +178,9 @@ test('al llegar al límite diario se detiene y sigue al día siguiente', async (
 
 test('reparte encargos al agente adecuado y dice cuándo no puede', async () => {
   const c = await company('encargos', [TASKS, CALENDAR]);
-  const a = await agents.assign(c.actor, c.org, { title: 'Mira si hay citas que se pisan en la agenda' });
+  const a = await agents.assign(c.actor, c.org, {
+    title: 'Mira si hay citas que se pisan en la agenda',
+  });
   assert.deepEqual([a.agent, a.status], [CALENDAR, 'queued']);
   const b = await agents.assign(c.actor, c.org, { title: 'Escribe una novela sobre Marte' });
   assert.equal(b.status, 'blocked');

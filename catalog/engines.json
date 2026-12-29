@@ -414,6 +414,26 @@
     "absorbs": ["Agent Tool Execution", "Human Approval"]
   },
   {
+    "id": "agent-hq",
+    "name": "Oficina de agentes",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Plantilla, horarios, encargos, hallazgos y decisiones con su estado real",
+    "needs": ["agents", "agent-tools", "access"],
+    "absorbs": ["ONE HQ", "Continuous Workforce"]
+  },
+  {
+    "id": "web-intelligence",
+    "name": "Investigación web",
+    "owner": "01 · AI & Intelligence",
+    "phase": 3,
+    "origin": "A",
+    "does": "Lee fuentes públicas autorizadas con fecha, fiabilidad y límites",
+    "needs": ["agents"],
+    "absorbs": ["Web Search", "Watchlists"]
+  },
+  {
     "id": "workflows",
     "name": "Flujos",
     "owner": "01 · AI & Intelligence",
