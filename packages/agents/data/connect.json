@@ -126,7 +126,10 @@
       "mission": "Ordenar las consultas de los usuarios",
       "never": "No responde en nombre de la empresa",
       "web": 2,
-      "needs": "Un canal de soporte con usuarios reales"
+      "duty": {
+        "tool": "support.review",
+        "hours": 12
+      }
     }
   ]
 }

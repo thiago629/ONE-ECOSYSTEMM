@@ -38,6 +38,8 @@ const app = await createApp({
   }),
 });
 await seedDemo(app);
+// El trabajo de los agentes dura más que los 5 segundos que se guarda una conexión libre.
+app.server.keepAliveTimeout = 60_000;
 await new Promise<void>((done) => app.server.listen(0, '127.0.0.1', done));
 const at = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}/v1`;
 const headers: Record<string, string> = { origin, 'content-type': 'application/json' };

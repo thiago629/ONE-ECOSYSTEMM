@@ -42,7 +42,10 @@
       "mission": "Mejorar el portal para quienes programan",
       "never": "No promete fechas",
       "web": 2,
-      "needs": "Un portal público para desarrolladores"
+      "duty": {
+        "tool": "portal.review",
+        "hours": 24
+      }
     },
     {
       "id": "ONE-DEVELOPERS-LAB-005",
@@ -73,7 +76,10 @@
       "mission": "Vigilar la entrega de eventos a otros sistemas",
       "never": "No envía datos fuera",
       "web": 2,
-      "needs": "El motor de webhooks, que todavía no existe"
+      "duty": {
+        "tool": "webhooks.review",
+        "hours": 6
+      }
     },
     {
       "id": "ONE-DEVELOPERS-LAB-008",

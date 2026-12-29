@@ -189,8 +189,8 @@ function present(slides) {
   dialog.showModal();
   dialog.requestFullscreen?.().catch(() => {});
 }
-async function slides(org, id, { go }) {
-  const note = org && id ? await get(`/orgs/${org.id}/notes/${id}`) : null;
+async function slides(org, id, { go, reload }) {
+  const note = org && id ? await get(`/orgs/${org.id}/assets/${id}`) : null;
   const text = h('textarea', {
     rows: 18,
     'aria-label': 'Texto de la presentación',
@@ -218,22 +218,24 @@ async function slides(org, id, { go }) {
         { kind: '' },
       ),
       org &&
-        action('Guardar en Notas', async () => {
+        action('Guardar', async () => {
           const name = parse(text.value)[0]?.[0] ?? 'Presentación';
           if (note)
-            await api('PUT', `/orgs/${org.id}/notes/${id}`, {
-              title: note.title,
+            await api('PUT', `/orgs/${org.id}/assets/${id}`, {
               body: text.value,
               version: note.version,
             });
           const saved =
             note ??
-            (await api('POST', `/orgs/${org.id}/notes`, {
-              title: name.slice(0, 200),
+            (await api('POST', `/orgs/${org.id}/assets`, {
+              title: name.slice(0, 120),
+              kind: 'presentation',
+              origin: 'own',
               body: text.value,
             }));
-          toast('Guardada en Notas.');
-          go(`presentacion/${saved.id}`);
+          toast('Guardada en Recursos.');
+          if (note) reload();
+          else go(`presentacion/${saved.id}`);
         }),
     ),
     stack(h('div', { class: 'studio even' }, text, preview)),

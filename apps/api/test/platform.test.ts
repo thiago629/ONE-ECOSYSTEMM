@@ -113,13 +113,20 @@ test('comentarios, mensajes, soporte, metas e incidencias por la API', async () 
   assert.ok((await call('GET', '/admin/support')).status < 404);
   assert.ok((await call('GET', `/admin/support/${ticket}`)).status < 404);
 
-  const { id: goal } = await good('POST', `${at}/goals`, { title: 'Leer', kind: 'habit', target: 3 });
+  const { id: goal } = await good('POST', `${at}/goals`, {
+    title: 'Leer',
+    kind: 'habit',
+    target: 3,
+  });
   await good('POST', `${at}/goals/${goal}/mark`);
   assert.equal((await good('GET', `${at}/goals`))[0].streak, 1);
   assert.equal((await call('PATCH', `${at}/goals/${goal}`, { progress: 2 })).status, 404);
   await good('DELETE', `${at}/goals/${goal}`);
 
-  const { id: incident } = await good('POST', `${at}/incidents`, { title: 'Aviso', severity: 'low' });
+  const { id: incident } = await good('POST', `${at}/incidents`, {
+    title: 'Aviso',
+    severity: 'low',
+  });
   await good('POST', `${at}/incidents/${incident}/notes`, { body: 'Revisado' });
   await good('POST', `${at}/incidents/${incident}/close`, { lesson: 'Avisar antes' });
   assert.equal((await good('GET', `${at}/incidents`))[0].status, 'closed');
@@ -131,7 +138,11 @@ test('temas, fuentes, recursos, instrucciones y certificados por la API', async 
     await good('POST', `${at}/topics`, { name: 'Uno' }),
     await good('POST', `${at}/topics`, { name: 'Dos' }),
   ];
-  const { id: link } = await good('POST', `${at}/topics/links`, { from: a.id, to: b.id, label: 'lleva a' });
+  const { id: link } = await good('POST', `${at}/topics/links`, {
+    from: a.id,
+    to: b.id,
+    label: 'lleva a',
+  });
   assert.deepEqual(await good('GET', `${at}/topics/path?from=${a.id}&to=${b.id}`), ['Uno', 'Dos']);
   await good('DELETE', `${at}/topics/links/${link}`);
   await good('DELETE', `${at}/topics/${b.id}`);
@@ -152,7 +163,10 @@ test('temas, fuentes, recursos, instrucciones y certificados por la API', async 
   assert.equal((await good('GET', `${at}/brand`)).accent, '#445566');
   await good('DELETE', `${at}/assets/${asset}`);
   const { id: prompt } = await good('POST', `${at}/prompts`, { name: 'P', body: 'Hola {{quien}}' });
-  assert.equal((await good('POST', `${at}/prompts/${prompt}/fill`, { quien: 'Ana' })).text, 'Hola Ana');
+  assert.equal(
+    (await good('POST', `${at}/prompts/${prompt}/fill`, { quien: 'Ana' })).text,
+    'Hola Ana',
+  );
   await good('POST', `${at}/prompts/${prompt}/use`, { version: 1 });
   assert.equal((await good('GET', `${at}/prompts`)).length, 1);
   await good('DELETE', `${at}/prompts/${prompt}`);
@@ -223,10 +237,13 @@ test('copias: conserva las últimas y una por mes; borra el resto y sus archivos
   await make('2026-12-03', sha(4));
   await mkdir(join(target, 'mis cosas'));
   assert.equal(await rotate(target, 1), 2);
-  assert.deepEqual(
-    (await readdir(target)).map((name) => name.slice(0, 10)).sort(),
-    ['2026-11-01', '2026-12-01', '2026-12-03', 'files', 'mis cosas'],
-  );
+  assert.deepEqual((await readdir(target)).map((name) => name.slice(0, 10)).sort(), [
+    '2026-11-01',
+    '2026-12-01',
+    '2026-12-03',
+    'files',
+    'mis cosas',
+  ]);
   assert.deepEqual(await readdir(join(target, 'files')), [sha(1), sha(3), sha(4)]);
   assert.equal(await rotate(join(directory, 'nada'), 1), 0);
 });

@@ -289,6 +289,8 @@ async function tasks(org, _id, { reload }) {
           h(
             'p',
             { class: 'small' },
+            h('a', { href: `#/comentarios/task-${t.id}` }, 'Comentar'),
+            ' ',
             t.project && [badge(t.project), ' '],
             t.dueOn &&
               h(

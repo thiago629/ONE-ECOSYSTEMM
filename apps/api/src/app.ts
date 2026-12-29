@@ -6,10 +6,12 @@ import { coreMigrations, createCore, type EventHandler, type Mail } from '@one/c
 import { type Database, migrate } from '@one/database';
 import { createIntelligence, intelligenceMigrations } from '@one/intelligence';
 import type { Logger } from '@one/observability';
+import { createPlatform, type Post, platformMigrations } from '@one/platform';
 import { createVertebra, installVertebra, vertebraMigrations } from '@one/vertebra';
 import { createWorkspace, installWorkspace, type Model, workspaceMigrations } from '@one/workspace';
 import qrcode from 'qrcode-generator';
 import { createAgentTools } from './agent-tools.ts';
+import { describeApi } from './openapi.ts';
 import { loadPages } from './pages.ts';
 import { createRoutes } from './routes.ts';
 import { createApiServer, type Route } from './server.ts';
@@ -28,6 +30,8 @@ export interface AppOptions {
   /** Cuándo se hizo la última copia, si las hay. */
   backupTime?: () => Promise<number>;
   web?: Web;
+  /** Cómo se entregan los webhooks. Sin él, no sale nada. */
+  post?: Post;
 }
 
 /** Une los módulos. Cada uno sigue sin conocer a los demás. */
@@ -41,6 +45,7 @@ export async function createApp(options: AppOptions) {
     ...businessMigrations,
     ...intelligenceMigrations,
     ...agentMigrations,
+    ...platformMigrations,
   ]);
   const core = createCore({ db, mailer, ...(now ? { now } : {}) });
   for (const install of [installVertebra, installWorkspace, installCloud]) await install(core);
@@ -50,6 +55,18 @@ export async function createApp(options: AppOptions) {
 
   const business = createBusiness(core);
   const ai = createIntelligence(core, createSkills({ core, vertebra, workspace, business }));
+
+  const platform = createPlatform(core, {
+    post:
+      options.post ??
+      (async () => {
+        throw new Error('Sin conexión a internet configurada');
+      }),
+    actions: {
+      task: (actor, org, title) => workspace.tasks.create(actor, org, { title }),
+      note: (actor, org, title) => workspace.notes.create(actor, org, { title, body: title }),
+    },
+  });
 
   const pages = loadPages(join(import.meta.dirname, '../../portal/public'));
   const routes: Route[] = [];
@@ -62,6 +79,7 @@ export async function createApp(options: AppOptions) {
       cloud,
       business,
       ai,
+      platform,
       routes: () => routes,
       style: pages('/style.css')?.data.toString('utf8') ?? '',
       backupTime: options.backupTime,
@@ -71,7 +89,7 @@ export async function createApp(options: AppOptions) {
   });
 
   const handlers: Record<string, EventHandler> = {};
-  for (const [type, handler] of [vertebra, cloud, ai, agents].flatMap((module) =>
+  for (const [type, handler] of [vertebra, cloud, ai, agents, platform].flatMap((module) =>
     Object.entries(module.handlers),
   )) {
     const previous = handlers[type];
@@ -81,15 +99,18 @@ export async function createApp(options: AppOptions) {
     };
   }
 
+  const drawCode = (text: string): string => {
+    const code = qrcode(0, 'M');
+    code.addData(text);
+    code.make();
+    return code.createSvgTag({ cellSize: 6, margin: 24, scalable: true });
+  };
   const qr: Route = {
     path: 'GET /v1/public/robots/:id/qr',
     open: true,
     run: async ({ params }) => {
       await vertebra.publicPage(params.id ?? '');
-      const code = qrcode(0, 'M');
-      code.addData(`${origin}/r/${params.id}`);
-      code.make();
-      return { svg: code.createSvgTag({ cellSize: 6, margin: 24, scalable: true }) };
+      return { svg: drawCode(`${origin}/r/${params.id}`) };
     },
   };
   const createWithPlans: Route = {
@@ -103,8 +124,9 @@ export async function createApp(options: AppOptions) {
   };
   routes.push(
     ...(options.allPlans ? [createWithPlans] : []),
-    ...createRoutes({ core, vertebra, workspace, cloud, business, ai, agents }),
+    ...createRoutes({ core, vertebra, workspace, cloud, business, ai, agents, platform, drawCode }),
     qr,
+    { path: 'GET /v1/openapi.json', open: true, run: async () => describeApi(routes, origin) },
   );
   const server = createApiServer({
     logger,
@@ -125,10 +147,12 @@ export async function createApp(options: AppOptions) {
     business,
     ai,
     agents,
+    platform,
     /** Tareas de fondo. Un fallo en una no impide las demás. */
     async tick(): Promise<void> {
       const jobs = {
         events: () => core.events.process(handlers),
+        automations: () => platform.automations.work(),
         purge: () => core.privacy.purge(),
         remind: () => cloud.remind(),
         clean: () => cloud.clean(),

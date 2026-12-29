@@ -1,5 +1,6 @@
 import { icon } from './icons.js';
 import { enabled, moduleOf, personal } from './modules.js';
+import { certificate } from './ops.js';
 import { openSearch } from './search.js';
 import { action, api, form, get, h, toast } from './ui.js';
 import { publicRobot, publicShare, views } from './views.js';
@@ -182,8 +183,21 @@ const doors = {
       form(
         [email, ['password', 'Contraseña', { type: 'password', autocomplete: 'current-password' }]],
         'Entrar',
-        async (data) => {
-          const { deletionCanceled } = await api('POST', '/auth/login', data);
+        async (data, node) => {
+          const { deletionCanceled } = await api('POST', '/auth/login', data).catch((error) => {
+            if (error.code === 'CODE_REQUIRED' && !node.elements.code) {
+              const code = h('input', {
+                name: 'code',
+                autocomplete: 'one-time-code',
+                required: true,
+              });
+              node
+                .querySelector('button')
+                .before(h('label', null, 'Código de tu aplicación, o uno de recuperación', code));
+              code.focus();
+            }
+            throw error;
+          });
           if (deletionCanceled) toast('Hemos cancelado el borrado de tu cuenta.');
           if (/^#\/(entrar|crear|olvido|verificar|recuperar)/.test(location.hash)) go('inicio');
           else await render();
@@ -240,6 +254,14 @@ const doors = {
         go('entrar');
       }),
     ),
+  certificado: (id) => {
+    const box = h('div', null, h('p', { class: 'muted' }, 'Comprobando…'));
+    certificate(id).then(
+      (card) => box.replaceChildren(card),
+      (error) => box.replaceChildren(h('p', { class: 'notice bad', role: 'alert' }, error.message)),
+    );
+    return center(box, h('p', null, h('a', { href: '#/certificados' }, 'Ir a ONE')));
+  },
   recuperar: (token) =>
     center(
       h('h1', null, 'Nueva contraseña'),
@@ -296,7 +318,7 @@ async function render() {
     return;
   }
   if (mine !== turn) return;
-  if (page === 'verificar' || page === 'recuperar')
+  if (['verificar', 'recuperar', 'certificado'].includes(page))
     return root.replaceChildren(doors[page](argument));
 
   const id = page in views || page in extra ? page : 'inicio';

@@ -30,6 +30,7 @@ for (const name of [
   'business',
   'intelligence',
   'agents',
+  'platform',
 ]) {
   const from = join(root, 'packages', name, 'migrations');
   for (const file of readdirSync(from)) cpSync(join(from, file), join(out, 'app/migrations', file));

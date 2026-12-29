@@ -3,6 +3,7 @@ import type { Business } from '@one/business';
 import { type Cloud, imagesToPdf, MAX_FILE } from '@one/cloud';
 import { type Core, CoreError } from '@one/core';
 import type { Intelligence } from '@one/intelligence';
+import type { Platform } from '@one/platform';
 import type { Vertebra } from '@one/vertebra';
 import { renderCard, type Workspace } from '@one/workspace';
 import type { Context, Route } from './server.ts';
@@ -16,6 +17,9 @@ export interface Services {
   business: Business;
   ai: Intelligence;
   agents: Agents;
+  platform: Platform;
+  /** Dibuja un código QR. */
+  drawCode: (text: string) => string;
 }
 type Run = (context: Context, org: string) => Promise<unknown>;
 
@@ -44,7 +48,8 @@ const fileName = (c: Context): string => {
 };
 
 export function createRoutes(services: Services): Route[] {
-  const { core, vertebra: v, workspace: w, cloud, business, ai, agents } = services;
+  const { core, vertebra: v, workspace: w, cloud, business, ai, agents, platform: p } = services;
+  const factor = core.accounts.secondFactor;
   const { finance, contacts, deals } = business;
   const { accounts, orgs, billing, notifications, audit, files, privacy, admin } = core;
   const mine = (
@@ -110,6 +115,7 @@ export function createRoutes(services: Services): Route[] {
     mine('GET /v1/me/export', async (c) => ({
       ...(await privacy.exportData(c.actor)),
       assistant: await ai.exportMine(c.actor),
+      platform: await p.exportMine(c.actor),
     })),
     mine('POST /v1/me/deletion', async (c) => {
       await privacy.requestDeletion(c.actor, c.body.password);
@@ -378,7 +384,99 @@ export function createRoutes(services: Services): Route[] {
     inOrg('POST /agents/:id/run', (c, org) => agents.runNow(c.actor, org, id(c))),
     inOrg('POST /agents/:id/review', (c, org) => agents.review(c.actor, org, id(c))),
 
+    // Segundo factor
+    mine('GET /v1/me/second-factor', (c) => factor.status(c.actor)),
+    mine('POST /v1/me/second-factor', async (c) => {
+      const { secret, uri } = await factor.start(c.actor, c.body.password);
+      return { secret, svg: services.drawCode(uri) };
+    }),
+    mine('POST /v1/me/second-factor/confirm', (c) => factor.confirm(c.actor, c.body.code)),
+    mine('POST /v1/me/second-factor/disable', (c) => factor.disable(c.actor, c.body.password)),
+
+    // Automatizaciones, webhooks y analítica
+    inOrg('GET /automations', (c, org) => p.automations.list(c.actor, org)),
+    inOrg('POST /automations', (c, org) => p.automations.create(c.actor, org, c.body)),
+    inOrg('GET /automations/runs', (c, org) => p.automations.runs(c.actor, org)),
+    inOrg('POST /automations/runs/:id/decision', (c, org) =>
+      p.automations.decide(c.actor, org, id(c), c.body.approve),
+    ),
+    inOrg('PATCH /automations/:id', (c, org) =>
+      p.automations.setEnabled(c.actor, org, id(c), c.body.enabled),
+    ),
+    inOrg('DELETE /automations/:id', (c, org) => p.automations.remove(c.actor, org, id(c))),
+    inOrg('GET /webhooks', (c, org) => p.webhooks.list(c.actor, org)),
+    inOrg('POST /webhooks', (c, org) => p.webhooks.create(c.actor, org, c.body)),
+    inOrg('DELETE /webhooks/:id', (c, org) => p.webhooks.remove(c.actor, org, id(c))),
+    inOrg('POST /webhooks/:id/ping', (c, org) => p.webhooks.ping(c.actor, org, id(c))),
+    inOrg('GET /webhooks/:id/deliveries', (c, org) => p.webhooks.deliveries(c.actor, org, id(c))),
+    inOrg('POST /webhooks/deliveries/:id/retry', (c, org) => p.webhooks.retry(c.actor, org, id(c))),
+    inOrg('GET /analytics', (c, org) => p.analytics.list(c.actor, org)),
+
+    // Comentarios, mensajes privados, metas y soporte
+    inOrg('POST /comments', (c, org) => p.comments.add(c.actor, org, c.body)),
+    inOrg('GET /comments/:kind/:id', (c, org) =>
+      p.comments.list(c.actor, org, c.params.kind, id(c)),
+    ),
+    inOrg('DELETE /comments/:id', (c, org) => p.comments.remove(c.actor, org, id(c))),
+    inOrg('GET /directs', (c, org) => p.directs.people(c.actor, org)),
+    inOrg('GET /directs/:id', (c, org) => p.directs.read(c.actor, org, id(c))),
+    inOrg('POST /directs/:id', (c, org) => p.directs.send(c.actor, org, id(c), c.body.body)),
+    inOrg('GET /goals', (c, org) => p.goals.list(c.actor, org)),
+    inOrg('POST /goals', (c, org) => p.goals.create(c.actor, org, c.body)),
+    inOrg('POST /goals/:id/mark', (c, org) => p.goals.mark(c.actor, org, id(c))),
+    inOrg('PATCH /goals/:id', (c, org) => p.goals.progress(c.actor, org, id(c), c.body.progress)),
+    inOrg('DELETE /goals/:id', (c, org) => p.goals.remove(c.actor, org, id(c))),
+    inOrg('GET /support', (c, org) => p.support.list(c.actor, org)),
+    inOrg('POST /support', (c, org) => p.support.open(c.actor, org, c.body)),
+    inOrg('GET /support/:id', (c, org) => p.support.get(c.actor, org, id(c))),
+    inOrg('POST /support/:id/messages', (c, org) =>
+      p.support.reply(c.actor, org, id(c), c.body.body),
+    ),
+    inOrg('POST /support/:id/close', (c, org) => p.support.close(c.actor, org, id(c))),
+
+    // Conocimiento, recursos, instrucciones, certificados e incidencias
+    inOrg('GET /topics', (c, org) => p.knowledge.list(c.actor, org)),
+    inOrg('POST /topics', (c, org) => p.knowledge.addTopic(c.actor, org, c.body)),
+    inOrg('GET /topics/path', (c, org) =>
+      p.knowledge.path(c.actor, org, c.query.get('from') ?? '', c.query.get('to') ?? ''),
+    ),
+    inOrg('POST /topics/links', (c, org) => p.knowledge.connect(c.actor, org, c.body)),
+    inOrg('DELETE /topics/links/:id', (c, org) => p.knowledge.removeLink(c.actor, org, id(c))),
+    inOrg('DELETE /topics/:id', (c, org) => p.knowledge.removeTopic(c.actor, org, id(c))),
+    inOrg('GET /sources', (c, org) => p.research.list(c.actor, org)),
+    inOrg('POST /sources', (c, org) => p.research.add(c.actor, org, c.body)),
+    inOrg('DELETE /sources/:id', (c, org) => p.research.remove(c.actor, org, id(c))),
+    inOrg('GET /assets', (c, org) => p.assets.list(c.actor, org)),
+    inOrg('POST /assets', (c, org) => p.assets.create(c.actor, org, c.body)),
+    inOrg('GET /assets/:id', (c, org) => p.assets.get(c.actor, org, id(c))),
+    inOrg('PUT /assets/:id', (c, org) => p.assets.save(c.actor, org, id(c), c.body)),
+    inOrg('DELETE /assets/:id', (c, org) => p.assets.remove(c.actor, org, id(c))),
+    inOrg('GET /brand', (c, org) => p.assets.brand(c.actor, org)),
+    inOrg('PUT /brand', (c, org) => p.assets.setBrand(c.actor, org, c.body)),
+    inOrg('GET /prompts', (c, org) => p.prompts.list(c.actor, org)),
+    inOrg('POST /prompts', (c, org) => p.prompts.save(c.actor, org, c.body)),
+    inOrg('POST /prompts/:id/fill', async (c, org) => ({
+      text: await p.prompts.fill(c.actor, org, id(c), c.body),
+    })),
+    inOrg('POST /prompts/:id/use', (c, org) => p.prompts.use(c.actor, org, id(c), c.body.version)),
+    inOrg('DELETE /prompts/:id', (c, org) => p.prompts.remove(c.actor, org, id(c))),
+    inOrg('GET /certificates', (c, org) => p.certificates.list(c.actor, org)),
+    inOrg('POST /certificates', (c, org) => p.certificates.issue(c.actor, org, c.body.course)),
+    inOrg('POST /certificates/:id/revoke', (c, org) => p.certificates.revoke(c.actor, org, id(c))),
+    open('GET /v1/public/certificates/:id', (c) => p.certificates.check(id(c))),
+    inOrg('GET /incidents', (c, org) => p.incidents.list(c.actor, org)),
+    inOrg('POST /incidents', (c, org) => p.incidents.open(c.actor, org, c.body)),
+    inOrg('POST /incidents/:id/notes', (c, org) =>
+      p.incidents.note(c.actor, org, id(c), c.body.body),
+    ),
+    inOrg('POST /incidents/:id/close', (c, org) =>
+      p.incidents.close(c.actor, org, id(c), c.body.lesson),
+    ),
+
     // Administración interna
+    mine('GET /v1/admin/support', (c) => p.support.inbox(c.actor)),
+    mine('GET /v1/admin/support/:id', (c) => p.support.inspect(c.actor, id(c))),
+    mine('POST /v1/admin/support/:id', (c) => p.support.answer(c.actor, id(c), c.body.body)),
     mine('GET /v1/admin', (c) => admin.overview(c.actor)),
     mine('POST /v1/admin/orgs/:id/plan', (c) =>
       billing.subscribe(c.actor, id(c), String(c.body.plan), Number(c.body.days)),

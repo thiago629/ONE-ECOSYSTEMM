@@ -1440,3 +1440,12 @@ main.center {
   background: var(--paper);
   color: var(--ink);
 }
+.qr img {
+  width: min(220px, 100%);
+  border-radius: 8px;
+}
+pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

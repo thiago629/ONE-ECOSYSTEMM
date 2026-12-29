@@ -19,6 +19,7 @@ export const modules = [
     [
       ['asistente', 'Asistente'],
       ['memoria', 'Memoria'],
+      ['instrucciones', 'Instrucciones'],
     ],
   ],
   [
@@ -30,6 +31,8 @@ export const modules = [
       ['proyectos', 'Proyectos'],
       ['notas', 'Notas'],
       ['agenda', 'Agenda'],
+      ['metas', 'Metas'],
+      ['automatizaciones', 'Automatizaciones'],
     ],
   ],
   [
@@ -51,6 +54,7 @@ export const modules = [
       ['clientes', 'Clientes'],
       ['ventas', 'Ventas'],
       ['equipo', 'Equipo'],
+      ['analitica', 'Analítica'],
     ],
   ],
   ['finance', 'Finance', 'Ingresos, gastos y topes por categoría.', [['finanzas', 'Finanzas']]],
@@ -62,18 +66,31 @@ export const modules = [
       ['imagen', 'Imagen'],
       ['presentacion', 'Presentaciones'],
       ['diseno', 'Piezas'],
+      ['recursos', 'Recursos'],
     ],
   ],
   [
     'learn',
     'Learn',
-    'Cursos con preguntas y tarjetas de repaso.',
+    'Cursos, tarjetas, temas y bibliografía.',
     [
       ['cursos', 'Cursos'],
       ['estudio', 'Tarjetas'],
+      ['temas', 'Temas'],
+      ['fuentes', 'Fuentes'],
+      ['certificados', 'Certificados'],
     ],
   ],
-  ['connect', 'Connect', 'Canales y mensajes del equipo.', [['mensajes', 'Mensajes']]],
+  [
+    'connect',
+    'Connect',
+    'Canales, mensajes privados y soporte.',
+    [
+      ['mensajes', 'Canales'],
+      ['privados', 'Privados'],
+      ['soporte', 'Soporte'],
+    ],
+  ],
   [
     'security',
     'Security',
@@ -81,8 +98,15 @@ export const modules = [
     [
       ['seguridad', 'Revisión'],
       ['ajustes', 'Claves y actividad'],
+      ['incidencias', 'Incidencias'],
       ['cuenta', 'Mi cuenta'],
     ],
+  ],
+  [
+    'developer',
+    'Developers',
+    'API, cliente de JavaScript y webhooks.',
+    [['desarrollo', 'Desarrolladores']],
   ],
 ].map(([id, name, note, pages]) => ({ id, name, note, pages }));
 export const enabled = (me) => modules.filter((m) => !me.modules || me.modules.includes(m.id));

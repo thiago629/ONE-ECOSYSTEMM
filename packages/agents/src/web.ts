@@ -69,11 +69,12 @@ export function checkUrl(value: string | URL): URL {
 }
 
 /** La dirección se comprueba al conectar, no antes: así un cambio de DNS no la esquiva. */
-const connect: Transport = (url, headers = {}) =>
+const exchange = (url: URL, headers: Record<string, string> = {}, send?: string): Promise<Reply> =>
   new Promise((done, fail) => {
     const req = request(
       url,
       {
+        method: send === undefined ? 'GET' : 'POST',
         headers: { 'user-agent': 'ONE-Agents/0.1', accept: '*/*', ...headers },
         signal: AbortSignal.timeout(15_000),
         lookup: (host, options, reply) =>
@@ -108,8 +109,15 @@ const connect: Transport = (url, headers = {}) =>
       },
     );
     req.on('error', fail);
-    req.end();
+    req.end(send);
   });
+const connect: Transport = (url, headers) => exchange(url, headers);
+/** Avisa a otro sistema. Sin seguir redirecciones y con la misma vigilancia que al leer. */
+export const post = async (
+  url: URL,
+  headers: Record<string, string>,
+  body: string,
+): Promise<number> => (await exchange(checkUrl(url), headers, body)).status;
 
 const named: Record<string, string> = {
   amp: '&',

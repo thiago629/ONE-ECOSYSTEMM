@@ -1,6 +1,7 @@
 import { deskViews } from './desk.js';
 import { hqViews } from './hq.js';
 import { icon } from './icons.js';
+import { opsViews, secondFactor } from './ops.js';
 import { studioViews } from './studio.js';
 import {
   action,
@@ -1175,6 +1176,7 @@ async function account(_org, _id, { me, reload }) {
           ),
         ),
       ),
+      await secondFactor(reload),
       panel(
         'Sesiones abiertas',
         list(
@@ -1373,6 +1375,7 @@ export const views = {
   ...hqViews,
   ...workViews,
   ...studioViews,
+  ...opsViews,
   robots: myRobots,
   avisos: inbox,
   cuenta: account,

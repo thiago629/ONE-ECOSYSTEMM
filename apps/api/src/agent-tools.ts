@@ -6,7 +6,9 @@ import { type Cloud, imagesToPdf } from '@one/cloud';
 import type { Core } from '@one/core';
 import type { Sql } from '@one/database';
 import { classify, datasets, evaluate, type Intelligence, understand } from '@one/intelligence';
+import type { Platform } from '@one/platform';
 import { contrast, type Model, renderCard, type Workspace } from '@one/workspace';
+import { describeApi } from './openapi.ts';
 import type { Route } from './server.ts';
 
 interface Services {
@@ -15,6 +17,7 @@ interface Services {
   cloud: Cloud;
   business: Business;
   ai: Intelligence;
+  platform: Platform;
   routes: () => Route[];
   style: string;
   backupTime?: (() => Promise<number>) | undefined;
@@ -46,7 +49,7 @@ function sensitive(text: string): string[] {
 
 /** Comprobaciones sobre datos reales. Todas pasan por los permisos de quien encendió los agentes. */
 export function createAgentTools(services: Services): Tool[] {
-  const { core, workspace: w, cloud, business, ai, routes, style, model } = services;
+  const { core, workspace: w, cloud, business, ai, platform, routes, style, model } = services;
   const read = (
     id: string,
     does: string,
@@ -1010,6 +1013,70 @@ export function createAgentTools(services: Services): Tool[] {
       return {
         summary: chosen ? `${chosen.length} módulos encendidos.` : 'Todos los módulos encendidos.',
         evidence: ['Preferencias de quien encendió los agentes'],
+      };
+    }),
+    read('support.review', 'Revisar tus consultas a soporte', async ({ actor, org }) => {
+      const all = await platform.support.list(actor, org);
+      const waiting = all.filter((t) => t.status === 'answered').map((t) => String(t.subject));
+      return {
+        summary: `${count(all.length, 'consulta', 'consultas')} de quien encendió los agentes.`,
+        evidence: [`${all.length} consultas revisadas`],
+        findings: group(
+          waiting,
+          'info',
+          ['consulta con respuesta sin cerrar', 'consultas con respuesta sin cerrar'],
+          'soporte',
+        ),
+      };
+    }),
+    read('slides.review', 'Revisar presentaciones guardadas', async ({ actor, org }) => {
+      const all = (await platform.assets.list(actor, org)).filter((a) => a.kind === 'presentation');
+      const crowded: string[] = [];
+      for (const { id, title } of all.slice(0, 50)) {
+        const slides = (await platform.assets.get(actor, org, id)).body.split(/^---\s*$/m);
+        if (slides.some((slide) => slide.trim().split('\n').length > 7)) crowded.push(title);
+      }
+      return {
+        summary: `${count(all.length, 'presentación guardada', 'presentaciones guardadas')}.`,
+        evidence: [`${Math.min(all.length, 50)} presentaciones leídas`],
+        findings: group(
+          crowded,
+          'info',
+          ['presentación con demasiado texto', 'presentaciones con demasiado texto'],
+          'recursos',
+        ),
+      };
+    }),
+    read('portal.review', 'Comprobar que toda la API pública está explicada', async () => {
+      const { paths } = describeApi(routes(), '') as {
+        paths: Record<string, { get: { summary: string } }>;
+      };
+      const silent = Object.keys(paths).filter((path) => !paths[path]?.get.summary);
+      return {
+        summary: `${count(Object.keys(paths).length, 'ruta pública', 'rutas públicas')} documentadas.`,
+        evidence: ['Documento OpenAPI hecho con las rutas reales'],
+        findings: group(
+          silent,
+          'medium',
+          ['ruta sin explicar', 'rutas sin explicar'],
+          'desarrollo',
+        ),
+      };
+    }),
+    read('webhooks.review', 'Vigilar la entrega de webhooks', async ({ actor, org }) => {
+      const hooks = await platform.webhooks.list(actor, org);
+      const failing = hooks
+        .filter((w) => !w.enabled || w.failed > 0)
+        .map((w) => new URL(w.url).host);
+      return {
+        summary: `${count(hooks.length, 'webhook', 'webhooks')}, ${failing.length} con fallos.`,
+        evidence: [`${hooks.length} destinos revisados, sin ver sus claves`],
+        findings: group(
+          failing,
+          'high',
+          ['webhook que no se entrega', 'webhooks que no se entregan'],
+          'desarrollo',
+        ),
       };
     }),
     read('api.health', 'Comprobar que el servidor responde', async () => {

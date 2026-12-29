@@ -101,7 +101,10 @@
       "mission": "Revisar presentaciones y su estructura",
       "never": "No inventa cifras",
       "web": 2,
-      "needs": "Guardar las presentaciones en el servidor: hoy viven en el navegador"
+      "duty": {
+        "tool": "slides.review",
+        "hours": 24
+      }
     },
     {
       "id": "ONE-CREATIVE-LAB-011",

@@ -3,14 +3,14 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createWeb } from '@one/agents';
+import { createWeb, post } from '@one/agents';
 import { localStore } from '@one/cloud';
 import { loadConfig, loadPlatform } from '@one/config';
 import type { Mail } from '@one/core';
 import { openDatabase } from '@one/database';
 import { createLogger } from '@one/observability';
 import { createApp } from './app.ts';
-import { backup, lastBackupTime } from './backup.ts';
+import { backup, lastBackupTime, rotate } from './backup.ts';
 import { seedDemo } from './demo.ts';
 import { localModel } from './local-model.ts';
 
@@ -76,6 +76,7 @@ const app = await createApp({
   // Primera etapa: todo gratis. Los planes de pago llegarán en 2028.
   allPlans: true,
   backupTime: () => lastBackupTime(inData('backups')),
+  post,
   web: createWeb(
     process.env.BRAVE_SEARCH_API_KEY ? { braveKey: process.env.BRAVE_SEARCH_API_KEY } : {},
   ),
@@ -97,6 +98,7 @@ const timer = setInterval(() => {
     try {
       logger.info('copia de seguridad hecha', {
         name: await backup(db, inData('files'), inData('backups'), new Date()),
+        removed: await rotate(inData('backups')),
       });
     } catch (error) {
       logger.error('copia de seguridad fallida', { name: (error as Error).name });
@@ -107,10 +109,12 @@ const timer = setInterval(() => {
 // Aparte de las tareas de fondo: una consulta lenta a internet no retrasa lo demás.
 let working: Promise<void> | null = null;
 const workTimer = setInterval(() => {
-  working ??= app.agents
-    .work()
-    .then(() => undefined)
-    .catch((error) => logger.error('los agentes han fallado', { name: (error as Error).name }))
+  working ??= Promise.allSettled([app.agents.work(), app.platform.webhooks.work()])
+    .then((results) => {
+      for (const result of results)
+        if (result.status === 'rejected')
+          logger.error('agentes o avisos han fallado', { name: (result.reason as Error).name });
+    })
     .finally(() => {
       working = null;
     });
