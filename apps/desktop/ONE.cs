@@ -99,10 +99,15 @@ static class Launcher {
 
   /// <summary>Con Edge, en una ventana sin barra de direcciones; si no está, en el navegador de siempre.</summary>
   static void Show() {
+    // Solo en el ordenador del propietario hay una llave de un solo uso para entrar sin contraseña.
+    string page = Origin + "/app";
+    try { page += "#/propietario/" + File.ReadAllText(Path.Combine(Data, "entrada-propietario.txt")).Trim(); }
+    catch (IOException) { }
+    catch (UnauthorizedAccessException) { }
     var edge = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe", "", null) as string;
     try {
-      if (edge != null && File.Exists(edge)) Process.Start(edge, "--app=" + Origin + "/app");
-      else Process.Start(Origin + "/app");
+      if (edge != null && File.Exists(edge)) Process.Start(edge, "--app=" + page);
+      else Process.Start(page);
     } catch (Exception) {
       MessageBox.Show("Abre esta dirección en tu navegador: " + Origin + "/app", "ONE");
     }

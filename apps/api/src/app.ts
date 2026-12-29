@@ -20,6 +20,7 @@ import qrcode from 'qrcode-generator';
 import { createAgentTools } from './agent-tools.ts';
 import { createLive, type Listener } from './live.ts';
 import { describeApi } from './openapi.ts';
+import { createOwner, type OwnerOptions } from './owner.ts';
 import { loadPages } from './pages.ts';
 import { createRoutes } from './routes.ts';
 import { createApiServer, type Route } from './server.ts';
@@ -41,6 +42,8 @@ export interface AppOptions {
   previousKey?: Buffer;
   trustedProxies?: number;
   requestsPerMinute?: number;
+  /** Solo en el ordenador de quien es dueño del programa. */
+  owner?: OwnerOptions;
   /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
   allPlans?: boolean;
   /** Cuándo se hizo la última copia, si las hay. */
@@ -218,6 +221,18 @@ export async function createApp(options: AppOptions) {
       };
     },
   });
+  const owner = options.owner && createOwner(core, options.owner, createOrg);
+  if (owner) {
+    await owner.prepare();
+    routes.push({
+      path: 'POST /v1/auth/owner',
+      open: true,
+      run: async (c) => {
+        await core.accounts.limit(`ip:${c.ip}`, 300, 15);
+        c.session(await owner.enter(c.body.key, c.header('user-agent')));
+      },
+    });
+  }
   const server = createApiServer({
     trustedProxies: options.trustedProxies ?? 0,
     ...(options.requestsPerMinute ? { requestsPerMinute: options.requestsPerMinute } : {}),
@@ -234,6 +249,7 @@ export async function createApp(options: AppOptions) {
   return {
     server,
     routes,
+    prepareOwner: async () => owner?.prepare(),
     live,
     core,
     vertebra,

@@ -146,6 +146,31 @@ export function createAccounts(deps: Deps) {
       });
     },
 
+    /** Abre sesión sin contraseña. Solo para quien ya ha demostrado quién es por otra vía. */
+    async openSession(address: unknown, userAgent = ''): Promise<string> {
+      const token = newToken();
+      await db.system(async (sql) => {
+        const [user] = await sql(
+          "SELECT id FROM core.users WHERE email = $1 AND status = 'active'",
+          [cleanEmail(address)],
+        );
+        if (!user) throw invalidLogin();
+        await sql(
+          `INSERT INTO core.sessions(user_id, token_hash, user_agent, created_at, expires_at)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [
+            user.id,
+            hashToken(token),
+            userAgent.slice(0, 200),
+            now(),
+            minutes(now(), SESSION_DAYS * DAY),
+          ],
+        );
+        await audit(sql, { actor: user.id, action: 'login.succeeded' });
+      });
+      return token;
+    },
+
     async login(input: { email: unknown; password: unknown; code?: unknown; userAgent?: string }) {
       const email = cleanEmail(input.email);
       await limit(`login:${email}`, 10, 15);

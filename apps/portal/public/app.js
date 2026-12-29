@@ -313,6 +313,12 @@ async function render() {
     return root.replaceChildren(publicShare(location.hash.slice(1)));
 
   const [page = '', argument] = location.hash.replace(/^#\/?/, '').split('/');
+  if (page === 'propietario') {
+    // La llave se quita de la dirección y solo se gasta si hace falta.
+    history.replaceState(null, '', '/app');
+    await get('/me').catch(() => api('POST', '/auth/owner', { key: argument }).catch(() => {}));
+    return render();
+  }
   try {
     me = await get('/me');
   } catch (error) {

@@ -30,6 +30,7 @@ Fecha: 29-12-2026. Esto describe lo comprobado, no una garantía: ningún sistem
 
 ## Riesgos abiertos
 
+- En el ordenador del propietario (el que tiene `propietario.json` en la carpeta de datos), ONE entra sin contraseña. Quien use su sesión de Windows, entra: hay que bloquearla al levantarse. La llave vale una vez y ninguna otra instalación tiene esta entrada.
 - El instalador **no está firmado**: Windows avisa y nadie puede comprobar el autor. Hace falta comprar un certificado.
 - Quien use la misma sesión de Windows puede leer la clave de cifrado del programa: protege una copia robada, no un ordenador ya comprometido.
 - La rama principal de GitHub no está protegida desde aquí. Actívalo en Settings → Branches.

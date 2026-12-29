@@ -53,6 +53,20 @@ function localKey(): Buffer {
   return Buffer.from(readFileSync(inData('clave-local.txt'), 'utf8').trim(), 'hex');
 }
 
+/** Este archivo solo existe en el ordenador del propietario: lo crea él, nunca el instalador. */
+function readOwner() {
+  if (!desktop) return {};
+  let raw: string;
+  try {
+    raw = readFileSync(inData('propietario.json'), 'utf8');
+  } catch {
+    return {};
+  }
+  const { email, name } = JSON.parse(raw) as { email: string; name: string };
+  return { owner: { email, name, keyFile: inData('entrada-propietario.txt') } };
+}
+const own = readOwner();
+
 const pages = { verify: 'verificar', recover: 'recuperar', invite: 'invitacion' };
 /** Correo de desarrollo: no envía nada, lo guarda en una carpeta para poder abrir el enlace. */
 async function localMail(mail: Mail): Promise<void> {
@@ -82,6 +96,7 @@ const app = await createApp({
   mailer: localMail,
   // Primera etapa: todo gratis. Los planes de pago llegarán en 2028.
   allPlans: true,
+  ...own,
   backupTime: () => lastBackupTime(inData('backups')),
   post,
   web: createWeb(
@@ -90,7 +105,8 @@ const app = await createApp({
   ...(process.env.ONE_AI_MODEL ? { model: localModel(process.env.ONE_AI_MODEL) } : {}),
 });
 if (platform.previousKey) logger.info('clave de cifrado cambiada', { files: await store.renew() });
-if (process.argv.includes('--demo')) {
+// Con propietario no hay cuenta de ejemplo: su contraseña es pública y dejaría entrar a cualquiera.
+if (process.argv.includes('--demo') && !('owner' in own)) {
   if (config.environment !== 'development') throw new Error('--demo solo vale en desarrollo.');
   await seedDemo(app);
 }

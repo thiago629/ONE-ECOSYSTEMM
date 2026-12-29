@@ -1,5 +1,5 @@
 // Guarda solo la carcasa de la aplicación. Nada de /v1 se guarda: son datos privados.
-const CACHE = 'one-7';
+const CACHE = 'one-8';
 const SHELL = [
   '/app',
   '/style.css',
