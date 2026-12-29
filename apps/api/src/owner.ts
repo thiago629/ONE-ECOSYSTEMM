@@ -37,7 +37,7 @@ export function createOwner(
       // La contraseña de la cuenta de ejemplo es pública: si estaba de antes, deja de abrir.
       await core.db.system(async (sql) => {
         const [demo] = await sql(
-          'UPDATE core.users SET is_admin = false, password_hash = $2 WHERE email = $1 RETURNING id',
+          "UPDATE core.users SET status = 'suspended', is_admin = false, password_hash = $2 WHERE email = $1 RETURNING id",
           [DEMO.email, await hashPassword(randomBytes(32).toString('base64url'))],
         );
         if (!demo) return;

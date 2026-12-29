@@ -76,9 +76,16 @@ test('el propietario entra sin contraseña con la llave de su carpeta, que vale 
 test('si ya estaba la cuenta de ejemplo, deja de abrir', async () => {
   const s = await start({ email: 'propietario@one.local', name: 'Dueño', keyFile });
   await seedDemo(s.app);
-  assert.ok((await s.app.core.accounts.login(DEMO)).token);
+  const { token } = await s.app.core.accounts.login(DEMO);
+  const demo = await s.app.core.accounts.authenticate(token);
+  assert.ok(demo);
+  const org = (await s.app.core.orgs.list(demo))[0]?.id ?? '';
+  const { developers } = s.app.workspace;
+  const { secret } = await developers.createKey(demo, org, 'Clave antigua');
+  assert.ok(await developers.authenticate(secret));
   await s.app.prepareOwner();
   await assert.rejects(s.app.core.accounts.login(DEMO));
+  assert.equal(await developers.authenticate(secret), null);
   const [left] = await s.app.core.db.system((sql) =>
     sql(
       'SELECT count(*)::int AS n FROM core.sessions s JOIN core.users u ON u.id = s.user_id WHERE u.email = $1',
