@@ -2,11 +2,11 @@
 
 **Fecha:** 29-12-2026 · **Rama:** `feat/fases-00-01` (solo en local, sin subir)
 
-| Fase                           | Estado                                                        |
-| ------------------------------ | ------------------------------------------------------------- |
-| 00 Empresa                     | Terminada; falta aprobación del fundador                      |
+| Fase | Estado |
+|---|---|
+| 00 Empresa | Terminada; falta aprobación del fundador |
 | 01 Arquitectura y base técnica | Terminada en local; falta ver la CI en GitHub y la aprobación |
-| 02 a 10                        | Sin empezar                                                   |
+| 02 a 10 | Sin empezar |
 
 **Comprobado:** `npm run check` en verde, con 30 pruebas. Detalle en el [informe](docs/project/PHASE-00-01-REPORT.md).
 **Pendiente del fundador:** ver [decisiones](docs/project/OPEN-DECISIONS.md). Las dos primeras: aprobar las fases y pasar el repositorio a privado.

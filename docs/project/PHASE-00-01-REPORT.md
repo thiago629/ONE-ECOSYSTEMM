@@ -4,15 +4,15 @@
 
 ## Resultado
 
-| Entrega                                 | Estado                                               |
-| --------------------------------------- | ---------------------------------------------------- |
-| Compañía, divisiones y hoja de ruta     | Completado; falta aprobación                         |
-| Catálogo de motores                     | Completado y comprobado por programa                 |
-| Catálogo de productos y recomendación   | Completado; la demanda **no está validada**          |
-| Competencia                             | Parcial: investigada solo para el primer producto    |
-| Arquitectura, seguridad, privacidad, IA | Diseñado; sin construir ni revisar por expertos      |
-| Base técnica                            | Completado y verificado en local                     |
-| CI en GitHub                            | Implementado, **sin ejecutar**: no se ha subido nada |
+| Entrega | Estado |
+|---|---|
+| Compañía, divisiones y hoja de ruta | Completado; falta aprobación |
+| Catálogo de motores | Completado y comprobado por programa |
+| Catálogo de productos y recomendación | Completado; la demanda **no está validada** |
+| Competencia | Parcial: investigada solo para el primer producto |
+| Arquitectura, seguridad, privacidad, IA | Diseñado; sin construir ni revisar por expertos |
+| Base técnica | Completado y verificado en local |
+| CI en GitHub | Implementado, **sin ejecutar**: no se ha subido nada |
 
 ## Cambios respecto a los prompts
 
@@ -25,14 +25,14 @@
 
 Rojo: 4 archivos de prueba fallaban porque el código no existía. Verde: 30 de 30. Los dos momentos están en el historial de Git.
 
-| Garantía                                                                | Dónde                                          |
-| ----------------------------------------------------------------------- | ---------------------------------------------- |
-| Configuración inválida detenida, sin mostrar valores                    | `packages/config/test`                         |
-| Los registros ocultan contraseñas, claves y correos por nombre de campo | `packages/observability/test`                  |
-| Una dependencia caída o colgada da 503 sin revelar el motivo            | `packages/observability/test`, `apps/api/test` |
-| Error estándar, cabeceras de seguridad y parámetros fuera del registro  | `apps/api/test`                                |
-| Sin motores duplicados, ciclos ni dependencias de fases posteriores     | `tests/repo.test.ts`                           |
-| Sin enlaces rotos, fronteras cruzadas ni claves de formato conocido     | `tests/repo.test.ts`                           |
+| Garantía | Dónde |
+|---|---|
+| Configuración inválida detenida, sin mostrar valores | `packages/config/test` |
+| Los registros ocultan contraseñas, claves y correos por nombre de campo | `packages/observability/test` |
+| Una dependencia caída o colgada da 503 sin revelar el motivo | `packages/observability/test`, `apps/api/test` |
+| Error estándar, cabeceras de seguridad y parámetros fuera del registro | `apps/api/test` |
+| Sin motores duplicados, ciclos ni dependencias de fases posteriores | `tests/repo.test.ts` |
+| Sin enlaces rotos, fronteras cruzadas ni claves de formato conocido | `tests/repo.test.ts` |
 
 Cobertura: 90 % de líneas, 92 % de ramas, 93 % de funciones. `apps/api/src/main.ts` no entra en esa cifra; se probó arrancando el servidor. También se probó con una copia limpia del repositorio.
 

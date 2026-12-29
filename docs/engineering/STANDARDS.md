@@ -2,13 +2,13 @@
 
 ## Comandos
 
-| Comando           | Qué hace                                               |
-| ----------------- | ------------------------------------------------------ |
-| `npm install`     | Prepara el proyecto                                    |
-| `npm start`       | Arranca el servidor en este ordenador                  |
-| `npm test`        | Pruebas                                                |
-| `npm run check`   | Todo: formato, tipos, repositorio, pruebas y cobertura |
-| `npm run catalog` | Regenera el catálogo de motores                        |
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Prepara el proyecto |
+| `npm start` | Arranca el servidor en este ordenador |
+| `npm test` | Pruebas |
+| `npm run check` | Todo: formato, tipos, repositorio, pruebas y cobertura |
+| `npm run catalog` | Regenera el catálogo de motores |
 
 ## Código
 

@@ -28,13 +28,13 @@ Opciones: una biblioteca abierta y mantenida dentro de nuestro servidor, o un se
 
 ## 7. Pocas dependencias
 
-| Dependencia    | Para qué          | Licencia         | Datos que recibe | Coste                | Alternativa       |
-| -------------- | ----------------- | ---------------- | ---------------- | -------------------- | ----------------- |
-| Node.js 24     | Ejecutar y probar | MIT              | Ninguno          | 0 €                  | Deno, Bun         |
-| typescript     | Revisar tipos     | Apache-2.0       | Ninguno          | 0 €                  | —                 |
-| @types/node    | Tipos de Node     | MIT              | Ninguno          | 0 €                  | —                 |
-| @biomejs/biome | Formato y errores | MIT o Apache-2.0 | Ninguno          | 0 €                  | ESLint y Prettier |
-| GitHub         | Código y CI       | Servicio externo | El código        | 0 € en el uso actual | GitLab            |
+| Dependencia | Para qué | Licencia | Datos que recibe | Coste | Alternativa |
+|---|---|---|---|---|---|
+| Node.js 24 | Ejecutar y probar | MIT | Ninguno | 0 € | Deno, Bun |
+| typescript | Revisar tipos | Apache-2.0 | Ninguno | 0 € | — |
+| @types/node | Tipos de Node | MIT | Ninguno | 0 € | — |
+| @biomejs/biome | Formato y errores | MIT o Apache-2.0 | Ninguno | 0 € | ESLint y Prettier |
+| GitHub | Código y CI | Servicio externo | El código | 0 € en el uso actual | GitLab |
 
 Las tres de npm son solo de desarrollo: **el servidor no usa ninguna dependencia externa**. Si una deja de mantenerse, el servidor sigue funcionando.
 

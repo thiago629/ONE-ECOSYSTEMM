@@ -16,13 +16,13 @@ Navegador / PWA
  PostgreSQL · archivos · adaptadores externos (IA, correo, pagos)
 ```
 
-| Carpeta                  | Contenido                      | Estado           |
-| ------------------------ | ------------------------------ | ---------------- |
-| `apps/api`               | Servidor y rutas de salud      | **[hecho]**      |
-| `packages/config`        | Configuración validada         | **[hecho]**      |
-| `packages/observability` | Registros sin secretos y salud | **[hecho]**      |
-| `packages/core-*`        | Módulos de ONE CORE            | Fase 02          |
-| `packages/lab-*`         | Motores de cada división       | Desde la fase 03 |
+| Carpeta | Contenido | Estado |
+|---|---|---|
+| `apps/api` | Servidor y rutas de salud | **[hecho]** |
+| `packages/config` | Configuración validada | **[hecho]** |
+| `packages/observability` | Registros sin secretos y salud | **[hecho]** |
+| `packages/core-*` | Módulos de ONE CORE | Fase 02 |
+| `packages/lab-*` | Motores de cada división | Desde la fase 03 |
 
 **Fronteras [hecho]:** un paquete no puede importar una app ni el interior de otro paquete. Lo comprueba `npm run check:repo`.
 
@@ -36,15 +36,15 @@ Navegador / PWA
 - Identificadores UUID, fechas en UTC e importes en céntimos enteros.
 - Migraciones numeradas y solo hacia delante; un cambio destructivo se hace en dos versiones.
 
-| Módulo                      | Entidades                                                  |
-| --------------------------- | ---------------------------------------------------------- |
-| identity, auth              | User, EmailAddress, Session, RecoveryToken                 |
-| orgs                        | Organization, Member, Invitation, Workspace                |
-| access                      | Role, Permission, ServiceAccount                           |
-| registry, entitlements      | Product, Feature, Entitlement                              |
-| subscriptions, usage        | Plan, PlanVersion, Subscription, UsageRecord               |
-| dev-apps, billing           | ApiKey, InvoiceReference, PaymentReference (fases futuras) |
-| audit, notifications, files | AuditEvent, Notification, File                             |
+| Módulo | Entidades |
+|---|---|
+| identity, auth | User, EmailAddress, Session, RecoveryToken |
+| orgs | Organization, Member, Invitation, Workspace |
+| access | Role, Permission, ServiceAccount |
+| registry, entitlements | Product, Feature, Entitlement |
+| subscriptions, usage | Plan, PlanVersion, Subscription, UsageRecord |
+| dev-apps, billing | ApiKey, InvoiceReference, PaymentReference (fases futuras) |
+| audit, notifications, files | AuditEvent, Notification, File |
 
 **Conservación (propuesta sin revisión legal):** tokens de recuperación, 1 hora; sesiones caducadas, 30 días; registros técnicos, 30 días; auditoría, 1 año; cuenta borrada, 30 días antes de anonimizar. **Copias:** diarias, y no cuentan hasta haber restaurado una.
 
@@ -57,9 +57,9 @@ REST con JSON en `/v1/...`; las rutas de salud no llevan versión.
 - Listas con cursor (`?cursor=&limit=`, máximo 100). Las operaciones repetibles aceptan `Idempotency-Key`.
 - Una versión publicada no se rompe: se crea otra y se avisa.
 
-| Ruta                | Respuesta                    | Estado      |
-| ------------------- | ---------------------------- | ----------- |
-| `GET /health/live`  | 200 `{status}`               | **[hecho]** |
+| Ruta | Respuesta | Estado |
+|---|---|---|
+| `GET /health/live` | 200 `{status}` | **[hecho]** |
 | `GET /health/ready` | 200 o 503 `{status, checks}` | **[hecho]** |
 
 ## Eventos y tareas
@@ -70,15 +70,15 @@ Formato: `{ id, type, version, occurredAt, organizationId, data }`, por ejemplo 
 
 ## Seguridad
 
-| Amenaza                          | Defensa                                                           | Prueba obligatoria                                 |
-| -------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| Ver datos de otra empresa        | Permiso en servidor y seguridad por filas                         | Cambiar el ID nunca da acceso                      |
-| Robo de contraseña               | Argon2id, límite de intentos y segundo factor                     | Bloqueo y respuesta idéntica exista o no la cuenta |
-| Robo de sesión                   | Cookie `HttpOnly`, `Secure`, `SameSite`; token guardado como hash | Una sesión revocada deja de servir                 |
-| Peticiones falsas desde otra web | `SameSite` y comprobación de origen                               | Rechazo de origen ajeno                            |
-| Abuso de administración          | Permisos separados y auditoría                                    | Un usuario normal recibe 403                       |
-| Secretos filtrados               | `.env` ignorado y búsqueda automática **[hecho]**                 | `npm run check:repo`                               |
-| Dependencia vulnerable           | Pocas dependencias y `npm audit`                                  | CI                                                 |
+| Amenaza | Defensa | Prueba obligatoria |
+|---|---|---|
+| Ver datos de otra empresa | Permiso en servidor y seguridad por filas | Cambiar el ID nunca da acceso |
+| Robo de contraseña | Argon2id, límite de intentos y segundo factor | Bloqueo y respuesta idéntica exista o no la cuenta |
+| Robo de sesión | Cookie `HttpOnly`, `Secure`, `SameSite`; token guardado como hash | Una sesión revocada deja de servir |
+| Peticiones falsas desde otra web | `SameSite` y comprobación de origen | Rechazo de origen ajeno |
+| Abuso de administración | Permisos separados y auditoría | Un usuario normal recibe 403 |
+| Secretos filtrados | `.env` ignorado y búsqueda automática **[hecho]** | `npm run check:repo` |
+| Dependencia vulnerable | Pocas dependencias y `npm audit` | CI |
 
 - **Antes de una prueba con personas externas:** pruebas de aislamiento en verde, copias restauradas y textos de privacidad revisados.
 - **Antes de producción:** además, revisión de seguridad por una persona experta. Un hallazgo crítico o alto bloquea la salida.
@@ -101,11 +101,11 @@ Pedir lo mínimo, decir para qué, permitir exportar y borrar, y llevar una list
 
 ## Entornos y observación
 
-| Entorno      | Datos      | Estado                                     |
-| ------------ | ---------- | ------------------------------------------ |
-| Local        | Inventados | **[hecho]**                                |
+| Entorno | Datos | Estado |
+|---|---|---|
+| Local | Inventados | **[hecho]** |
 | Pruebas (CI) | Inventados | Configurado; se ejecutará al subir la rama |
-| Ensayo       | Inventados | Fase 04, con permiso                       |
-| Producción   | Reales     | Solo con permiso expreso                   |
+| Ensayo | Inventados | Fase 04, con permiso |
+| Producción | Reales | Solo con permiso expreso |
 
 Registros en JSON con identificador de petición **[hecho]**. Métricas, avisos y trazas llegarán cuando haya un servicio que vigilar.
