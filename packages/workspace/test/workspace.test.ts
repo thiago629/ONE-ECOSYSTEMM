@@ -217,3 +217,40 @@ test('diseño: contraste correcto y ningún texto puede inyectar código en la i
     'texto ilegible',
   );
 });
+
+test('proyectos: agrupan tareas y cuentan el avance', async () => {
+  const [a, b] = [await company('proy'), await company('proy2')];
+  const { id } = await w.projects.create(a.actor, a.org, { name: 'Web' });
+  const t = await w.tasks.create(a.actor, a.org, { title: 'Diseño', projectId: id });
+  await w.tasks.create(a.actor, a.org, { title: 'Texto', projectId: id });
+  await w.tasks.setStatus(a.actor, a.org, t.id, 'done');
+  const [project] = await w.projects.list(a.actor, a.org);
+  assert.deepEqual([project?.total, project?.done], [2, 1]);
+  await assert.rejects(
+    w.tasks.create(b.actor, b.org, { title: 'x', projectId: id }),
+    code('NOT_FOUND'),
+  );
+  await w.projects.close(a.actor, a.org, id, true);
+  assert.equal((await w.projects.list(a.actor, a.org))[0]?.closed, true);
+});
+
+test('cursos: la solución no viaja antes de responder y el avance es de cada persona', async () => {
+  const c = await company('cursos');
+  const { id } = await w.courses.create(c.actor, c.org, { title: 'Baterías', summary: '' });
+  const lesson = { title: 'Uno', body: 'Texto', question: '¿Dos y dos?', options: ['3', '4'] };
+  await w.courses.addLesson(c.actor, c.org, id, { ...lesson, correct: 1 });
+  await assert.rejects(
+    w.courses.addLesson(c.actor, c.org, id, { ...lesson, correct: 2 }),
+    code('INVALID_INPUT'),
+  );
+  const [first] = (await w.courses.get(c.actor, c.org, id)).lessons;
+  assert.ok(first && !('correct' in first) && !first.passed);
+  assert.equal((await w.courses.answer(c.actor, c.org, first.id, 0)).passed, false);
+  assert.equal((await w.courses.answer(c.actor, c.org, first.id, 1)).passed, true);
+  assert.deepEqual(
+    (await w.courses.list(c.actor, c.org)).map((x) => [x.lessons, x.passed]),
+    [[1, 1]],
+  );
+  const mate = await employee(c, 'alumna');
+  assert.equal((await w.courses.list(mate.actor, c.org))[0]?.passed, 0);
+});

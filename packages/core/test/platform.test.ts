@@ -187,3 +187,24 @@ test('privacidad: borrar tras el plazo, y volver a entrar lo cancela', async () 
   assert.ok(!dump.includes(solo.email) && dump.includes(back.email));
   await relog(back);
 });
+
+test('módulos: cada persona elige los suyos', async () => {
+  const [a, b] = [await s.user('modulos-a'), await s.user('modulos-b')];
+  assert.equal(await s.core.preferences.modules(a.actor), null);
+  await s.core.preferences.setModules(a.actor, ['cloud', 'finance', 'cloud']);
+  assert.deepEqual(await s.core.preferences.modules(a.actor), ['cloud', 'finance']);
+  assert.equal(await s.core.preferences.modules(b.actor), null);
+  for (const bad of ['cloud', [1], ['<b>'], Array(40).fill('x').map((x, i) => x + 'a'.repeat(i))])
+    await assert.rejects(s.core.preferences.setModules(a.actor, bad), code('INVALID_INPUT'));
+});
+
+test('periodo gratuito: lo que está a punto de caducar se renueva; lo cancelado, no', async () => {
+  const boss = { ...(await s.user('jefa-gratis')).actor, isAdmin: true };
+  const org = (await s.core.orgs.create(boss, { name: 'Gratis' })).id;
+  await s.core.billing.registerProduct({ id: 'gratis', name: 'Gratis' });
+  await s.core.billing.definePlan({ id: 'gratis-1', productId: 'gratis', name: 'G', features: {} });
+  await s.core.billing.subscribe(boss, org, 'gratis-1', 5);
+  await s.core.billing.renewFree();
+  const [plan] = await s.core.billing.overview(boss, org);
+  assert.ok(plan && plan.endsAt.getTime() - s.core.now().getTime() > 300 * 86_400_000);
+});

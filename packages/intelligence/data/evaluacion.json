@@ -1,0 +1,20 @@
+{
+  "saludo": ["hola buenas", "muy buenos días", "vale, gracias", "hasta mañana"],
+  "ayuda": ["qué cosas puedes hacer por mí", "necesito ayuda", "explícame cómo funcionas", "qué te puedo pedir"],
+  "tarea_crear": ["añade la tarea de barrer la entrada", "recuérdame comprar aceite el jueves", "tengo que revisar el motor mañana", "crea una tarea: enviar factura a Rosa"],
+  "tareas_ver": ["dime qué tareas quedan", "enséñame la lista de tareas", "tengo algo pendiente", "cuáles son mis tareas"],
+  "nota_crear": ["escribe una nota con las medidas", "anota que la llave está en el cajón", "crea una nota nueva sobre precios", "toma nota del pedido"],
+  "cita_crear": ["pon una reunión con Pablo el miércoles a las 10", "agenda una visita al cliente mañana a las 15:00", "programa una llamada el lunes", "crea una cita a las 8"],
+  "agenda_ver": ["qué reuniones tengo mañana", "enséñame el calendario de hoy", "cuál es la próxima cita", "qué hay en mi agenda"],
+  "gasto": ["he pagado 25 euros de transporte", "registra un gasto de 300 € en herramientas", "gasté 18 euros en pintura", "apunta una compra de 42 euros"],
+  "ingreso": ["he cobrado 200 euros por el arreglo", "añade un ingreso de 55 €", "un cliente nos pagó 130 euros", "vendí una pieza por 20 euros"],
+  "finanzas_ver": ["cuánto hemos gastado en enero", "enséñame el balance", "resumen de ingresos y gastos", "cómo van las cuentas del mes"],
+  "cliente_crear": ["crea un cliente que se llama Sergio", "nuevo contacto Laura Gómez", "da de alta un proveedor llamado Ruedas Este", "añade a Elena como cliente"],
+  "clientes_ver": ["muéstrame la lista de clientes", "busca al cliente Sergio", "cuál es el teléfono de Ana", "ver contactos"],
+  "robot_buscar": ["busca el robot C3", "enséñame los robots del taller", "historial del aspirador", "cuántos robots hay registrados"],
+  "proyecto_crear": ["crea un proyecto para la tienda online", "nuevo proyecto escaparate", "empieza un proyecto llamado verano", "abre el proyecto almacén"],
+  "recordar": ["recuerda que me gusta el café", "ten en cuenta que los viernes salgo antes", "memoriza que mi jefa es Carmen", "no olvides que tengo dos gatos"],
+  "memoria_ver": ["qué recuerdas", "enséñame tu memoria", "dime qué sabes sobre mí", "qué te he contado"],
+  "resumen": ["dame un resumen", "ponme al día de todo", "resumen de hoy", "qué tenemos para hoy"],
+  "pregunta": ["cómo se limpia el filtro", "cuánto tarda una reparación", "dónde guardamos los tornillos", "qué hacemos si falta una pieza"]
+}
