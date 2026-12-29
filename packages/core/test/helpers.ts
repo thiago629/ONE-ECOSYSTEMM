@@ -1,17 +1,17 @@
-import type { TestContext } from 'node:test';
 import { migrate, openDatabase } from '@one/database';
 import { type Actor, type Core, coreMigrations, createCore, type Mail } from '../src/index.ts';
 
 export const PASSWORD = 'una frase larga de prueba';
 
-export async function setup(t: Pick<TestContext, 'after'>) {
+export async function setup(t: { after: (fn: () => Promise<void>) => void }) {
   const db = await openDatabase();
   t.after(() => db.close());
   await migrate(db, coreMigrations);
   const mails: Mail[] = [];
   const clock = { now: new Date('2027-01-10T10:00:00Z') };
   const core = createCore({ db, mailer: async (m) => void mails.push(m), now: () => clock.now });
-  const lastToken = (to: string): string => mails.findLast((m) => m.to === to && m.token)?.token ?? '';
+  const lastToken = (to: string): string =>
+    mails.findLast((m) => m.to === to && m.token)?.token ?? '';
   return {
     db,
     core,

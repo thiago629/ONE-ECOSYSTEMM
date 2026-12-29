@@ -43,7 +43,11 @@ export function findBoundaryErrors(file: string, code: string): string[] {
     .filter((target) => {
       if (target.startsWith('.'))
         return !posix.join(posix.dirname(file), target).startsWith(`${root}/`);
-      if (!target.startsWith('@one/')) return false;
+      if (
+        !target.startsWith('@one/') ||
+        (target === '@one/core/testing' && file.includes('/test/'))
+      )
+        return false;
       return target.split('/').length > 2 || (file.startsWith('packages/') && apps.has(target));
     })
     .map((target) => `${file}: cruza una frontera → ${target}`);

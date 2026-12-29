@@ -18,9 +18,16 @@ async function admin() {
 test('derechos: sin plan no hay acceso; el plan da funciones y cuota', async () => {
   const [c, other, boss] = [await company('plan'), await company('sinplan'), await admin()];
   await core.billing.registerProduct({ id: 'demo', name: 'Demo' });
-  await core.billing.definePlan({ id: 'demo-basic', productId: 'demo', name: 'Básico', features: { 'demo.items': 3 } });
+  await core.billing.definePlan({
+    id: 'demo-basic',
+    productId: 'demo',
+    name: 'Básico',
+    features: { 'demo.items': 3 },
+  });
   const use = (who: typeof c, key: string, quantity = 1) =>
-    core.access.run(who.actor, who.org, 'org.read', (sql) => core.billing.consume(sql, who.org, 'demo.items', quantity, key));
+    core.access.run(who.actor, who.org, 'org.read', (sql) =>
+      core.billing.consume(sql, who.org, 'demo.items', quantity, key),
+    );
 
   await assert.rejects(use(c, 'k0'), code('NOT_ENTITLED'));
   await assert.rejects(core.billing.subscribe(c.actor, c.org, 'demo-basic', 30), code('FORBIDDEN'));
@@ -29,7 +36,8 @@ test('derechos: sin plan no hay acceso; el plan da funciones y cuota', async () 
   assert.equal((await use(c, 'k1', 2)).used, 2, 'la misma clave no cuenta dos veces');
   await assert.rejects(use(c, 'k2', 2), code('QUOTA_EXCEEDED'));
   assert.equal((await use(c, 'k3')).used, 3);
-  for (const bad of [0, -1, 1.5]) await assert.rejects(use(c, `m${bad}`, bad), code('INVALID_INPUT'));
+  for (const bad of [0, -1, 1.5])
+    await assert.rejects(use(c, `m${bad}`, bad), code('INVALID_INPUT'));
   await assert.rejects(use(other, 'k1'), code('NOT_ENTITLED'));
 
   const [overview] = await core.billing.overview(c.actor, c.org);
@@ -99,26 +107,52 @@ test('auditoría: registra, exige permiso y no se puede alterar', async () => {
   await core.orgs.rename(c.actor, c.org, 'nuevo nombre');
   const actions = (await core.audit.list(c.actor, c.org)).map((e) => e.action);
   assert.ok(actions.includes('organization.updated') && actions.includes('organization.created'));
-  for (const change of ['DELETE FROM core.audit_events', "UPDATE core.audit_events SET action = 'x'", 'TRUNCATE core.audit_events'])
-    await assert.rejects(db.system((sql) => sql(change)), /auditoría/);
+  for (const change of [
+    'DELETE FROM core.audit_events',
+    "UPDATE core.audit_events SET action = 'x'",
+    'TRUNCATE core.audit_events',
+  ])
+    await assert.rejects(
+      db.system((sql) => sql(change)),
+      /auditoría/,
+    );
   await assert.rejects(
     db.as({ userId: c.id, organizationId: c.org }, (sql) =>
-      sql('INSERT INTO core.audit_events(actor_id, organization_id, action) VALUES (gen_random_uuid(), $1, $2)', [c.org, 'falso'])),
+      sql(
+        'INSERT INTO core.audit_events(actor_id, organization_id, action) VALUES (gen_random_uuid(), $1, $2)',
+        [c.org, 'falso'],
+      ),
+    ),
     /row-level security/,
   );
 });
 
 test('archivos: comprueba el contenido real, el tamaño y la organización', async () => {
   const [a, b] = [await company('fa'), await company('fb')];
-  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(20)]);
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(20),
+  ]);
   const { id } = await core.files.upload(a.actor, a.org, { name: '../../foto.png', data: png });
   const file = await core.files.read(a.actor, a.org, id);
   assert.equal(file.type, 'image/png');
   assert.equal(file.name, 'foto.png');
   assert.deepEqual(Buffer.from(file.data), png);
   await assert.rejects(core.files.read(b.actor, b.org, id), code('NOT_FOUND'));
-  await assert.rejects(core.files.upload(a.actor, a.org, { name: 'x.png', data: Buffer.from('<script>alert(1)</script>') }), code('INVALID_INPUT'));
-  await assert.rejects(core.files.upload(a.actor, a.org, { name: 'x.png', data: Buffer.concat([png, Buffer.alloc(5_000_000)]) }), code('INVALID_INPUT'));
+  await assert.rejects(
+    core.files.upload(a.actor, a.org, {
+      name: 'x.png',
+      data: Buffer.from('<script>alert(1)</script>'),
+    }),
+    code('INVALID_INPUT'),
+  );
+  await assert.rejects(
+    core.files.upload(a.actor, a.org, {
+      name: 'x.png',
+      data: Buffer.concat([png, Buffer.alloc(5_000_000)]),
+    }),
+    code('INVALID_INPUT'),
+  );
 });
 
 test('privacidad: exportar solo lo propio, sin secretos', async () => {
@@ -129,11 +163,19 @@ test('privacidad: exportar solo lo propio, sin secretos', async () => {
 });
 
 test('privacidad: borrar tras el plazo, y volver a entrar lo cancela', async () => {
-  const [solo, back, boss, m] = [await company('solo'), await s.user('vuelve'), await company('conequipo'), await s.user('empleado')];
+  const [solo, back, boss, m] = [
+    await company('solo'),
+    await s.user('vuelve'),
+    await company('conequipo'),
+    await s.user('empleado'),
+  ];
   await core.orgs.invite(boss.actor, boss.org, { email: m.email, role: 'member' });
   await core.orgs.accept(m.actor, s.lastToken(m.email));
   await assert.rejects(core.privacy.requestDeletion(boss.actor, PASSWORD), code('CONFLICT'));
-  await assert.rejects(core.privacy.requestDeletion(solo.actor, 'mala contraseña'), code('INVALID_LOGIN'));
+  await assert.rejects(
+    core.privacy.requestDeletion(solo.actor, 'mala contraseña'),
+    code('INVALID_LOGIN'),
+  );
   await core.privacy.requestDeletion(solo.actor, PASSWORD);
   await core.privacy.requestDeletion(back.actor, PASSWORD);
   assert.equal(await core.accounts.authenticate(solo.token), null);
