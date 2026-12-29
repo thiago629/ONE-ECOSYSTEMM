@@ -1,0 +1,12 @@
+{
+  "id": "/movil/",
+  "name": "ONE para móvil",
+  "short_name": "ONE",
+  "lang": "es",
+  "start_url": "/movil/",
+  "scope": "/movil/",
+  "display": "standalone",
+  "background_color": "#060c1b",
+  "theme_color": "#060c1b",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}

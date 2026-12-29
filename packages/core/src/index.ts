@@ -17,7 +17,7 @@ import {
 import type { Deps, Mail } from './shared.ts';
 import { createVault } from './vault.ts';
 
-export { hashToken, newToken } from './crypto.ts';
+export { hashPassword, hashToken, newToken } from './crypto.ts';
 export { CoreError, forbidden, notFound, text, uuid } from './errors.ts';
 export type { CoreEvent, EventHandler } from './events.ts';
 export { type Actor, audit, DAY, type Mail, minutes } from './shared.ts';

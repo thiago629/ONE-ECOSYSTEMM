@@ -8,6 +8,7 @@ import { localStore } from '@one/cloud';
 import { openDatabase } from '@one/database';
 import { createLogger } from '@one/observability';
 import { createApp } from '../src/app.ts';
+import { DEMO, seedDemo } from '../src/demo.ts';
 
 const directory = await mkdtemp(join(tmpdir(), 'one-propietario-'));
 after(() => rm(directory, { recursive: true, force: true }));
@@ -70,6 +71,21 @@ test('el propietario entra sin contraseña con la llave de su carpeta, que vale 
     ),
   );
   assert.deepEqual(count, { u: 1, o: 1 });
+});
+
+test('si ya estaba la cuenta de ejemplo, deja de abrir', async () => {
+  const s = await start({ email: 'propietario@one.local', name: 'Dueño', keyFile });
+  await seedDemo(s.app);
+  assert.ok((await s.app.core.accounts.login(DEMO)).token);
+  await s.app.prepareOwner();
+  await assert.rejects(s.app.core.accounts.login(DEMO));
+  const [left] = await s.app.core.db.system((sql) =>
+    sql(
+      'SELECT count(*)::int AS n FROM core.sessions s JOIN core.users u ON u.id = s.user_id WHERE u.email = $1',
+      [DEMO.email],
+    ),
+  );
+  assert.equal(left?.n, 0);
 });
 
 test('una llave inventada o vacía no abre', async () => {

@@ -20,7 +20,7 @@ static class Launcher {
   static readonly string Home = AppDomain.CurrentDomain.BaseDirectory;
   static readonly string Data = Environment.GetEnvironmentVariable("ONE_DATOS")
     ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ONE");
-  static readonly string Origin = "http://localhost:" + Port;
+  static readonly string Origin = "http://127.0.0.1:" + Port;
   static Process server;
   static bool leaving;
 
@@ -65,7 +65,10 @@ static class Launcher {
       tray.Visible = true;
       var context = new SynchronizationContextHolder();
       new Thread(delegate() {
-        if (Wait(server)) { if (!quiet) Show(); }
+        // Si otro programa ocupa el puerto, el nuestro se cierra enseguida: no se le entrega la llave.
+        bool ready = Wait(server);
+        if (ready) { Thread.Sleep(1500); ready = !server.HasExited; }
+        if (ready) { if (!quiet) Show(); }
         else if (!leaving) context.Post(delegate {
           MessageBox.Show("ONE no ha podido arrancar. Cierra otros programas que usen el puerto " + Port + " y vuelve a probar.", "ONE");
           Application.Exit();

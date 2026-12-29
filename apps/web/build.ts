@@ -26,7 +26,10 @@ writeFileSync(
 );
 
 const options: BuildOptions = {
-  entryPoints: [join(here, 'src/main.js'), join(here, 'src/style.css')],
+  entryPoints: ['main.js', 'style.css', 'movil/app.js', 'movil/app.css'].map((file) =>
+    join(here, 'src', file),
+  ),
+  outbase: join(here, 'src'),
   outdir: dist,
   bundle: true,
   minify: true,

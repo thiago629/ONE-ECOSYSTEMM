@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
-import { type Actor, type Core, CoreError } from '@one/core';
+import { type Actor, type Core, CoreError, hashPassword } from '@one/core';
+import { DEMO } from './demo.ts';
 
 export interface OwnerOptions {
   email: string;
@@ -33,6 +34,16 @@ export function createOwner(
           sql("UPDATE core.users SET status = 'active', is_admin = true WHERE email = $1", [email]),
         );
       }
+      // La contraseña de la cuenta de ejemplo es pública: si estaba de antes, deja de abrir.
+      await core.db.system(async (sql) => {
+        const [demo] = await sql(
+          'UPDATE core.users SET is_admin = false, password_hash = $2 WHERE email = $1 RETURNING id',
+          [DEMO.email, await hashPassword(randomBytes(32).toString('base64url'))],
+        );
+        if (!demo) return;
+        await sql('DELETE FROM core.sessions WHERE user_id = $1', [demo.id]);
+        await sql('DELETE FROM core.tokens WHERE user_id = $1', [demo.id]);
+      });
       const actor = await core.accounts.authenticate(await core.accounts.openSession(email));
       if (!actor) throw new Error('No se ha podido preparar la cuenta del propietario');
       if ((await core.orgs.list(actor)).length === 0) await createOrg(actor, 'ONE ECOSYSTEM');

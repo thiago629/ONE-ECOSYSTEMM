@@ -390,3 +390,9 @@ footer {
     transition: opacity 0.15s;
   }
 }
+
+.phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
