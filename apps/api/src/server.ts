@@ -201,11 +201,26 @@ export function createApiServer(options: ApiOptions): Server {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         if (req.method === 'HEAD') return res.end();
         res.write(': abierto\n\n');
-        const leave = (result as (listener: Listener) => () => void)({
-          send: (topic) => void res.write(`event: ${topic}\ndata: {}\n\n`),
-          close: () => void res.end(),
+        let leave = () => {};
+        let open = true;
+        const end = () => {
+          if (!open) return;
+          open = false;
+          leave();
+          res.end();
+        };
+        res.once('close', end);
+        res.once('error', end);
+        if (res.destroyed) return;
+        leave = (result as (listener: Listener) => () => void)({
+          send(topic) {
+            if (!open || res.write(`event: ${topic}\ndata: {}\n\n`)) return;
+            // No lee lo que se le envía: se corta en vez de acumularlo en memoria.
+            end();
+            res.destroy();
+          },
+          close: end,
         });
-        res.once('close', leave);
         return;
       }
       if (method !== 'GET') options.onChange?.(known, params.org);

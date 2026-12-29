@@ -33,6 +33,8 @@ export interface AppOptions {
   mailer: (mail: Mail) => Promise<void>;
   model?: Model;
   now?: () => Date;
+  /** Cada cuántos milisegundos se vuelve a comprobar quién escucha los avisos. */
+  liveCheck?: number;
   /** Clave de 32 bytes para los secretos de la base de datos. */
   key?: Buffer;
   /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
@@ -177,15 +179,15 @@ export async function createApp(options: AppOptions) {
         const leave = live.join(org, actor.userId, listener);
         // Quien sale de la organización o cierra la sesión deja de recibir avisos.
         const timer = setInterval(async () => {
-          const open = await db.system((sql) =>
-            sql('SELECT 1 FROM core.sessions WHERE id = $1', [actor.sessionId]),
-          );
-          if (open.length === 0) return listener.close();
-          await check().then(
-            () => listener.send('ping'),
-            () => listener.close(),
-          );
-        }, 25_000);
+          try {
+            if (!(await core.accounts.isOpen(actor))) return listener.close();
+            await check();
+            listener.send('ping');
+          } catch {
+            // Ante la duda, fuera: la pantalla volverá a pedir permiso al conectarse.
+            listener.close();
+          }
+        }, options.liveCheck ?? 25_000);
         timer.unref();
         return () => {
           clearInterval(timer);

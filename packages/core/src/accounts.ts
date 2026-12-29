@@ -186,6 +186,18 @@ export function createAccounts(deps: Deps) {
       };
     },
 
+    /** Mismas condiciones que `authenticate`, para conexiones que duran. */
+    async isOpen(actor: Actor): Promise<boolean> {
+      const rows = await db.system((sql) =>
+        sql(
+          `SELECT 1 FROM core.sessions s JOIN core.users u ON u.id = s.user_id
+           WHERE s.id = $1 AND s.user_id = $2 AND s.expires_at > $3 AND u.status = 'active'`,
+          [actor.sessionId, actor.userId, now()],
+        ),
+      );
+      return rows.length > 0;
+    },
+
     async logout(actor: Actor): Promise<void> {
       await db.system((sql) => sql('DELETE FROM core.sessions WHERE id = $1', [actor.sessionId]));
     },

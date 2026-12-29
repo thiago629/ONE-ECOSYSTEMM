@@ -95,10 +95,15 @@ export function createCourses({ access, now }: Core) {
           uuid(lesson),
         ]);
         if (!row) throw notFound();
-        const wanted = new Set(words(`${row.question} ${row.options[row.correct]}`));
+        // Una palabra de la respuesta basta; de la pregunta hacen falta dos.
+        const answer = words(row.options[row.correct] ?? '');
+        const wanted = new Set([...words(row.question), ...answer]);
         let best = { text: null as string | null, hits: 1 };
         for (const sentence of row.body.match(/[^.!?\n]+[.!?]?/g) ?? []) {
-          const hits = new Set(words(sentence).filter((word) => wanted.has(word))).size;
+          const hits = [...new Set(words(sentence))].reduce(
+            (sum, word) => sum + (answer.includes(word) ? 2 : wanted.has(word) ? 1 : 0),
+            0,
+          );
           if (hits > best.hits) best = { text: sentence.trim(), hits };
         }
         const wrong = row.options.findIndex((_, index) => index !== row.correct);

@@ -59,12 +59,11 @@ export function createCalendar({ access, now }: Core) {
         const repeats = input.repeats ?? 'no';
         if (!['no', 'day', 'week', 'month'].includes(repeats as string))
           throw invalid('Elige cada cuánto se repite.');
-        const zone = input.zone ?? 'UTC';
-        try {
-          new Intl.DateTimeFormat('es', { timeZone: String(zone) });
-        } catch {
-          throw invalid('La zona horaria no es válida.');
-        }
+        // La comprueba la misma base que luego hará las cuentas: JavaScript acepta otros nombres.
+        const [zone] = await sql('SELECT name FROM pg_timezone_names WHERE name = $1', [
+          typeof input.zone === 'string' ? input.zone : input.zone === undefined ? 'UTC' : '',
+        ]);
+        if (!zone) throw invalid('La zona horaria no es válida.');
         const [cross] = await sql(`SELECT count(*)::int AS n FROM (${OCCURRENCES}) found`, [
           from,
           to,
@@ -72,7 +71,7 @@ export function createCalendar({ access, now }: Core) {
         const [row] = await sql<{ id: string }>(
           `INSERT INTO workspace.appointments(organization_id, title, starts_at, ends_at, repeats, zone, until)
            VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-          [org, title, from, to, repeats, zone, input.until ? instant(input.until) : null],
+          [org, title, from, to, repeats, zone.name, input.until ? instant(input.until) : null],
         );
         return { id: row?.id ?? '', overlaps: cross?.n as number };
       }),

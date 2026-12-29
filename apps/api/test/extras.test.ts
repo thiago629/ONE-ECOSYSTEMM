@@ -24,6 +24,7 @@ const app = await createApp({
   logger: createLogger({ level: 'error', write: () => {} }),
   mailer: async () => {},
   allPlans: true,
+  liveCheck: 50,
   post: async (_url, headers) => {
     sent.push(headers);
     return 204;
@@ -73,6 +74,28 @@ test('avisos al instante: solo dicen qué ha cambiado y solo a quien es de la or
   assert.match(text, /event: tasks\ndata: \{\}\n\n/);
   assert.doesNotMatch(text, /privado/);
   await reader?.cancel();
+});
+
+test('avisos al instante: caducar la sesión los corta y desconectarse de golpe no rompe nada', async () => {
+  const { headers: reply } = await call('POST', '/auth/login', DEMO);
+  const cookie = reply.get('set-cookie')?.split(';')[0] ?? '';
+  const mine = { origin, cookie };
+  const cancel = new AbortController();
+  await fetch(`${root}${at}/live`, { headers: mine, signal: cancel.signal });
+  cancel.abort();
+  // Doce pantallas: las más antiguas se cierran y las demás siguen.
+  const streams = await Promise.all(
+    Array.from({ length: 12 }, () => call('GET', `${at}/live`, undefined, mine)),
+  );
+  await good('POST', `${at}/tasks`, { title: 'Sigue en pie' });
+  await db.system((sql) =>
+    sql(
+      'UPDATE core.sessions SET expires_at = now() WHERE id = (SELECT id FROM core.sessions ORDER BY created_at DESC LIMIT 1)',
+    ),
+  );
+  // Solo termina de leerse si el servidor las ha cerrado todas.
+  await Promise.all(streams.map((stream) => stream.text()));
+  assert.equal((await call('GET', `${at}/tasks`)).status, 200);
 });
 
 test('agenda, canales y pista por la API', async () => {

@@ -48,7 +48,12 @@ test('agenda: las citas se repiten a la misma hora local aunque cambie el horari
     far.map((a) => a.startsAt.toISOString().slice(0, 10)),
     ['2037-02-28', '2037-03-31'],
   );
-  for (const bad of [{ repeats: 'siempre' }, { repeats: 'day', zone: 'Luna/Mar' }])
+  for (const bad of [
+    { repeats: 'siempre' },
+    { repeats: 'day', zone: 'Luna/Mar' },
+    { zone: '+05:00' },
+    { zone: 5 },
+  ])
     await assert.rejects(
       w.calendar.create(ana, org, { ...monthly, ...bad }),
       code('INVALID_INPUT'),

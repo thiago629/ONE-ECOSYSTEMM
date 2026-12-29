@@ -15,7 +15,11 @@ export function createLive() {
       const listeners = orgs.get(org) ?? new Map<Listener, string>();
       orgs.set(org, listeners);
       const mine = [...listeners].filter(([, owner]) => owner === person);
-      if (mine.length >= MAX_PER_PERSON) mine[0]?.[0].close();
+      const [oldest] = mine[0] ?? [];
+      if (oldest && mine.length >= MAX_PER_PERSON) {
+        listeners.delete(oldest);
+        oldest.close();
+      }
       listeners.set(listener, person);
       return () => {
         listeners.delete(listener);
