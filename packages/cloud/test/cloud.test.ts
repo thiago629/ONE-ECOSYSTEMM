@@ -174,7 +174,7 @@ test('expedientes: numeración, aprobación con permiso y conservación obligato
     title: 'Alquiler',
     fileIds: [file.id],
     retainUntil: '2030-01-01',
-    expiresOn: '2027-02-20',
+    expiresOn: '2027-02-05',
   });
   const next = await records.create(e.actor, c.org, { type: 'Factura', title: 'Luz' });
   assert.match(first.number, /^\d{4}-00001$/);
