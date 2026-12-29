@@ -8,7 +8,7 @@ import type { Mail } from '@one/core';
 import { openDatabase } from '@one/database';
 import { createLogger } from '@one/observability';
 import { createApp } from './app.ts';
-import { backup } from './backup.ts';
+import { backup, lastBackupTime } from './backup.ts';
 import { seedDemo } from './demo.ts';
 
 const config = loadConfig(process.env);
@@ -54,10 +54,14 @@ const app = await createApp({
   store: localStore(inData('files'), platform.encryptionKey ?? localKey()),
   mailer: localMail,
 });
-if (process.argv.includes('--demo')) await seedDemo(app);
+if (process.argv.includes('--demo')) {
+  if (config.environment !== 'development') throw new Error('--demo solo vale en desarrollo.');
+  await seedDemo(app);
+}
 
 let running: Promise<void> = Promise.resolve();
-let lastBackup = 0;
+// Si ya hay una copia de hoy, no se repite al reiniciar.
+let lastBackup = await lastBackupTime(inData('backups'));
 const timer = setInterval(() => {
   running = running.then(async () => {
     await app.tick();

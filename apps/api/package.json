@@ -11,6 +11,7 @@
     "@one/observability": "0.1.0",
     "@one/vertebra": "0.1.0",
     "@one/workspace": "0.1.0",
-    "qrcode-generator": "2.0.4"
+    "qrcode-generator": "2.0.4",
+    "three": "0.188.0"
   }
 }

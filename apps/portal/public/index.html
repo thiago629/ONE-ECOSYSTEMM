@@ -1,1 +1,65 @@
-<!doctype html><title>ONE</title>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ONE: el historial de tu robot, en un solo sitio</title>
+    <meta name="description" content="Una ficha con el historial de cada robot, de cualquier marca. Gratis para dueños. En desarrollo." />
+    <meta name="theme-color" content="#0a5c55" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/home.js"></script>
+  </head>
+  <body class="home">
+    <a class="skip" href="#que-es">Ir al contenido</a>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <header>
+      <span class="brand">ONE</span>
+      <a class="button" href="/app">Entrar</a>
+    </header>
+    <main id="que-es">
+      <section class="stop">
+        <div>
+          <h1>Todo robot tiene una historia</h1>
+          <p>Vértebra la guarda en una ficha: qué falló, quién lo arregló y con qué piezas. Vale para cualquier marca.</p>
+          <p><a class="button" href="/app#/crear">Crear la ficha de mi robot</a></p>
+          <p class="small muted">Gratis para dueños. Proyecto en desarrollo, todavía sin abrir al público.</p>
+        </div>
+      </section>
+      <section class="stop">
+        <div>
+          <h2>Cada visita al taller suma una pieza</h2>
+          <p>El taller apunta el problema, el trabajo y una foto. Lo escrito no se borra: si hay un error, se añade una corrección.</p>
+        </div>
+      </section>
+      <section class="stop">
+        <div>
+          <h2>Tú decides quién la ve</h2>
+          <p>Das acceso a un taller con un código de un solo uso y se lo quitas cuando quieras. Si vendes el robot, su historial se va con él.</p>
+        </div>
+      </section>
+      <section class="stop">
+        <div>
+          <h2>Y el taller trabaja en el mismo sitio</h2>
+          <p>Archivos cifrados, expedientes, tareas, agenda, notas y mensajes, con una sola cuenta para todo el equipo.</p>
+        </div>
+      </section>
+      <section class="solid">
+        <h2>Qué funciona hoy y qué no</h2>
+        <table>
+          <tbody>
+            <tr><th scope="row">Vértebra</th><td>Fichas, historial con fotos, códigos de acceso, traspaso y página pública con QR.</td></tr>
+            <tr><th scope="row">ONE CLOUD</th><td>Archivos con versiones, carpetas, bóveda personal, expedientes, enlaces que caducan y escaneo a PDF.</td></tr>
+            <tr><th scope="row">Trabajo en equipo</th><td>Tareas, notas, agenda, mensajes, tarjetas de estudio, piezas gráficas y claves de API para leer datos.</td></tr>
+            <tr><th scope="row">Asistente</th><td>Busca en tus notas. Aún no hay ningún modelo de inteligencia artificial conectado.</td></tr>
+            <tr><th scope="row">Aún no</th><td>Pagos, envío real de correos, lectura de texto en imágenes, antivirus y firma legal.</td></tr>
+          </tbody>
+        </table>
+        <h2>Precio</h2>
+        <p>Los dueños no pagan. Para talleres y tiendas está previsto un plan de 49 € al mes. Todavía no se cobra nada.</p>
+        <footer class="small muted">ONE es un nombre provisional. Faltan el aviso legal y la política de privacidad: deben estar listos antes de abrir al público.</footer>
+      </section>
+    </main>
+  </body>
+</html>

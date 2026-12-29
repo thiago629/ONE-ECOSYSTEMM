@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { Database } from '@one/database';
 
@@ -68,4 +68,17 @@ export async function restore(
     await copyFile(source, join(destination, key));
   }
   return { database };
+}
+
+/** Momento de la última copia completa; 0 si no hay ninguna. */
+export async function lastBackupTime(target: string): Promise<number> {
+  const times = await Promise.all(
+    (await readdir(target).catch(() => [])).map((name) =>
+      stat(join(target, name, 'manifest.json')).then(
+        (file) => file.mtimeMs,
+        () => 0,
+      ),
+    ),
+  );
+  return Math.max(0, ...times);
 }

@@ -36,8 +36,21 @@ Opciones: una biblioteca abierta y mantenida dentro de nuestro servidor, o un se
 | @biomejs/biome | Formato y errores | MIT o Apache-2.0 | Ninguno | 0 € | ESLint y Prettier |
 | GitHub | Código y CI | Servicio externo | El código | 0 € en el uso actual | GitLab |
 
-Las tres de npm son solo de desarrollo: **el servidor no usa ninguna dependencia externa**. Si una deja de mantenerse, el servidor sigue funcionando.
+Las tres de npm son solo de desarrollo: en la fase 01 el servidor no usaba ninguna dependencia externa. Las añadidas después están en la decisión 9.
 
 ## 8. Alojamiento: sin decidir
 
 Se comparará en la fase 04 con precios del momento: ubicación en la UE, copias, coste y facilidad para irse. No se ha contratado nada.
+
+## 9. Lo decidido al construir las fases 02 a 10 (29-12-2026)
+
+- **Base de datos:** PGlite, que es PostgreSQL dentro del propio programa. Cada organización queda aislada con reglas de la base (RLS). Límite: una sola conexión, y la copia diaria la detiene unos segundos. Antes de abrir al público hay que escribir y probar el adaptador para un servidor PostgreSQL. Desarrolla la decisión 3.
+- **Autenticación propia:** contraseñas con Argon2id de Node.js, sesiones en cookie `HttpOnly` y códigos guardados solo como huella. Cierra la decisión 5. Falta el segundo factor.
+- **Web sin Next.js:** JavaScript del navegador, sin compilación. Sustituye a la decisión 6. Motivo: menos piezas, y la política de contenido no permite código incrustado. Si las pantallas crecen mucho, se revisa.
+- **Archivos:** en disco, cifrados con AES-256-GCM. La clave está en el servidor: no es conocimiento cero. Cambiar de proveedor es escribir otro `BlobStore`.
+
+| Dependencia | Para qué | Licencia | Si desaparece |
+|---|---|---|---|
+| @electric-sql/pglite | Base de datos | Apache-2.0 | Se pasa a PostgreSQL normal: el SQL es el mismo |
+| qrcode-generator | Código QR | MIT | Se sustituye en una ruta |
+| three | Escena 3D de la web | MIT | La web se lee igual sin ella |

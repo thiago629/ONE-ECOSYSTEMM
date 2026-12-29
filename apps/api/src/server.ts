@@ -34,6 +34,7 @@ export interface Route {
 export interface Page {
   type: string;
   data: Buffer;
+  gzip?: Buffer;
 }
 export interface ApiOptions {
   logger: Logger;
@@ -140,8 +141,14 @@ export function createApiServer(options: ApiOptions): Server {
         const page = options.pages?.(url.pathname);
         if (page && method === 'GET') {
           known = '[página]';
-          res.writeHead(200, { ...pageHeaders, 'content-type': page.type });
-          return res.end(page.data);
+          const packed = /\bgzip\b/.test(String(req.headers['accept-encoding'])) && page.gzip;
+          res.writeHead(200, {
+            ...pageHeaders,
+            'content-type': page.type,
+            vary: 'accept-encoding',
+            ...(packed ? { 'content-encoding': 'gzip' } : {}),
+          });
+          return res.end(packed || page.data);
         }
         if (matching.length === 0 && url.pathname !== '/health/ready' && !page)
           return fail(404, 'NOT_FOUND', 'Esta ruta no existe.');

@@ -10,7 +10,7 @@ import type { Mail } from '@one/core';
 import { openDatabase } from '@one/database';
 import { createLogger } from '@one/observability';
 import { createApp } from '../src/app.ts';
-import { backup, restore } from '../src/backup.ts';
+import { backup, lastBackupTime, restore } from '../src/backup.ts';
 import { DEMO, seedDemo } from '../src/demo.ts';
 
 const ORIGIN = 'http://localhost:9999';
@@ -189,6 +189,9 @@ test('copia de seguridad: se restaura entera en otro sitio y detecta daños', as
   const name = await backup(db, join(directory, 'files'), target, new Date());
   await call('DELETE', `/v1/orgs/${org}/files/${body.id}`);
 
+  assert.equal(await lastBackupTime(join(directory, 'nada')), 0);
+  assert.ok((await lastBackupTime(target)) > 0);
+
   const { database } = await restore(target, name, destination);
   await assert.rejects(restore(target, name, destination), /vacía/);
   const copy = await openDatabase(undefined, database);
@@ -206,4 +209,29 @@ test('copia de seguridad: se restaura entera en otro sitio y detecta daños', as
   }
   await writeFile(join(target, name, 'database.tar.gz'), 'rota');
   await assert.rejects(restore(target, name, join(directory, 'other')), /dañada/);
+});
+
+test('páginas: se sirven comprimidas, con política estricta y sin poder salir de la carpeta', async () => {
+  for (const path of [
+    '/',
+    '/app',
+    '/r/cualquiera',
+    '/s',
+    '/sw.js',
+    '/manifest.webmanifest',
+    '/vendor/three.module.js',
+  ]) {
+    const page = await client()('GET', path);
+    assert.equal(page.status, 200, path);
+    assert.match(page.headers.get('content-security-policy') ?? '', /script-src 'self';/);
+  }
+  assert.equal((await fetch(`${base}/app.js`)).headers.get('content-encoding'), 'gzip');
+  for (const path of [
+    '/../package.json',
+    '/%2e%2e/package.json',
+    '/..%2f..%2fpackage.json',
+    '/.env',
+    '/vendor/otro.js',
+  ])
+    assert.equal((await client()('GET', path)).status, 404, path);
 });

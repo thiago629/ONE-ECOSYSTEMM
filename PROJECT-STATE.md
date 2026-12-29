@@ -1,22 +1,25 @@
 # Estado del proyecto
 
-**Fecha:** 29-12-2026 · **Rama:** `feat/fases-00-01` (solo en local, sin subir)
+**Fecha:** 29-12-2026 · **Rama:** `feat/fase-02-core`
 
 | Fase | Estado |
 |---|---|
-| 00 Empresa | Terminada; falta aprobación del fundador |
-| 01 Arquitectura y base técnica | Terminada en local; falta ver la CI en GitHub y la aprobación |
-| 02 a 10 | Sin empezar |
+| 00 y 01 | Terminadas |
+| 02 ONE CORE y Vértebra | Terminadas en local |
+| 03 y 05 a 09 | Una primera parte útil de cada una |
+| ONE CLOUD | Archivos, bóveda y expedientes en local |
+| 04 (nube) y 10 (marketplace) | Solo copias de seguridad y claves de API |
+| Web, portal y PWA | Funcionan en local |
 
-**Comprobado:** `npm run check` en verde, con 30 pruebas. Detalle en el [informe](docs/project/PHASE-00-01-REPORT.md).
-**Pendiente del fundador:** ver [decisiones](docs/project/OPEN-DECISIONS.md). Las dos primeras: aprobar las fases y pasar el repositorio a privado.
+Qué funciona, qué es parcial y qué falta: [informe](docs/project/PHASE-02-10-REPORT.md).
 
 ## Siguiente tarea
 
-Fase 02.1, **solo con aprobación**: base de datos con migraciones, módulos `identity` y `orgs`, y la prueba de que una organización no puede leer datos de otra. Abrir únicamente `MASTER-PROMPTS/MASTER-02-ONE-CORE.md`.
+Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMMENDATION.md)) antes de construir más motores. En lo técnico: adaptador para PostgreSQL y envío de correos, cuando se elija proveedor.
 
-En paralelo, el fundador: 15 entrevistas con talleres ([guion](docs/products/FIRST-PRODUCT-RECOMMENDATION.md)).
+**Del fundador:** [decisiones pendientes](docs/project/OPEN-DECISIONS.md).
 
 ## Registro
 
+- 29-12-2026: fases 02 a 10 en su primera versión, ONE CLOUD, API, copias, web y PWA. 90 pruebas.
 - 29-12-2026: fases 00 y 01. Prompts guardados, 85 motores sin duplicados, recomendación de producto, arquitectura y base técnica.
