@@ -34,6 +34,7 @@ CREATE TABLE vertebra.repairs (
   parts text NOT NULL DEFAULT '',
   corrects uuid REFERENCES vertebra.repairs,
   photo_id uuid REFERENCES core.files,
+  seq bigint GENERATED ALWAYS AS IDENTITY,
   created_at timestamptz NOT NULL
 );
 CREATE INDEX ON vertebra.repairs(robot_id, created_at);

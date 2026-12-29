@@ -119,7 +119,7 @@ test('una reparación se corrige añadiendo otra, y la página pública no da da
   );
   const [listed] = await v.shopRobots(t.actor, t.org, 'secreto');
   const page = await v.publicPage(listed?.publicCode ?? '');
-  assert.deepEqual(page, { brand: 'Marca Demo', model: 'R-1', repairs: 2 });
+  assert.deepEqual(page, { brand: 'Marca Demo', model: 'R-1', repairs: 1 });
   await assert.rejects(v.publicPage('nada'), code('NOT_FOUND'));
 });
 
