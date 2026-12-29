@@ -1,26 +1,10 @@
+import { icon } from './icons.js';
+import { enabled, moduleOf, personal } from './modules.js';
+import { openSearch } from './search.js';
 import { action, api, form, get, h, toast } from './ui.js';
 import { publicRobot, publicShare, views } from './views.js';
 
 const root = document.getElementById('root');
-const personal = [
-  ['robots', 'Mis robots'],
-  ['avisos', 'Avisos'],
-  ['cuenta', 'Mi cuenta'],
-];
-const work = [
-  ['taller', 'Robots del taller'],
-  ['archivos', 'Archivos'],
-  ['expedientes', 'Expedientes'],
-  ['tareas', 'Tareas'],
-  ['notas', 'Notas'],
-  ['agenda', 'Agenda'],
-  ['mensajes', 'Mensajes'],
-  ['asistente', 'Asistente'],
-  ['estudio', 'Tarjetas de estudio'],
-  ['diseno', 'Diseño'],
-  ['equipo', 'Equipo'],
-  ['ajustes', 'Plan y ajustes'],
-];
 let me = null;
 let turn = 0;
 
@@ -33,66 +17,119 @@ const go = (path) => {
   else location.hash = `/${path}`;
 };
 
+const theme = (next) => {
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('theme', next);
+};
+theme(localStorage.getItem('theme') ?? 'dark');
+
 function shell(page, content) {
   const org = currentOrg();
-  const link = ([id, label]) =>
-    h(
-      'a',
-      { href: `#/${id}`, 'aria-current': id === page ? 'page' : null },
-      id === 'avisos' && me.unread ? `${label} (${me.unread})` : label,
-    );
+  const active = moduleOf(page);
+  const link = (id, label, symbol, current) =>
+    h('a', { href: `#/${id}`, 'aria-current': current ? 'page' : null }, icon(symbol), label);
   const side = h(
-    'div',
-    { class: 'side' },
-    h(
-      'div',
-      { class: 'top' },
-      h('a', { class: 'brand', href: '/' }, 'ONE'),
+    'aside',
+    { class: 'side', id: 'menu' },
+    h('a', { class: 'brand', href: '#/inicio' }, h('img', { src: '/icon.svg', alt: '' }), 'ONE'),
+    org &&
       h(
-        'button',
+        'select',
         {
-          class: 'menu quiet',
-          type: 'button',
-          'aria-expanded': 'false',
-          onclick: (event) =>
-            event.currentTarget.setAttribute(
-              'aria-expanded',
-              String(side.classList.toggle('open')),
-            ),
+          'aria-label': 'Organización',
+          onchange: (event) => {
+            localStorage.setItem('org', event.target.value);
+            render();
+          },
         },
-        'Menú',
+        me.organizations.map((o) =>
+          h('option', { value: o.id, selected: o.id === org.id }, o.name),
+        ),
       ),
-    ),
     h(
       'nav',
-      { 'aria-label': 'Principal' },
-      personal.map(link),
-      h('h2', null, 'Organización'),
-      org &&
-        h(
-          'select',
-          {
-            'aria-label': 'Organización',
-            onchange: (event) => {
-              localStorage.setItem('org', event.target.value);
-              render();
-            },
-          },
-          me.organizations.map((o) =>
-            h('option', { value: o.id, selected: o.id === org.id }, o.name),
-          ),
-        ),
-      org ? work.map(link) : null,
-      link(['nueva', org ? 'Crear otra' : 'Crear organización']),
-      me.isAdmin && link(['admin', 'Administración']),
-      action('Salir', async () => {
+      { 'aria-label': 'Principal', onclick: () => side.classList.remove('open') },
+      link('inicio', 'Inicio', 'home', page === 'inicio'),
+      link('robots', 'Mis robots', 'robot', page === 'robots'),
+      h('hr'),
+      enabled(me).map((m) => link(m.pages[0][0], m.name, m.id, m === active)),
+      h('hr'),
+      link('modulos', 'Marketplace', 'market', page === 'modulos'),
+      link('planes', 'Planes', 'star', page === 'planes'),
+      link(
+        'nueva',
+        org ? 'Crear otra organización' : 'Crear organización',
+        'business',
+        page === 'nueva',
+      ),
+      me.isAdmin && link('admin', 'Administración', 'gear', page === 'admin'),
+    ),
+  );
+  const tool = (label, symbol, onclick, extra = {}) =>
+    h(
+      'button',
+      { type: 'button', class: 'tool', 'aria-label': label, title: label, onclick, ...extra },
+      icon(symbol),
+    );
+  const bar = h(
+    'header',
+    { class: 'topbar' },
+    tool(
+      'Menú',
+      'menu',
+      (event) =>
+        event.currentTarget.setAttribute('aria-expanded', String(side.classList.toggle('open'))),
+      {
+        class: 'tool menu',
+        'aria-expanded': 'false',
+        'aria-controls': 'menu',
+      },
+    ),
+    h(
+      'button',
+      { type: 'button', class: 'find', onclick: () => openSearch(org, me) },
+      icon('search'),
+      h('span', null, 'Buscar en todo'),
+      h('kbd', null, 'Ctrl K'),
+    ),
+    tool('Cambiar entre claro y oscuro', 'sun', () =>
+      theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+    ),
+    h(
+      'a',
+      {
+        class: 'tool',
+        href: '#/avisos',
+        'aria-label': me.unread ? `Avisos: ${me.unread} sin leer` : 'Avisos',
+      },
+      icon('bell'),
+      me.unread > 0 && h('b', { class: 'dot' }, String(me.unread)),
+    ),
+    h(
+      'a',
+      { class: 'avatar', href: '#/cuenta', 'aria-label': `Mi cuenta: ${me.name}` },
+      me.name[0],
+    ),
+    tool('Salir', 'exit', async () => {
+      try {
         await api('POST', '/auth/logout');
         me = null;
         location.hash = '';
         render();
-      }),
-    ),
+      } catch (error) {
+        toast(error.message);
+      }
+    }),
   );
+  const tabs =
+    active?.pages.length > 1 &&
+    h(
+      'nav',
+      { class: 'tabs', 'aria-label': active.name },
+      active.pages.map(([id, label]) =>
+        h('a', { href: `#/${id}`, 'aria-current': id === page ? 'page' : null }, label),
+      ),
+    );
   return h(
     'div',
     { class: 'shell' },
@@ -109,7 +146,7 @@ function shell(page, content) {
       'Ir al contenido',
     ),
     side,
-    content,
+    h('div', { class: 'frame' }, bar, tabs, content),
   );
 }
 
@@ -117,7 +154,7 @@ const center = (...children) =>
   h(
     'main',
     { class: 'center' },
-    h('p', null, h('a', { class: 'brand', href: '/' }, 'ONE')),
+    h('a', { class: 'brand', href: '/' }, h('img', { src: '/icon.svg', alt: '' }), 'ONE'),
     children,
   );
 const email = ['email', 'Correo', { type: 'email', autocomplete: 'email' }];
@@ -140,7 +177,7 @@ const doors = {
         async (data) => {
           const { deletionCanceled } = await api('POST', '/auth/login', data);
           if (deletionCanceled) toast('Hemos cancelado el borrado de tu cuenta.');
-          if (/^#\/(entrar|crear|olvido|verificar|recuperar)/.test(location.hash)) go('robots');
+          if (/^#\/(entrar|crear|olvido|verificar|recuperar)/.test(location.hash)) go('inicio');
           else await render();
         },
       ),
@@ -254,7 +291,7 @@ async function render() {
   if (page === 'verificar' || page === 'recuperar')
     return root.replaceChildren(doors[page](argument));
 
-  const id = page in views || page in extra ? page : 'robots';
+  const id = page in views || page in extra ? page : 'inicio';
   const content = h(
     'main',
     { id: 'contenido', tabindex: '-1' },
@@ -262,7 +299,7 @@ async function render() {
   );
   root.replaceChildren(shell(id, content));
   const org = currentOrg();
-  if (!org && work.some(([name]) => name === id)) {
+  if (!org && !personal.includes(id)) {
     content.replaceChildren(
       h('p', { class: 'notice' }, 'Primero crea una organización. '),
       h('a', { class: 'button', href: '#/nueva' }, 'Crear organización'),
@@ -280,7 +317,7 @@ async function render() {
     content.replaceChildren(
       h('p', { class: 'notice bad', role: 'alert' }, error.message),
       error.code === 'NOT_ENTITLED'
-        ? h('a', { class: 'button', href: '#/ajustes' }, 'Ver mi plan')
+        ? h('a', { class: 'button', href: '#/planes' }, 'Ver los planes')
         : error.status === 403
           ? h('p', null, 'Pide acceso a quien administra la organización.')
           : action('Reintentar', render),
@@ -289,5 +326,11 @@ async function render() {
 }
 
 addEventListener('hashchange', render);
+addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && me) {
+    event.preventDefault();
+    openSearch(currentOrg(), me);
+  }
+});
 navigator.serviceWorker?.register('/sw.js').catch(() => {});
 render();

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Fecha:** 29-12-2026 · **Rama:** `feat/web-landing`
+**Fecha:** 29-12-2026 · **Rama:** `feat/escritorio-digital`
 
 | Fase | Estado |
 |---|---|
@@ -9,7 +9,10 @@
 | 03 y 05 a 09 | Una primera parte útil de cada una |
 | ONE CLOUD | Archivos, bóveda y expedientes en local |
 | 04 (nube) y 10 (marketplace) | Solo copias de seguridad y claves de API |
-| Portal y PWA | Funcionan en local |
+| Asistente propio (`packages/intelligence`) | Primera versión: órdenes, memoria y respuestas con fuente. No es un modelo de lenguaje |
+| Clientes, ventas y finanzas (`packages/business`) | Funcionan en local |
+| Portal y PWA | Escritorio nuevo con nueve módulos, en local |
+| Planes | Todo gratis. PRO y BUSINESS «en desarrollo, disponible en 2028», sin precio |
 | Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
 | Programa para Windows | `npm run package:windows`. Sin firmar, versión de prueba |
 
@@ -23,6 +26,7 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
+- 29-12-2026: escritorio digital nuevo, asistente propio, clientes, ventas, finanzas, proyectos, cursos, editor de imagen, presentaciones y página de planes. 115 pruebas; 32 pantallas revisadas en ordenador y móvil.
 - 29-12-2026: landing 3D con descarga, programa para Windows y arreglo de la base de datos que no reabría en carpetas de solo lectura. `npm run check` en verde; paquete final arrancado con `ONE.cmd`.
 - 29-12-2026: fases 02 a 10 en su primera versión, ONE CLOUD, API, copias, web y PWA. 90 pruebas.
 - 29-12-2026: fases 00 y 01. Prompts guardados, 85 motores sin duplicados, recomendación de producto, arquitectura y base técnica.

@@ -2,7 +2,7 @@
 
 > Generado desde `catalog/engines.json` con `npm run catalog`. No lo edites a mano.
 
-**85 motores** con un único dueño cada uno. Reúnen otros 287 nombres de los prompts que eran repetidos o partes del mismo trabajo.
+**87 motores** con un único dueño cada uno. Reúnen otros 291 nombres de los prompts que eran repetidos o partes del mismo trabajo.
 
 Un motor es un módulo, no un servidor. Todos están **sin empezar** salvo que `PROJECT-STATE.md` diga otra cosa.
 
@@ -90,6 +90,8 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | **Notas y documentos** `docs` | Notas, documentos y versiones | 06 | B | files, search | Notes, Document, Document Versioning, Personal Knowledge, File Organization |
 | **Colaboración** `collaboration` | Comentarios, menciones, revisiones y actividad | 06 | A | orgs, notifications | Activity, Creative Collaboration |
 | **Asistente personal** `assistant` | Ayuda con tareas y agenda; pide permiso antes de cambiar algo | 06 | A | agents, tasks, calendar, docs | Personal Assistant, Personal Dashboard |
+| **Clientes y ventas** `crm` | Contactos y ventas por fases de cada organización | 06 | A | orgs, access | CRM, Sales Pipeline |
+| **Ingresos y gastos** `ledger` | Registro de movimientos, topes por categoría y resumen mensual. No mueve dinero | 06 | A | orgs, access | Finance Tracking, Budgets |
 
 ## 07 · Education & Knowledge
 

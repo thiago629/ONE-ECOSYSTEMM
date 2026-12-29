@@ -55,3 +55,12 @@ Se comparará en la fase 04 con precios del momento: ubicación en la UE, copias
 | qrcode-generator | Código QR | MIT | Se sustituye en una ruta |
 | three | Escena 3D de la web pública (`apps/web`) | MIT | La web se lee igual sin ella |
 | esbuild | Empaquetar la web pública y el programa para Windows | MIT | Solo se usa al construir |
+
+## Asistente propio antes que un modelo externo (29-12-2026)
+
+**Decisión:** el asistente usa un clasificador pequeño escrito y entrenado aquí, más reglas para fechas, horas e importes. Todo lo que cambia datos espera un sí. Un modelo abierto en el mismo ordenador es opcional.
+**Por qué:** no cuesta dinero, funciona sin internet y los datos no salen. **Límite:** no redacta ni razona; para eso hará falta un modelo de lenguaje.
+
+## Todo gratis hasta que haya planes de pago (29-12-2026)
+
+**Decisión del fundador:** hoy todo es gratis; los planes de pago se anuncian para 2028. Las cuotas siguen activas en el servidor para proteger el disco.

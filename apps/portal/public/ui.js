@@ -122,6 +122,15 @@ export const list = (items, render, none) =>
       );
 export const panel = (title, ...children) =>
   h('section', { class: 'panel' }, title && h('h2', null, title), children);
+export const stack = (...children) => h('div', { class: 'stack' }, children);
+export const title = (text, note) =>
+  h('div', null, h('h1', null, text), note && h('p', { class: 'muted' }, note));
+export const searchBox = (label, run) =>
+  form([['q', label, { type: 'search', optional: true }]], 'Buscar', ({ q }) => run(q), {
+    inline: true,
+  });
+export const euros = (cents) =>
+  (cents / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 export const grow = (...children) => h('span', { class: 'grow' }, children);
 export const small = (...children) => h('span', { class: 'small muted' }, children);
 export const day = (value) =>

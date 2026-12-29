@@ -24,7 +24,7 @@ for (const size of [192, 512]) {
       const bar = bars.some(
         ([left, top, width]) => u >= left && u < left + width && v >= top && v < top + 8,
       );
-      rows.set(bar ? [0xff, 0xd2, 0x3f] : [0x0a, 0x5c, 0x55], y * (1 + size * 3) + 1 + x * 3);
+      rows.set(bar ? [0xff, 0xb5, 0x47] : [0x15, 0x18, 0x2a], y * (1 + size * 3) + 1 + x * 3);
     }
   const header = Buffer.alloc(13);
   header.writeUInt32BE(size, 0);

@@ -2,6 +2,7 @@
   "files": {
     "includes": ["**", "!**/node_modules", "!**/coverage", "!**/.release", "!**/dist", "!**/*.md"]
   },
+  "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } }
 }

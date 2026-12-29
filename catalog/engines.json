@@ -706,6 +706,26 @@
     "absorbs": ["Personal Assistant", "Personal Dashboard"]
   },
   {
+    "id": "crm",
+    "name": "Clientes y ventas",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "A",
+    "does": "Contactos y ventas por fases de cada organización",
+    "needs": ["orgs", "access"],
+    "absorbs": ["CRM", "Sales Pipeline"]
+  },
+  {
+    "id": "ledger",
+    "name": "Ingresos y gastos",
+    "owner": "04 · Productivity & Life",
+    "phase": 6,
+    "origin": "A",
+    "does": "Registro de movimientos, topes por categoría y resumen mensual. No mueve dinero",
+    "needs": ["orgs", "access"],
+    "absorbs": ["Finance Tracking", "Budgets"]
+  },
+  {
     "id": "learning",
     "name": "Aprendizaje",
     "owner": "07 · Education & Knowledge",

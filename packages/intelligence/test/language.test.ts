@@ -69,3 +69,10 @@ test('responde con frases de las fuentes y calla si no consta', () => {
   assert.equal(answerFrom('¿Cuál es la capital de Francia?', sources), null);
   assert.equal(answerFrom('¿y?', sources), null);
 });
+
+test('las palabras genéricas de la pregunta («día», «hora») no impiden encontrar la respuesta', () => {
+  const sources = [{ title: 'Tu memoria', body: 'Cerramos los domingos', href: '#/memoria' }];
+  assert.equal(answerFrom('¿qué día cerramos?', sources)?.text, 'Cerramos los domingos');
+  assert.equal(answerFrom('¿qué día es la feria?', sources), null);
+  assert.equal(answerFrom('¿qué día?', sources), null);
+});

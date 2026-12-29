@@ -1,3 +1,6 @@
+import { deskViews } from './desk.js';
+import { icon } from './icons.js';
+import { studioViews } from './studio.js';
 import {
   action,
   api,
@@ -10,20 +13,17 @@ import {
   list,
   moment,
   panel,
+  searchBox,
   size,
   small,
+  stack,
   svgImage,
+  title,
   toast,
   toJpeg,
 } from './ui.js';
+import { workViews } from './work.js';
 
-const stack = (...children) => h('div', { class: 'stack' }, children);
-const title = (text, note) =>
-  h('div', null, h('h1', null, text), note && h('p', { class: 'muted' }, note));
-const searchBox = (label, run) =>
-  form([['q', label, { type: 'search', optional: true }]], 'Buscar', ({ q }) => run(q), {
-    inline: true,
-  });
 const robotFields = [
   ['brand', 'Marca'],
   ['model', 'Modelo'],
@@ -271,11 +271,13 @@ async function files(org, folder, { reload }) {
   const line = (f) => {
     if (f.folder)
       return [
-        grow(h('a', { href: `#/archivos/${f.vault ? 'b-' : ''}${f.id}` }, `${f.name}/`)),
+        icon('folder'),
+        grow(h('a', { href: `#/archivos/${f.vault ? 'b-' : ''}${f.id}` }, f.name)),
         rename(f),
         trash(f),
       ];
     return [
+      icon('file'),
       grow(h('a', { href: `/v1${base}/files/${f.id}/content`, download: f.name }, f.name)),
       small(`${size(f.size)} · ${day(f.updatedAt)} · versión ${f.version}`),
       newVersion(f),
@@ -338,7 +340,56 @@ async function files(org, folder, { reload }) {
       input,
     );
   };
-  const results = h('div', null, list(items, line, 'No hay nada en esta carpeta.'));
+  const folders = items.filter((f) => f.folder);
+  const contents = () => [
+    folders.length > 0 &&
+      h(
+        'div',
+        { class: 'folders' },
+        folders.map((f) =>
+          h(
+            'article',
+            { class: 'folder' },
+            h('a', { href: `#/archivos/${f.vault ? 'b-' : ''}${f.id}` }, icon('folder'), f.name),
+            h('div', { class: 'row' }, rename(f), trash(f)),
+          ),
+        ),
+      ),
+    list(
+      items.filter((f) => !f.folder),
+      line,
+      'No hay archivos en esta carpeta.',
+    ),
+  ];
+  const results = h('div', { class: 'stack' }, contents().filter(Boolean));
+  const send = async (files) => {
+    for (const file of files) await upload('files', file, file.name);
+    reload();
+  };
+  const picker = h('input', { type: 'file', multiple: true, hidden: true });
+  picker.addEventListener('change', () =>
+    send(picker.files).catch((error) => toast(error.message)),
+  );
+  const drop = h(
+    'div',
+    {
+      class: 'drop',
+      ondragover: (event) => {
+        event.preventDefault();
+        drop.classList.add('over');
+      },
+      ondragleave: () => drop.classList.remove('over'),
+      ondrop: (event) => {
+        event.preventDefault();
+        drop.classList.remove('over');
+        send(event.dataTransfer.files).catch((error) => toast(error.message));
+      },
+    },
+    icon('upload'),
+    h('p', null, 'Arrastra archivos aquí, hasta 25 MB cada uno'),
+    action('Elegir archivos', async () => picker.click(), { kind: '' }),
+    picker,
+  );
   return [
     title(
       vault ? 'Bóveda personal' : 'Archivos',
@@ -352,37 +403,27 @@ async function files(org, folder, { reload }) {
       h('a', { href: '#/archivos' }, 'Archivos'),
       ' · ',
       h('a', { href: '#/archivos/boveda' }, 'Bóveda personal'),
-      ' · ',
-      h('a', { href: '#/papelera' }, 'Papelera'),
     ),
     stack(
       shown,
+      drop,
       searchBox('Buscar por nombre o por texto', async (q) =>
         results.replaceChildren(
-          q
-            ? list(
-                await get(`${base}/files?q=${encodeURIComponent(q)}`),
-                line,
-                'Nada coincide con la búsqueda.',
-              )
-            : list(items, line, 'No hay nada en esta carpeta.'),
+          ...(q
+            ? [
+                list(
+                  await get(`${base}/files?q=${encodeURIComponent(q)}`),
+                  line,
+                  'Nada coincide con la búsqueda.',
+                ),
+              ]
+            : contents().filter(Boolean)),
         ),
       ),
       results,
       h(
         'div',
         { class: 'cards' },
-        panel(
-          'Subir archivos',
-          form(
-            [['files', 'Archivos (25 MB cada uno)', { type: 'file', multiple: true }]],
-            'Subir',
-            async (_data, node) => {
-              for (const file of node.elements.files.files) await upload('files', file, file.name);
-              reload();
-            },
-          ),
-        ),
         panel(
           'Escanear papel',
           h('p', { class: 'small muted' }, 'Haz una foto por página. Se guardan como un PDF.'),
@@ -574,41 +615,6 @@ async function records(org, _id, { reload }) {
   ];
 }
 
-async function tasks(org, _id, { reload }) {
-  const base = `/orgs/${org.id}/tasks`;
-  const change = (id, status) => async () => {
-    await api('PATCH', `${base}/${id}`, { status });
-    reload();
-  };
-  return [
-    title('Tareas'),
-    stack(
-      form(
-        [
-          ['title', 'Qué hay que hacer'],
-          ['dueOn', 'Para el', { type: 'date', optional: true }],
-        ],
-        'Añadir',
-        async (data) => {
-          await api('POST', base, { ...data, dueOn: data.dueOn || undefined });
-          reload();
-        },
-        { inline: true },
-      ),
-      list(
-        await get(base),
-        (t) => [
-          grow(t.title),
-          t.dueOn && small(day(t.dueOn)),
-          t.status === 'done'
-            ? [h('span', { class: 'tag good' }, 'Hecha'), action('Reabrir', change(t.id, 'todo'))]
-            : action('Marcar como hecha', change(t.id, 'done')),
-        ],
-        'No hay tareas pendientes.',
-      ),
-    ),
-  ];
-}
 const noteFields = (note = {}) => [
   ['title', 'Título', { value: note.title }],
   ['body', 'Texto', { type: 'textarea', rows: 12, optional: true, value: note.body }],
@@ -634,7 +640,12 @@ async function notes(org, id, { go, reload }) {
           toast('Nota guardada.');
           reload();
         }),
-        h('a', { href: '#/notas' }, 'Volver a notas'),
+        h(
+          'div',
+          { class: 'row' },
+          h('a', { href: '#/notas' }, 'Volver a notas'),
+          h('a', { href: `#/presentacion/${id}` }, 'Usar como presentación'),
+        ),
       ),
     ];
   }
@@ -809,42 +820,6 @@ async function chat(org, id, { go }) {
     ),
   ];
 }
-async function assistant(org) {
-  const base = `/orgs/${org.id}/ai`;
-  const result = h('div', { 'aria-live': 'polite' });
-  return [
-    title(
-      'Asistente',
-      'Busca en las notas de tu organización y enseña de dónde sale cada respuesta.',
-    ),
-    stack(
-      form([['question', 'Pregunta']], 'Preguntar', async (data) => {
-        const { enabled, answer, sources } = await api('POST', `${base}/ask`, data);
-        result.replaceChildren(
-          !enabled
-            ? h(
-                'p',
-                { class: 'notice' },
-                'No hay ningún modelo de inteligencia artificial conectado. Estas son las notas que encajan con tu pregunta.',
-              )
-            : answer
-              ? h('p', { class: 'notice' }, answer)
-              : h(
-                  'p',
-                  { class: 'notice' },
-                  'No hay información suficiente en tus notas para responder.',
-                ),
-          list(
-            sources,
-            (s) => h('a', { href: `#/notas/${s.id}` }, s.title),
-            'Ninguna nota habla de eso.',
-          ),
-        );
-      }),
-      result,
-    ),
-  ];
-}
 async function study(org, _id, { reload }) {
   const base = `/orgs/${org.id}/cards`;
   const { due, progress } = await get(base);
@@ -910,7 +885,7 @@ async function design() {
         [
           ['title', 'Título'],
           ['subtitle', 'Texto', { optional: true }],
-          ['background', 'Fondo', { type: 'color', value: '#0a5c55' }],
+          ['background', 'Fondo', { type: 'color', value: '#1b1f3b' }],
           ['color', 'Letra', { type: 'color', value: '#ffffff' }],
         ],
         'Crear pieza',
@@ -1393,6 +1368,9 @@ export const publicShare = (token) =>
   );
 
 export const views = {
+  ...deskViews,
+  ...workViews,
+  ...studioViews,
   robots: myRobots,
   avisos: inbox,
   cuenta: account,
@@ -1400,11 +1378,9 @@ export const views = {
   archivos: files,
   papelera: trashView,
   expedientes: records,
-  tareas: tasks,
   notas: notes,
   agenda: calendar,
   mensajes: chat,
-  asistente: assistant,
   estudio: study,
   diseno: design,
   equipo: team,
