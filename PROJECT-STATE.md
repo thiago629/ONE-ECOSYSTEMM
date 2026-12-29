@@ -10,7 +10,7 @@
 | ONE CLOUD | Archivos, bóveda y expedientes en local |
 | 04 (nube) y 10 (marketplace) | Solo copias de seguridad y claves de API |
 | Portal y PWA | Funcionan en local |
-| Web pública 3D (`apps/web`) | Lista. Se construye con `node apps/web/build.ts` |
+| Web pública 3D (`apps/web`) | Publicada en https://one-vertebra.vercel.app. Para actualizarla: `node apps/web/build.ts`, copiar `apps/web/dist` **fuera del repositorio** y ahí `vercel deploy --prod --project one-vertebra` |
 | Programa para Windows | `npm run package:windows`. Sin firmar, versión de prueba |
 
 Qué funciona, qué es parcial y qué falta: [informe](docs/project/PHASE-02-10-REPORT.md).
