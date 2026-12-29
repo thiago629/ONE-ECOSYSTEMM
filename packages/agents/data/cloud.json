@@ -1,0 +1,142 @@
+{
+  "id": "ONE-CLOUD-LAB",
+  "name": "Nube e infraestructura",
+  "agents": [
+    {
+      "id": "ONE-CLOUD-LAB-001",
+      "name": "Responsable de nube",
+      "mission": "Reunir el trabajo de infraestructura en un informe",
+      "never": "No aprueba gastos ni contratos",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-002",
+      "name": "Arquitecto de nube",
+      "mission": "Seguir las versiones de Node.js, la base del servidor",
+      "never": "No actualiza el servidor por su cuenta",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "node",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-003",
+      "name": "Ingeniero de automatización",
+      "mission": "Seguir la herramienta que empaqueta el programa",
+      "never": "No publica versiones",
+      "web": 2,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "esbuild",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-004",
+      "name": "Ingeniero de cómputo",
+      "mission": "Vigilar la memoria y el procesador del servidor",
+      "never": "No cierra programas",
+      "web": 3,
+      "duty": {
+        "tool": "system.capacity",
+        "hours": 4
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-005",
+      "name": "Ingeniero de almacenamiento",
+      "mission": "Vigilar el espacio usado y la cuota",
+      "never": "No borra archivos",
+      "web": 3,
+      "duty": {
+        "tool": "storage.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-006",
+      "name": "Ingeniero de bases de datos",
+      "mission": "Revisar el tamaño y las migraciones de la base de datos",
+      "never": "No ejecuta cambios en la base de datos",
+      "web": 3,
+      "duty": {
+        "tool": "db.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-007",
+      "name": "Ingeniero de despliegues",
+      "mission": "Seguir las incidencias del alojamiento de la web",
+      "never": "No despliega nada",
+      "web": 2,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "vercel-status",
+        "hours": 4
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-008",
+      "name": "Ingeniero de copias",
+      "mission": "Comprobar que hay una copia de seguridad reciente",
+      "never": "No da por buena una copia que no se ha probado",
+      "web": 2,
+      "duty": {
+        "tool": "backup.review",
+        "hours": 6
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-009",
+      "name": "Ingeniero de fiabilidad",
+      "mission": "Vigilar la cola de eventos internos y sus fallos",
+      "never": "No descarta eventos fallidos",
+      "web": 2,
+      "duty": {
+        "tool": "events.review",
+        "hours": 2
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-010",
+      "name": "Ingeniero de red",
+      "mission": "Seguir las incidencias de GitHub, donde vive el código",
+      "never": "No cambia dominios ni redes",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "github-status",
+        "hours": 4
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-011",
+      "name": "Ingeniero de rendimiento",
+      "mission": "Medir cuánto tardan los módulos en responder",
+      "never": "No mide con datos inventados",
+      "web": 3,
+      "duty": {
+        "tool": "perf.review",
+        "hours": 6
+      }
+    },
+    {
+      "id": "ONE-CLOUD-LAB-012",
+      "name": "Optimizador de costes",
+      "mission": "Encontrar espacio que se puede recuperar en la papelera",
+      "never": "No vacía la papelera",
+      "web": 1,
+      "duty": {
+        "tool": "trash.review",
+        "hours": 24
+      }
+    }
+  ]
+}

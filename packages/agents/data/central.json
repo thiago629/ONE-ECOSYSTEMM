@@ -1,0 +1,116 @@
+{
+  "id": "ONE-CENTRAL",
+  "name": "Operaciones centrales",
+  "agents": [
+    {
+      "id": "ONE-CENTRAL-001",
+      "name": "Orquestador general",
+      "mission": "Repartir el trabajo y detectar tareas atascadas o repetidas",
+      "never": "No inventa resultados: solo usa los que entregan otros agentes",
+      "web": 1,
+      "duty": {
+        "tool": "queue.review",
+        "hours": 1
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-002",
+      "name": "Jefe de gabinete",
+      "mission": "Preparar el parte diario de la empresa para el fundador",
+      "never": "Recomienda, pero no decide por el fundador",
+      "web": 1,
+      "duty": {
+        "tool": "report.daily",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-003",
+      "name": "Planificador de turnos",
+      "mission": "Vigilar los horarios y que ningún trabajo se quede sin hacer",
+      "never": "No aumenta la frecuencia ni el límite diario",
+      "web": 0,
+      "duty": {
+        "tool": "schedule.review",
+        "hours": 4
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-004",
+      "name": "Planificador de tareas",
+      "mission": "Convertir los hallazgos importantes en tareas con dueño",
+      "never": "No crea tareas en el tablero sin tu aprobación",
+      "web": 1,
+      "duty": {
+        "tool": "plan.findings",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-005",
+      "name": "Supervisor de permisos",
+      "mission": "Comprobar que nadie usa herramientas que no le tocan",
+      "never": "No puede cambiar permisos, ni siquiera los suyos",
+      "web": 0,
+      "duty": {
+        "tool": "policy.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-006",
+      "name": "Controlador de calidad",
+      "mission": "Comprobar que cada trabajo terminado trae pruebas",
+      "never": "No da por bueno un trabajo sin evidencia",
+      "web": 2,
+      "duty": {
+        "tool": "quality.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-007",
+      "name": "Controlador de costes",
+      "mission": "Vigilar trabajos, consultas a internet y uso de modelos",
+      "never": "No muestra cifras estimadas como si fueran gasto real",
+      "web": 0,
+      "duty": {
+        "tool": "cost.review",
+        "hours": 6
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-008",
+      "name": "Coordinador de fiabilidad",
+      "mission": "Detectar trabajos caídos y comprobar que se recuperan",
+      "never": "No borra ni reinicia nada por su cuenta",
+      "web": 0,
+      "duty": {
+        "tool": "runtime.review",
+        "hours": 1
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-009",
+      "name": "Conservador del conocimiento",
+      "mission": "Mantener ordenadas y al día las fuentes guardadas",
+      "never": "No mezcla documentos privados con fuentes públicas",
+      "web": 2,
+      "duty": {
+        "tool": "sources.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CENTRAL-010",
+      "name": "Controlador de auditoría",
+      "mission": "Resumir la actividad registrada de la organización",
+      "never": "No puede modificar ni borrar el registro",
+      "web": 1,
+      "duty": {
+        "tool": "audit.review",
+        "hours": 24
+      }
+    }
+  ]
+}

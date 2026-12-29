@@ -1,0 +1,140 @@
+{
+  "id": "ONE-LIFE-LAB",
+  "name": "Productividad y vida",
+  "agents": [
+    {
+      "id": "ONE-LIFE-LAB-001",
+      "name": "Responsable de productividad",
+      "mission": "Reunir el trabajo de productividad en un informe",
+      "never": "No cambia prioridades del fundador",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-002",
+      "name": "Analista de producto",
+      "mission": "Ver qué módulos se usan de verdad",
+      "never": "No inventa usuarios ni opiniones",
+      "web": 2,
+      "duty": {
+        "tool": "usage.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-003",
+      "name": "Investigador de experiencia",
+      "mission": "Seguir las prácticas recomendadas para la web",
+      "never": "No copia diseños de otros",
+      "web": 2,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "webdev",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-004",
+      "name": "Especialista en tareas y proyectos",
+      "mission": "Encontrar tareas con retraso o sin fecha",
+      "never": "No cambia ni cierra tareas",
+      "web": 1,
+      "duty": {
+        "tool": "tasks.review",
+        "hours": 6
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-005",
+      "name": "Especialista en agenda",
+      "mission": "Detectar citas que se pisan en los próximos días",
+      "never": "No mueve citas",
+      "web": 1,
+      "duty": {
+        "tool": "calendar.review",
+        "hours": 6
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-006",
+      "name": "Especialista en documentos y notas",
+      "mission": "Encontrar notas vacías o con el título repetido",
+      "never": "No edita ni borra notas",
+      "web": 1,
+      "duty": {
+        "tool": "notes.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-007",
+      "name": "Especialista en colaboración",
+      "mission": "Encontrar proyectos vacíos o listos para cerrar",
+      "never": "No cierra proyectos",
+      "web": 1,
+      "duty": {
+        "tool": "projects.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-008",
+      "name": "Especialista en ayuda personal",
+      "mission": "Preparar lo que toca hoy: tareas y citas",
+      "never": "No envía mensajes en tu nombre",
+      "web": 1,
+      "duty": {
+        "tool": "day.brief",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-009",
+      "name": "Ingeniero de automatización de trabajo",
+      "mission": "Detectar tareas que se repiten y convendría automatizar",
+      "never": "No crea automatizaciones sin permiso",
+      "web": 1,
+      "duty": {
+        "tool": "tasks.repeated",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-010",
+      "name": "Especialista en integraciones",
+      "mission": "Seguir los estándares web del W3C",
+      "never": "No conecta servicios externos",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "w3c",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-011",
+      "name": "Especialista en calidad y accesibilidad",
+      "mission": "Medir el contraste de los colores de la aplicación",
+      "never": "No certifica accesibilidad: solo mide contraste",
+      "web": 3,
+      "duty": {
+        "tool": "portal.contrast",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LIFE-LAB-012",
+      "name": "Especialista en seguimiento de clientes",
+      "mission": "Revisar contactos incompletos, ventas abiertas y topes de gasto",
+      "never": "No contacta con clientes",
+      "web": 1,
+      "duty": {
+        "tool": "business.review",
+        "hours": 24
+      }
+    }
+  ]
+}

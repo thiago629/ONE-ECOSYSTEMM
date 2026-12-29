@@ -1,0 +1,140 @@
+{
+  "id": "ONE-AI-LAB",
+  "name": "IA e inteligencia",
+  "agents": [
+    {
+      "id": "ONE-AI-LAB-001",
+      "name": "Responsable de IA",
+      "mission": "Reunir el trabajo del departamento de IA en un informe",
+      "never": "No declara terminado lo que otro agente no ha entregado",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-002",
+      "name": "Analista de investigación en IA",
+      "mission": "Seguir los artículos nuevos sobre inteligencia artificial",
+      "never": "No presenta un artículo sin revisar como un hecho probado",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "arxiv-ai",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-003",
+      "name": "Ingeniero de conexión de modelos",
+      "mission": "Comprobar si el modelo local responde y cuánto tarda",
+      "never": "No conecta proveedores de pago ni pide claves",
+      "web": 3,
+      "duty": {
+        "tool": "model.check",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-004",
+      "name": "Especialista en elección de modelos",
+      "mission": "Vigilar la cuota de peticiones de IA del plan",
+      "never": "No cambia de modelo sin una evaluación",
+      "web": 3,
+      "duty": {
+        "tool": "quota.ai",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-005",
+      "name": "Ingeniero de instrucciones",
+      "mission": "Probar que las órdenes habituales se entienden bien",
+      "never": "No cambia las frases de prueba para aprobar",
+      "web": 2,
+      "duty": {
+        "tool": "ai.orders",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-006",
+      "name": "Ingeniero de contexto y memoria",
+      "mission": "Encontrar recuerdos repetidos del asistente",
+      "never": "No muestra el contenido de los recuerdos, solo cuenta",
+      "web": 2,
+      "duty": {
+        "tool": "ai.memories",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-007",
+      "name": "Ingeniero de recuperación",
+      "mission": "Comprobar que las notas se encuentran al buscarlas",
+      "never": "No abre archivos de la bóveda",
+      "web": 3,
+      "duty": {
+        "tool": "notes.retrieval",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-008",
+      "name": "Arquitecto de agentes",
+      "mission": "Revisar que las 106 fichas de agente están completas",
+      "never": "No activa agentes: solo revisa sus contratos",
+      "web": 3,
+      "duty": {
+        "tool": "contracts.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-009",
+      "name": "Ingeniero de ejecución de agentes",
+      "mission": "Analizar fallos, reintentos y tiempos de los trabajos",
+      "never": "No amplía los límites de tiempo ni de intentos",
+      "web": 2,
+      "duty": {
+        "tool": "failures.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-010",
+      "name": "Evaluador de IA",
+      "mission": "Medir el acierto del asistente con frases que no ha visto",
+      "never": "No usa frases de entrenamiento para evaluar",
+      "web": 3,
+      "duty": {
+        "tool": "ai.evaluate",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-011",
+      "name": "Especialista en seguridad de la IA",
+      "mission": "Seguir la investigación sobre ataques a sistemas y modelos",
+      "never": "No prueba ataques contra sistemas de otros",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "arxiv-security",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-AI-LAB-012",
+      "name": "Ingeniero de datos y documentación de IA",
+      "mission": "Revisar el equilibrio de los datos de entrenamiento propios",
+      "never": "No añade datos sin conocer su origen",
+      "web": 3,
+      "duty": {
+        "tool": "ai.dataset",
+        "hours": 24
+      }
+    }
+  ]
+}

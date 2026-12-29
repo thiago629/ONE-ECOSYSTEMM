@@ -1,0 +1,130 @@
+{
+  "id": "ONE-CREATIVE-LAB",
+  "name": "Estudio creativo",
+  "agents": [
+    {
+      "id": "ONE-CREATIVE-LAB-001",
+      "name": "Responsable creativo",
+      "mission": "Reunir el trabajo creativo en un informe",
+      "never": "No publica piezas",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-002",
+      "name": "Especialista en generación de imagen",
+      "mission": "Preparar imágenes a partir de una descripción",
+      "never": "No usa material sin licencia",
+      "web": 2,
+      "needs": "Un proveedor de imagen aprobado y con presupuesto"
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-003",
+      "name": "Ingeniero de edición de imagen",
+      "mission": "Encontrar imágenes demasiado pesadas en los archivos",
+      "never": "No modifica los originales",
+      "web": 2,
+      "duty": {
+        "tool": "images.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-004",
+      "name": "Especialista en producción de vídeo",
+      "mission": "Planificar y generar vídeos",
+      "never": "No imita a personas reales",
+      "web": 3,
+      "needs": "Un motor de vídeo aprobado y con presupuesto"
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-005",
+      "name": "Ingeniero de montaje y vídeo",
+      "mission": "Seguir las versiones de FFmpeg, la base del vídeo",
+      "never": "No instala programas",
+      "web": 2,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "ffmpeg",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-006",
+      "name": "Ingeniero de audio",
+      "mission": "Procesar y mezclar audio",
+      "never": "No usa música sin derechos",
+      "web": 3,
+      "needs": "Un motor de audio, que todavía no existe"
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-007",
+      "name": "Especialista en voz y subtítulos",
+      "mission": "Seguir los modelos abiertos de transcripción",
+      "never": "No clona voces",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "whisper",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-008",
+      "name": "Ingeniero 3D",
+      "mission": "Seguir la librería 3D que usa la web",
+      "never": "No cambia la web publicada",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "three",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-009",
+      "name": "Especialista en diseño y marca",
+      "mission": "Comprobar que las piezas de marca se leen bien",
+      "never": "No registra marcas",
+      "web": 2,
+      "duty": {
+        "tool": "design.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-010",
+      "name": "Diseñador de presentaciones",
+      "mission": "Revisar presentaciones y su estructura",
+      "never": "No inventa cifras",
+      "web": 2,
+      "needs": "Guardar las presentaciones en el servidor: hoy viven en el navegador"
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-011",
+      "name": "Especialista en derechos y origen",
+      "mission": "Seguir las novedades de licencias Creative Commons",
+      "never": "No da consejo legal",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "cc",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-CREATIVE-LAB-012",
+      "name": "Ingeniero de calidad y exportación",
+      "mission": "Probar que las piezas y los PDF se generan bien",
+      "never": "No da por bueno un archivo sin abrirlo",
+      "web": 2,
+      "duty": {
+        "tool": "export.review",
+        "hours": 24
+      }
+    }
+  ]
+}

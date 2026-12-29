@@ -1,0 +1,137 @@
+{
+  "id": "ONE-LEARN-LAB",
+  "name": "Educación y conocimiento",
+  "agents": [
+    {
+      "id": "ONE-LEARN-LAB-001",
+      "name": "Responsable de educación",
+      "mission": "Reunir el trabajo de educación en un informe",
+      "never": "No promete títulos oficiales",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-002",
+      "name": "Arquitecto de programas",
+      "mission": "Encontrar cursos que todavía no tienen lecciones",
+      "never": "No publica cursos",
+      "web": 3,
+      "duty": {
+        "tool": "courses.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-003",
+      "name": "Diseñador de cursos",
+      "mission": "Encontrar lecciones demasiado cortas o demasiado largas",
+      "never": "No reescribe lecciones",
+      "web": 2,
+      "duty": {
+        "tool": "lessons.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-004",
+      "name": "Especialista en contenidos",
+      "mission": "Buscar publicaciones académicas sobre aprendizaje",
+      "never": "No inventa fuentes ni citas",
+      "web": 3,
+      "duty": {
+        "tool": "web.search",
+        "on": "crossref:spaced repetition learning",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-005",
+      "name": "Especialista en rutas",
+      "mission": "Ver cursos empezados que nadie termina",
+      "never": "No compara a las personas entre sí",
+      "web": 2,
+      "duty": {
+        "tool": "courses.progress",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-006",
+      "name": "Ingeniero del tutor",
+      "mission": "Explicar lecciones y dar pistas a quien estudia",
+      "never": "No sustituye a un profesor",
+      "web": 1,
+      "needs": "Un modelo de lenguaje evaluado para enseñar"
+    },
+    {
+      "id": "ONE-LEARN-LAB-007",
+      "name": "Diseñador de evaluaciones",
+      "mission": "Encontrar preguntas con opciones repetidas o pocas opciones",
+      "never": "No cambia respuestas correctas",
+      "web": 2,
+      "duty": {
+        "tool": "questions.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-008",
+      "name": "Especialista en corrección",
+      "mission": "Vigilar el porcentaje de acierto en las tarjetas",
+      "never": "No califica a personas",
+      "web": 2,
+      "duty": {
+        "tool": "cards.quality",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-009",
+      "name": "Verificador de investigación",
+      "mission": "Señalar fuentes sin fecha o de baja fiabilidad",
+      "never": "No da por confirmada una noticia repetida",
+      "web": 3,
+      "duty": {
+        "tool": "sources.verify",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-010",
+      "name": "Gestor de citas y fuentes",
+      "mission": "Comprobar que los enlaces guardados siguen funcionando",
+      "never": "No borra fuentes",
+      "web": 3,
+      "duty": {
+        "tool": "sources.recheck",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-011",
+      "name": "Especialista en repaso espaciado",
+      "mission": "Avisar de las tarjetas que toca repasar",
+      "never": "No cambia los intervalos",
+      "web": 1,
+      "duty": {
+        "tool": "cards.due",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-LEARN-LAB-012",
+      "name": "Analista de aprendizaje",
+      "mission": "Seguir la investigación sobre tecnología y sociedad",
+      "never": "No recoge datos de estudiantes",
+      "web": 2,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "arxiv-society",
+        "hours": 24
+      }
+    }
+  ]
+}

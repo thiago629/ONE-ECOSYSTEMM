@@ -1,0 +1,132 @@
+{
+  "id": "ONE-CONNECT-LAB",
+  "name": "Comunicación y comunidad",
+  "agents": [
+    {
+      "id": "ONE-CONNECT-LAB-001",
+      "name": "Responsable de comunicación",
+      "mission": "Reunir el trabajo de comunicación en un informe",
+      "never": "No envía comunicados",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-002",
+      "name": "Ingeniero de mensajería",
+      "mission": "Encontrar canales sin uso",
+      "never": "No lee el contenido de los mensajes",
+      "web": 2,
+      "duty": {
+        "tool": "channels.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-003",
+      "name": "Ingeniero de tiempo real",
+      "mission": "Seguir las novedades de los navegadores",
+      "never": "No abre conexiones externas permanentes",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "mdn",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-004",
+      "name": "Ingeniero de voz y vídeo",
+      "mission": "Mantener llamadas y reuniones",
+      "never": "No graba conversaciones",
+      "web": 3,
+      "needs": "Un motor de llamadas, que todavía no existe"
+    },
+    {
+      "id": "ONE-CONNECT-LAB-005",
+      "name": "Responsable de comunidad",
+      "mission": "Cuidar las comunidades y a sus miembros",
+      "never": "No expulsa a nadie",
+      "web": 1,
+      "needs": "Comunidades abiertas, que todavía no existen"
+    },
+    {
+      "id": "ONE-CONNECT-LAB-006",
+      "name": "Agente de moderación",
+      "mission": "Avisar de denuncias que esperan una decisión",
+      "never": "No decide: la decisión es de una persona",
+      "web": 0,
+      "duty": {
+        "tool": "reports.review",
+        "hours": 4
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-007",
+      "name": "Especialista en confianza",
+      "mission": "Seguir los avisos de seguridad de CISA",
+      "never": "No bloquea cuentas",
+      "web": 2,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "cisa",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-008",
+      "name": "Especialista en avisos",
+      "mission": "Revisar si los avisos se acumulan sin leer",
+      "never": "No envía avisos externos",
+      "web": 2,
+      "duty": {
+        "tool": "notices.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-009",
+      "name": "Especialista en idiomas",
+      "mission": "Seguir los datos de idiomas y regiones de Unicode",
+      "never": "No publica traducciones sin revisar",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "cldr",
+        "hours": 72
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-010",
+      "name": "Ingeniero de búsqueda",
+      "mission": "Comprobar que los archivos se encuentran por su nombre",
+      "never": "No busca dentro de la bóveda",
+      "web": 1,
+      "duty": {
+        "tool": "search.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-011",
+      "name": "Especialista en privacidad de comunicaciones",
+      "mission": "Vigilar los enlaces públicos abiertos",
+      "never": "No abre los enlaces",
+      "web": 3,
+      "duty": {
+        "tool": "shares.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-CONNECT-LAB-012",
+      "name": "Especialista en soporte",
+      "mission": "Ordenar las consultas de los usuarios",
+      "never": "No responde en nombre de la empresa",
+      "web": 2,
+      "needs": "Un canal de soporte con usuarios reales"
+    }
+  ]
+}

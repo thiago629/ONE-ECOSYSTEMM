@@ -1,0 +1,142 @@
+{
+  "id": "ONE-SECURITY-LAB",
+  "name": "Seguridad y confianza",
+  "agents": [
+    {
+      "id": "ONE-SECURITY-LAB-001",
+      "name": "Responsable de seguridad",
+      "mission": "Reunir los hallazgos de seguridad en un informe",
+      "never": "No declara que un sistema es totalmente seguro",
+      "web": 2,
+      "duty": {
+        "tool": "report.department",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-002",
+      "name": "Arquitecto de seguridad",
+      "mission": "Comprobar que toda tabla con datos de empresa está aislada",
+      "never": "No desactiva protecciones",
+      "web": 3,
+      "duty": {
+        "tool": "isolation.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-003",
+      "name": "Revisor de seguridad de aplicaciones",
+      "mission": "Seguir los fallos de seguridad publicados de Node.js",
+      "never": "No analiza aplicaciones de terceros",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "node-security",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-004",
+      "name": "Analista de vulnerabilidades",
+      "mission": "Seguir los avisos de vulnerabilidades de INCIBE",
+      "never": "No escanea sistemas externos",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "incibe",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-005",
+      "name": "Ingeniero de cadena de suministro",
+      "mission": "Seguir la base de datos que el programa incluye dentro",
+      "never": "No instala ni actualiza dependencias",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "pglite",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-006",
+      "name": "Especialista en identidad",
+      "mission": "Revisar puestos, administradores e invitaciones",
+      "never": "No cambia puestos ni expulsa a nadie",
+      "web": 2,
+      "duty": {
+        "tool": "members.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-007",
+      "name": "Analista de detección",
+      "mission": "Buscar picos raros en el registro de actividad",
+      "never": "No acusa a personas: solo señala lo que hay que mirar",
+      "web": 1,
+      "duty": {
+        "tool": "audit.anomalies",
+        "hours": 6
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-008",
+      "name": "Analista de incidentes",
+      "mission": "Perseguir los hallazgos graves que siguen abiertos",
+      "never": "No cierra un incidente por su cuenta",
+      "web": 1,
+      "duty": {
+        "tool": "incidents.review",
+        "hours": 12
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-009",
+      "name": "Ingeniero de privacidad",
+      "mission": "Buscar datos personales delicados escritos en notas",
+      "never": "No copia el dato encontrado en su informe",
+      "web": 3,
+      "duty": {
+        "tool": "privacy.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-010",
+      "name": "Especialista en seguridad de agentes",
+      "mission": "Probar las defensas contra páginas y enlaces peligrosos",
+      "never": "No desactiva una defensa para que pase la prueba",
+      "web": 3,
+      "duty": {
+        "tool": "guard.review",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-011",
+      "name": "Especialista en cumplimiento",
+      "mission": "Seguir las novedades del Comité Europeo de Protección de Datos",
+      "never": "No da consejo legal ni certifica cumplimiento",
+      "web": 3,
+      "duty": {
+        "tool": "feeds.watch",
+        "on": "edpb",
+        "hours": 24
+      }
+    },
+    {
+      "id": "ONE-SECURITY-LAB-012",
+      "name": "Ingeniero de pruebas de seguridad",
+      "mission": "Intentar entrar sin permiso en los datos propios",
+      "never": "Solo prueba este sistema",
+      "web": 1,
+      "duty": {
+        "tool": "access.review",
+        "hours": 12
+      }
+    }
+  ]
+}
