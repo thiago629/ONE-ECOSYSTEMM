@@ -53,4 +53,5 @@ Se comparará en la fase 04 con precios del momento: ubicación en la UE, copias
 |---|---|---|---|
 | @electric-sql/pglite | Base de datos | Apache-2.0 | Se pasa a PostgreSQL normal: el SQL es el mismo |
 | qrcode-generator | Código QR | MIT | Se sustituye en una ruta |
-| three | Escena 3D de la web | MIT | La web se lee igual sin ella |
+| three | Escena 3D de la web pública (`apps/web`) | MIT | La web se lee igual sin ella |
+| esbuild | Empaquetar la web pública y el programa para Windows | MIT | Solo se usa al construir |

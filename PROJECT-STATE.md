@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Fecha:** 29-12-2026 · **Rama:** `feat/fase-02-core`
+**Fecha:** 29-12-2026 · **Rama:** `feat/web-landing`
 
 | Fase | Estado |
 |---|---|
@@ -9,7 +9,9 @@
 | 03 y 05 a 09 | Una primera parte útil de cada una |
 | ONE CLOUD | Archivos, bóveda y expedientes en local |
 | 04 (nube) y 10 (marketplace) | Solo copias de seguridad y claves de API |
-| Web, portal y PWA | Funcionan en local |
+| Portal y PWA | Funcionan en local |
+| Web pública 3D (`apps/web`) | Lista. Se construye con `node apps/web/build.ts` |
+| Programa para Windows | `npm run package:windows`. Sin firmar, versión de prueba |
 
 Qué funciona, qué es parcial y qué falta: [informe](docs/project/PHASE-02-10-REPORT.md).
 
@@ -21,5 +23,6 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
+- 29-12-2026: landing 3D con descarga, programa para Windows y arreglo de la base de datos que no reabría en carpetas de solo lectura. `npm run check` en verde; paquete final arrancado con `ONE.cmd`.
 - 29-12-2026: fases 02 a 10 en su primera versión, ONE CLOUD, API, copias, web y PWA. 90 pruebas.
 - 29-12-2026: fases 00 y 01. Prompts guardados, 85 motores sin duplicados, recomendación de producto, arquitectura y base técnica.
