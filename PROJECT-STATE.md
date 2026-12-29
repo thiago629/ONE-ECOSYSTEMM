@@ -10,7 +10,8 @@
 | ONE CLOUD | Archivos, bóveda y expedientes en local |
 | 04 (nube) y 10 (marketplace) | Solo copias de seguridad y claves de API |
 | Asistente propio (`packages/intelligence`) | Primera versión: órdenes, memoria y respuestas con fuente. No es un modelo de lenguaje |
-| Agentes y oficina (`packages/agents`) | 106 fichas: 96 con trabajo real y 10 a la espera de un motor. Apagados de fábrica; trabajan con el programa abierto. [Detalle](docs/architecture/AGENTS.md) |
+| Agentes y oficina (`packages/agents`) | 106 fichas: 100 con trabajo real y 6 a la espera de un motor. Apagados de fábrica; trabajan con el programa abierto. [Detalle](docs/architecture/AGENTS.md) |
+| Plataforma (`packages/platform`) | Automatizaciones, webhooks, analítica, comentarios, privados, soporte, metas, certificados, incidencias, temas, fuentes, recursos e instrucciones. En local |
 | Marca | Logo ONE ECOSYSTEM en portal, PWA, web y programa. Nombre y logo sin comprobar en OEPM y EUIPO |
 | Clientes, ventas y finanzas (`packages/business`) | Funcionan en local |
 | Portal y PWA | Escritorio nuevo con diez módulos, en local |
@@ -28,6 +29,7 @@ Enseñar Vértebra a talleres reales ([guion](docs/products/FIRST-PRODUCT-RECOMM
 
 ## Registro
 
+- 29-12-2026: segundo factor, paquete `platform` con quince motores, OpenAPI, cliente de JavaScript, rotación de copias y trece pantallas. 174 pruebas pasan. Cobertura: 95 % de líneas, 85 % de ramas, 86 % de funciones. Pantallas nuevas abiertas a 1280 y 375 px. Sin probar: un webhook contra un servidor real de internet y una aplicación de códigos en un teléfono. Sin publicar.
 - 29-12-2026: web nueva y programa para Windows publicados en Vercel; archivos y huella comprobados desde internet. Corregido el texto que se pisaba con el robot en ventanas casi cuadradas.
 - 29-12-2026: motor de agentes, investigación web con fuentes, oficina ONE HQ y logo nuevo en todo. 144 pruebas; en una prueba real, 76 trabajos terminados sin fallos y 14 consultas a internet. Sin probar: Brave con clave, un modelo real de Ollama y funcionamiento continuo durante días.
 - 29-12-2026: escritorio digital nuevo, asistente propio, clientes, ventas, finanzas, proyectos, cursos, editor de imagen, presentaciones y página de planes. 115 pruebas; 32 pantallas revisadas en móvil y las principales en ordenador. Web y descarga actualizadas en Vercel.

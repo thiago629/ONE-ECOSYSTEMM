@@ -13,12 +13,17 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 | Trabajo | tasks, calendar, docs | Tareas en tablero, proyectos, agenda con aviso de coincidencias, notas con versiones |
 | ONE CLOUD | files, search | Carpetas, versiones, conflictos, bóveda, papelera, cuota, enlaces que caducan, expedientes, avisos de caducidad, fotos a PDF |
 | Asistente propio | ai-core, ai-memory, ai-evals, ai-guardrails, agent-tools, assistant | Clasificador entrenado con frases propias (acierta 68 de 72 frases que no vio al aprender), fechas e importes en español, varios pasos por orden, aprobación antes de cambiar nada, memoria privada, respuestas con fuente |
-| Agentes | agents, agent-tools, agent-hq, web-intelligence | 106 fichas; 96 con un trabajo real y 10 a la espera de un motor. Horarios, reintentos, límites, aprobaciones, oficina y fuentes públicas ([detalle](../architecture/AGENTS.md)) |
+| Agentes | agents, agent-tools, agent-hq, web-intelligence | 106 fichas; 100 con un trabajo real y 6 a la espera de un motor. Horarios, reintentos, límites, aprobaciones, oficina y fuentes públicas ([detalle](../architecture/AGENTS.md)) |
 | Negocio | crm, ledger | Clientes y proveedores, ventas por fases, ingresos, gastos y topes |
 | Aprendizaje | learning, courses, assessment | Tarjetas de repaso, cursos con lecciones y pregunta |
 | Escritorio | — | Módulos que cada persona enciende o apaga, búsqueda general (Ctrl+K), tema claro y oscuro |
 | API | api, dev-apps | Todo lo anterior, más claves que solo leen |
-| Copias | backups | Copia diaria y restauración en una carpeta vacía, con comprobación de daños |
+| Copias | backups | Copia diaria y restauración en una carpeta vacía, con comprobación de daños. Se guardan las 14 últimas y la primera de cada mes |
+| Segundo factor | auth | Códigos de aplicación (TOTP) y 8 códigos de recuperación de un solo uso |
+| Plataforma | workflows, webhooks, analytics, support, sec-incidents, collaboration | Reglas con permiso previo, avisos firmados a otros programas, totales sin personas, consultas a soporte, incidencias, comentarios, mensajes privados |
+| Conocimiento | knowledge-graph, research, certificates, ai-prompts | Temas relacionados, bibliografía que señala lo que falta, certificados internos comprobables, instrucciones con versiones |
+| Creación | creative-core, provenance | Recursos con origen, licencia y versiones; marca de la organización |
+| Desarrolladores | dev-sdk | OpenAPI hecho con las rutas reales y un cliente de JavaScript, los dos de solo lectura |
 
 ## Parcial
 
@@ -29,18 +34,18 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 | ai-training | Entrenamiento del clasificador pequeño | Un modelo de lenguaje propio: exige muchos datos, máquinas y dinero |
 | image-design | Plantilla, editor de imagen y presentaciones en el navegador | Capas, plantillas y edición en equipo |
 | marketplace | Encender y apagar módulos propios | Aplicaciones de terceros y cobros |
-| messaging, communities, moderation | Canales, denuncias y retirada | Mensajes directos; se actualiza cada 5 segundos, no al instante |
+| messaging, communities, moderation | Canales, denuncias y retirada | Comunidades abiertas; se actualiza cada 5 segundos, no al instante |
 | Web, portal y PWA | Web 3D, todas las pantallas e instalación | Trabajar sin conexión, avisos al móvil, aviso legal y privacidad |
 
 ## Sin empezar
 
 - **Necesitan un proveedor o gasto:** cobros, envío de correos, despliegue y panel de nube, IA de voz, imagen, vídeo y 3D, llamadas, lectura de texto en imágenes, antivirus.
-- **Necesitan más producto o usuarios:** entrenamiento de modelos, grafo de conocimiento, agentes que razonen con un modelo de lenguaje, flujos, certificados, webhooks, SDK, extensiones, analítica, soporte, idiomas, sincronización de escritorio, segundo factor.
+- **Necesitan más producto o usuarios:** entrenamiento de modelos, agentes que razonen con un modelo de lenguaje, extensiones de terceros, idiomas, sincronización de escritorio.
 - **Necesita asesoría:** firma y registro con validez legal, eIDAS.
 
 ## Comprobaciones
 
-- 115 pruebas pasan. Cobertura: 96 % de líneas, 86 % de ramas, 83 % de funciones. Muchas rutas de la API no tienen prueba propia; el motor que hay detrás sí.
+- 174 pruebas pasan. Cobertura: 95 % de líneas, 85 % de ramas, 86 % de funciones. Muchas rutas de la API no tienen prueba propia; el motor que hay detrás sí.
 - En el navegador, a 1280 y 375 px: se abrieron las 32 pantallas y se usaron los formularios principales. No se probó en un teléfono real ni con lector de pantalla.
 - La CI de GitHub no se ha ejecutado nunca.
 
@@ -50,5 +55,5 @@ Hay un sistema que funciona en local con datos de ejemplo. **No están terminada
 2. Servidor PostgreSQL, correo, alojamiento en la UE y antivirus.
 3. Límite de intentos por conexión adaptado al proxy que se use: hoy contaría a todos como uno.
 4. Aviso legal, privacidad y evaluación de riesgos de los datos.
-5. Borrado de copias antiguas: hoy se acumulan.
+5. Cifrar en la base de datos la clave del segundo factor y la de firma de los webhooks: hoy se guardan sin cifrar, aunque la API no las devuelve después de crearlas.
 6. Guardar la clave de cifrado fuera del servidor. Sin ella, las copias de archivos no sirven.

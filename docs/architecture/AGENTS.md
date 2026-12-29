@@ -2,7 +2,7 @@
 
 ## Qué es
 
-106 agentes con ficha propia: 10 centrales y 12 en cada departamento. Las fichas están en `packages/agents/data/`. **96 tienen un trabajo que se ejecuta de verdad; 10 dicen qué motor les falta** y no se pueden encender.
+106 agentes con ficha propia: 10 centrales y 12 en cada departamento. Las fichas están en `packages/agents/data/`. **100 tienen un trabajo que se ejecuta de verdad; 6 dicen qué motor les falta** y no se pueden encender.
 
 No son modelos de lenguaje. Cada uno usa una herramienta programada que mira datos reales y devuelve resumen, pruebas, hallazgos y fuentes. Con un modelo local (`ONE_AI_MODEL`) también escriben borradores, siempre marcados como «sin comprobar»; con un modelo real aún no se ha probado.
 
