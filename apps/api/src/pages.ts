@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import type { Page } from './server.ts';
 
@@ -23,12 +22,8 @@ export function loadPages(directory: string): (path: string) => Page | undefined
     const type = types[extname(name)];
     if (type) add(`/${name}`, type, readFileSync(join(directory, name)));
   }
-  const three = fileURLToPath(new URL('.', import.meta.resolve('three')));
-  for (const name of ['three.module.js', 'three.core.js'])
-    add(`/vendor/${name}`, types['.js'] ?? '', readFileSync(join(three, name)));
   return (path) => {
-    if (path === '/') return pages.get('/index.html');
-    if (/^\/(app|r|s)(\/|$)/.test(path)) return pages.get('/app.html');
+    if (/^\/((app|r|s)(\/|$)|$)/.test(path)) return pages.get('/app.html');
     return pages.get(path);
   };
 }

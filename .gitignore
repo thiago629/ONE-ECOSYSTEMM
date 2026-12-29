@@ -25,3 +25,6 @@ coverage/
 !.env.example
 *.log
 .data
+.release
+dist
+.vercel

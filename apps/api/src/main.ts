@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -16,6 +17,22 @@ const platform = loadPlatform(process.env, config);
 const logger = createLogger({ level: config.logLevel });
 if (config.environment === 'production')
   throw new Error('Falta conectar un proveedor de correo antes de abrir en producción.');
+
+// Programa descargado: un solo ordenador, abre el navegador y también los enlaces de correo.
+const desktop = process.argv.includes('--escritorio');
+if (desktop && config.environment !== 'development') throw new Error('--escritorio es solo local.');
+function show(url: string): void {
+  if (desktop && process.platform === 'win32')
+    spawn('rundll32', ['url.dll,FileProtocolHandler', url], {
+      detached: true,
+      stdio: 'ignore',
+    }).unref();
+}
+// Dos programas sobre la misma base de datos la dañarían: si ya está abierto, solo se muestra.
+if (desktop && (await fetch(`${platform.origin}/health/live`).catch(() => null))?.ok) {
+  show(platform.origin);
+  process.exit(0);
+}
 
 const inData = (...parts: string[]) => join(platform.dataDir, ...parts);
 mkdirSync(platform.dataDir, { recursive: true });
@@ -44,6 +61,7 @@ async function localMail(mail: Mail): Promise<void> {
     inData('correo', `${Date.now()}-${mail.template}.txt`),
     `Para: ${mail.to}\n${link}\n`,
   );
+  if (link.startsWith('http')) show(link);
 }
 
 const db = await openDatabase(inData('database'));
@@ -53,6 +71,7 @@ const app = await createApp({
   origin: platform.origin,
   store: localStore(inData('files'), platform.encryptionKey ?? localKey()),
   mailer: localMail,
+  allPlans: desktop,
 });
 if (process.argv.includes('--demo')) {
   if (config.environment !== 'development') throw new Error('--demo solo vale en desarrollo.');
@@ -83,6 +102,7 @@ app.server.on('error', (error) => {
 });
 app.server.listen(config.port, config.host, () => {
   logger.info('servidor en marcha', { origin: platform.origin });
+  show(platform.origin);
 });
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {

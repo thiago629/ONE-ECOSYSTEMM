@@ -212,15 +212,7 @@ test('copia de seguridad: se restaura entera en otro sitio y detecta daños', as
 });
 
 test('páginas: se sirven comprimidas, con política estricta y sin poder salir de la carpeta', async () => {
-  for (const path of [
-    '/',
-    '/app',
-    '/r/cualquiera',
-    '/s',
-    '/sw.js',
-    '/manifest.webmanifest',
-    '/vendor/three.module.js',
-  ]) {
+  for (const path of ['/', '/app', '/r/cualquiera', '/s', '/sw.js', '/manifest.webmanifest']) {
     const page = await client()('GET', path);
     assert.equal(page.status, 200, path);
     assert.match(page.headers.get('content-security-policy') ?? '', /script-src 'self';/);
@@ -231,7 +223,35 @@ test('páginas: se sirven comprimidas, con política estricta y sin poder salir 
     '/%2e%2e/package.json',
     '/..%2f..%2fpackage.json',
     '/.env',
-    '/vendor/otro.js',
+    '/otro.js',
   ])
     assert.equal((await client()('GET', path)).status, 404, path);
+});
+
+test('edición de escritorio: una organización nueva puede usarlo todo; en la normal, no', async () => {
+  const { call } = await login();
+  const { body: normal } = await call('POST', '/v1/orgs', { name: 'Sin plan' });
+  assert.equal((await call('GET', `/v1/orgs/${normal.id}/storage`)).status, 403);
+  const own = await openDatabase();
+  const desktop = await createApp({
+    ...options,
+    db: own,
+    allPlans: true,
+    store: localStore(join(directory, 'd'), secret),
+  });
+  try {
+    await seedDemo(desktop);
+    await new Promise<void>((done) => desktop.server.listen(0, '127.0.0.1', done));
+    const at = `http://127.0.0.1:${(desktop.server.address() as AddressInfo).port}/v1`;
+    const headers: Record<string, string> = { origin: ORIGIN, 'content-type': 'application/json' };
+    const send = (path: string, body: unknown) =>
+      fetch(at + path, { method: 'POST', headers, body: JSON.stringify(body) });
+    headers.cookie =
+      (await send('/auth/login', DEMO)).headers.get('set-cookie')?.split(';')[0] ?? '';
+    const org = (await (await send('/orgs', { name: 'Nueva' })).json()) as { id: string };
+    assert.equal((await fetch(`${at}/orgs/${org.id}/storage`, { headers })).status, 200);
+  } finally {
+    desktop.server.close();
+    await own.close();
+  }
 });

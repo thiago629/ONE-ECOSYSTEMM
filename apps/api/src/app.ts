@@ -18,6 +18,8 @@ export interface AppOptions {
   mailer: (mail: Mail) => Promise<void>;
   model?: Model;
   now?: () => Date;
+  /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
+  allPlans?: boolean;
 }
 
 /** Une los módulos. Cada uno sigue sin conocer a los demás. */
@@ -57,11 +59,24 @@ export async function createApp(options: AppOptions) {
       return { svg: code.createSvgTag({ cellSize: 6, margin: 24, scalable: true }) };
     },
   };
+  const createWithPlans: Route = {
+    path: 'POST /v1/orgs',
+    run: async ({ actor, body }) => {
+      const org = await core.orgs.create(actor, { name: body.name });
+      for (const plan of ['vertebra-taller', 'one-equipo', 'cloud-basico'])
+        await core.billing.subscribe({ ...actor, isAdmin: true }, org.id, plan, 366);
+      return org;
+    },
+  };
   const server = createApiServer({
     logger,
     origin,
     checks: { database: async () => void (await db.system((sql) => sql('SELECT 1'))) },
-    routes: [...createRoutes({ core, vertebra, workspace, cloud }), qr],
+    routes: [
+      ...(options.allPlans ? [createWithPlans] : []),
+      ...createRoutes({ core, vertebra, workspace, cloud }),
+      qr,
+    ],
     pages: loadPages(join(import.meta.dirname, '../../portal/public')),
     authenticate: core.accounts.authenticate,
     authenticateKey: workspace.developers.authenticate,

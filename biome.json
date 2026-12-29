@@ -1,5 +1,7 @@
 {
-  "files": { "includes": ["**", "!**/node_modules", "!**/coverage", "!**/*.md"] },
+  "files": {
+    "includes": ["**", "!**/node_modules", "!**/coverage", "!**/.release", "!**/dist", "!**/*.md"]
+  },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } }
 }

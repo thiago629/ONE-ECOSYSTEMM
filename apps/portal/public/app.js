@@ -127,7 +127,7 @@ const newPassword = [
   { type: 'password', minlength: 12, autocomplete: 'new-password' },
 ];
 const local = ['localhost', '127.0.0.1'].includes(location.hostname)
-  ? ' Estás en un servidor de pruebas: el correo no se envía, se guarda en la carpeta .data/correo.'
+  ? ' En este ordenador no se envían correos: el enlace se abre solo o queda en la carpeta «correo» de los datos.'
   : '';
 
 const doors = {

@@ -19,11 +19,14 @@
     "catalog": "node scripts/catalog.ts --write",
     "check:repo": "node scripts/check-repo.ts",
     "check": "npm run lint && npm run typecheck && npm run check:repo && npm run test:coverage",
-    "demo": "node apps/api/src/main.ts --demo"
+    "demo": "node apps/api/src/main.ts --demo",
+    "package:windows": "node scripts/package-windows.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@types/node": "^24.19.5",
+    "esbuild": "0.28.2",
+    "three": "0.188.0",
     "typescript": "^7.1.2"
   }
 }
