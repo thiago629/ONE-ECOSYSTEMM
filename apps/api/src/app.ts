@@ -2,7 +2,14 @@ import { join } from 'node:path';
 import { agentMigrations, createAgents, type Web } from '@one/agents';
 import { businessMigrations, createBusiness } from '@one/business';
 import { type BlobStore, cloudMigrations, createCloud, installCloud } from '@one/cloud';
-import { coreMigrations, createCore, type EventHandler, type Mail } from '@one/core';
+import {
+  type Actor,
+  CoreError,
+  coreMigrations,
+  createCore,
+  type EventHandler,
+  type Mail,
+} from '@one/core';
 import { type Database, migrate } from '@one/database';
 import { createIntelligence, intelligenceMigrations } from '@one/intelligence';
 import type { Logger } from '@one/observability';
@@ -11,6 +18,7 @@ import { createVertebra, installVertebra, vertebraMigrations } from '@one/verteb
 import { createWorkspace, installWorkspace, type Model, workspaceMigrations } from '@one/workspace';
 import qrcode from 'qrcode-generator';
 import { createAgentTools } from './agent-tools.ts';
+import { createLive, type Listener } from './live.ts';
 import { describeApi } from './openapi.ts';
 import { loadPages } from './pages.ts';
 import { createRoutes } from './routes.ts';
@@ -25,6 +33,8 @@ export interface AppOptions {
   mailer: (mail: Mail) => Promise<void>;
   model?: Model;
   now?: () => Date;
+  /** Clave de 32 bytes para los secretos de la base de datos. */
+  key?: Buffer;
   /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
   allPlans?: boolean;
   /** Cuándo se hizo la última copia, si las hay. */
@@ -36,7 +46,7 @@ export interface AppOptions {
 
 /** Une los módulos. Cada uno sigue sin conocer a los demás. */
 export async function createApp(options: AppOptions) {
-  const { db, store, logger, origin, mailer, model, now } = options;
+  const { db, store, logger, origin, mailer, model, now, key } = options;
   await migrate(db, [
     ...coreMigrations,
     ...vertebraMigrations,
@@ -47,7 +57,7 @@ export async function createApp(options: AppOptions) {
     ...agentMigrations,
     ...platformMigrations,
   ]);
-  const core = createCore({ db, mailer, ...(now ? { now } : {}) });
+  const core = createCore({ db, mailer, ...(now ? { now } : {}), ...(key ? { key } : {}) });
   for (const install of [installVertebra, installWorkspace, installCloud]) await install(core);
   const vertebra = createVertebra(core);
   const workspace = createWorkspace(core, model ? { model } : {});
@@ -68,6 +78,10 @@ export async function createApp(options: AppOptions) {
     },
   });
 
+  await core.accounts.secondFactor.protect();
+  await platform.webhooks.protect();
+
+  const live = createLive();
   const pages = loadPages(join(import.meta.dirname, '../../portal/public'));
   const routes: Route[] = [];
   const agents = createAgents(core, {
@@ -113,33 +127,87 @@ export async function createApp(options: AppOptions) {
       return { svg: drawCode(`${origin}/r/${params.id}`) };
     },
   };
+  const createOrg = async (actor: Actor, name: unknown) => {
+    const org = await core.orgs.create(actor, { name });
+    for (const plan of ['vertebra-taller', 'one-equipo', 'cloud-basico'])
+      await core.billing.subscribe({ ...actor, isAdmin: true }, org.id, plan, 366);
+    return org;
+  };
   const createWithPlans: Route = {
     path: 'POST /v1/orgs',
-    run: async ({ actor, body }) => {
-      const org = await core.orgs.create(actor, { name: body.name });
-      for (const plan of ['vertebra-taller', 'one-equipo', 'cloud-basico'])
-        await core.billing.subscribe({ ...actor, isAdmin: true }, org.id, plan, 366);
-      return org;
+    run: ({ actor, body }) => createOrg(actor, body.name),
+  };
+  /** Otra organización, con datos inventados y su propia clave: probar no toca lo real. */
+  const sandbox: Route = {
+    path: 'POST /v1/sandbox',
+    run: async ({ actor }) => {
+      const name = 'Entorno de pruebas';
+      const [taken] = await db.system((sql) =>
+        sql(
+          `SELECT 1 FROM core.organizations o JOIN core.members m ON m.organization_id = o.id
+           WHERE m.user_id = $1 AND m.role = 'owner' AND o.name = $2`,
+          [actor.userId, name],
+        ),
+      );
+      if (taken) throw new CoreError('CONFLICT', 'Ya tienes un entorno de pruebas.');
+      const { id } = await createOrg(actor, name);
+      await workspace.tasks.create(actor, id, { title: 'Tarea inventada' });
+      await workspace.notes.create(actor, id, {
+        title: 'Nota inventada',
+        body: 'Solo para probar.',
+      });
+      await business.contacts.create(actor, id, { name: 'Cliente inventado' });
+      const { secret } = await workspace.developers.createKey(actor, id, 'Pruebas');
+      return { id, secret };
     },
   };
   routes.push(
-    ...(options.allPlans ? [createWithPlans] : []),
+    ...(options.allPlans ? [createWithPlans, sandbox] : []),
     ...createRoutes({ core, vertebra, workspace, cloud, business, ai, agents, platform, drawCode }),
     qr,
     { path: 'GET /v1/openapi.json', open: true, run: async () => describeApi(routes, origin) },
   );
+  routes.push({
+    path: 'GET /v1/orgs/:org/live',
+    stream: true,
+    run: async ({ actor, params: { org = '' } }) => {
+      const check = () => core.access.run(actor, org, 'workspace.read', async () => {});
+      await check();
+      return (listener: Listener) => {
+        const leave = live.join(org, actor.userId, listener);
+        // Quien sale de la organización o cierra la sesión deja de recibir avisos.
+        const timer = setInterval(async () => {
+          const open = await db.system((sql) =>
+            sql('SELECT 1 FROM core.sessions WHERE id = $1', [actor.sessionId]),
+          );
+          if (open.length === 0) return listener.close();
+          await check().then(
+            () => listener.send('ping'),
+            () => listener.close(),
+          );
+        }, 25_000);
+        timer.unref();
+        return () => {
+          clearInterval(timer);
+          leave();
+        };
+      };
+    },
+  });
   const server = createApiServer({
     logger,
     origin,
     checks: { database: async () => void (await db.system((sql) => sql('SELECT 1'))) },
     routes,
     pages,
+    onChange: live.publish,
     authenticate: core.accounts.authenticate,
     authenticateKey: workspace.developers.authenticate,
   });
 
   return {
     server,
+    live,
     core,
     vertebra,
     workspace,

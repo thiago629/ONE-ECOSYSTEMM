@@ -1,4 +1,5 @@
 import { type Actor, audit, type Core, CoreError, notFound, text, uuid } from '@one/core';
+import { words } from './shared.ts';
 
 export function createChat({ access, now }: Core) {
   return {
@@ -14,8 +15,19 @@ export function createChat({ access, now }: Core) {
 
     channels: (actor: Actor, org: string) =>
       access.run(actor, org, 'workspace.read', (sql) =>
-        sql<{ id: string; name: string }>('SELECT id, name FROM workspace.channels ORDER BY name'),
+        sql<{ id: string; name: string; rules: string }>(
+          'SELECT id, name, rules FROM workspace.channels ORDER BY name',
+        ),
       ),
+
+    setRules: (actor: Actor, org: string, channel: string, rules: unknown) =>
+      access.run(actor, org, 'workspace.moderate', async (sql) => {
+        const rows = await sql(
+          'UPDATE workspace.channels SET rules = $2 WHERE id = $1 RETURNING id',
+          [uuid(channel), text(rules, 'Normas', 2000, 0)],
+        );
+        if (rows.length === 0) throw notFound();
+      }),
 
     send: (actor: Actor, org: string, channel: string, body: unknown) =>
       access.run(actor, org, 'workspace.write', async (sql) => {
@@ -47,6 +59,92 @@ export function createChat({ access, now }: Core) {
           [uuid(channel), since],
         ),
       ),
+
+    /** Elige frases reales del canal. No redacta ni envía nada fuera. */
+    summary: (actor: Actor, org: string, channel: string) =>
+      access.run(actor, org, 'workspace.read', async (sql) => {
+        const rows = await sql<{ body: string; author: string }>(
+          `SELECT m.body, coalesce(n.name, 'Persona que ya no está') AS author
+           FROM workspace.messages m LEFT JOIN core.member_names() n ON n.user_id = m.author_id
+           WHERE m.channel_id = $1 AND NOT m.removed ORDER BY m.seq DESC LIMIT 100`,
+          [uuid(channel)],
+        );
+        rows.reverse();
+        const uses = new Map<string, number>();
+        for (const row of rows)
+          for (const word of new Set(words(row.body))) uses.set(word, (uses.get(word) ?? 0) + 1);
+        const score = (body: string) =>
+          [...new Set(words(body))].reduce((sum, word) => sum + (uses.get(word) ?? 0) - 1, 0);
+        const questions = rows.filter((row) => row.body.trim().endsWith('?')).slice(-5);
+        const best = rows
+          .filter((row) => !questions.includes(row) && score(row.body) > 0)
+          .sort((a, b) => score(b.body) - score(a.body))
+          .slice(0, 5);
+        return {
+          messages: rows.length,
+          points: rows.filter((row) => best.includes(row)),
+          questions,
+        };
+      }),
+
+    /** Mis mensajes retirados y en qué quedó la apelación. */
+    removedMine: (actor: Actor, org: string) =>
+      access.run(actor, org, 'workspace.read', (sql) =>
+        sql<{ id: string; body: string; appealed: boolean; decision: string | null }>(
+          `SELECT m.id, m.body, a.id IS NOT NULL AS appealed, a.decision FROM workspace.messages m
+           LEFT JOIN workspace.appeals a ON a.message_id = m.id
+           WHERE m.author_id = $1 AND m.removed ORDER BY m.seq DESC LIMIT 50`,
+          [actor.userId],
+        ),
+      ),
+    appeal: (actor: Actor, org: string, message: string, reason: unknown) =>
+      access.run(actor, org, 'workspace.read', async (sql) => {
+        const found = await sql(
+          'SELECT 1 FROM workspace.messages WHERE id = $1 AND author_id = $2 AND removed',
+          [uuid(message), actor.userId],
+        );
+        if (found.length === 0) throw notFound();
+        const rows = await sql(
+          'INSERT INTO workspace.appeals(organization_id, message_id, author_id, reason) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id',
+          [org, message, actor.userId, text(reason, 'Motivo', 500)],
+        );
+        if (rows.length === 0) throw new CoreError('CONFLICT', 'Ya has apelado por este mensaje.');
+      }),
+    appeals: (actor: Actor, org: string) =>
+      access.run(actor, org, 'workspace.moderate', (sql) =>
+        sql<{ id: string; reason: string; body: string }>(
+          `SELECT a.id, a.reason, m.body FROM workspace.appeals a JOIN workspace.messages m ON m.id = a.message_id
+           WHERE a.decision IS NULL ORDER BY a.seq`,
+        ),
+      ),
+    /** Nadie decide su propia apelación. */
+    resolve: (actor: Actor, org: string, id: string, decision: unknown) =>
+      access.run(actor, org, 'workspace.moderate', async (sql) => {
+        if (decision !== 'accept' && decision !== 'reject')
+          throw new CoreError('INVALID_INPUT', 'Elige aceptar o rechazar.');
+        const [found] = await sql(
+          'SELECT author_id, message_id FROM workspace.appeals WHERE id = $1 AND decision IS NULL',
+          [uuid(id)],
+        );
+        if (!found) throw notFound();
+        if (found.author_id === actor.userId)
+          throw new CoreError('FORBIDDEN', 'Tu apelación la tiene que decidir otra persona.');
+        await sql('UPDATE workspace.appeals SET decision = $2, decided_by = $3 WHERE id = $1', [
+          id,
+          decision,
+          actor.userId,
+        ]);
+        if (decision === 'accept')
+          await sql('UPDATE workspace.messages SET removed = false WHERE id = $1', [
+            found.message_id,
+          ]);
+        await audit(sql, {
+          actor: actor.userId,
+          org,
+          action: `appeal.${decision}`,
+          target: found.message_id,
+        });
+      }),
 
     report: (actor: Actor, org: string, message: string, reason: unknown) =>
       access.run(actor, org, 'workspace.read', async (sql) => {

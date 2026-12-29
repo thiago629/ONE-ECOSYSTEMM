@@ -1,4 +1,5 @@
 import type { Database, Sql } from '@one/database';
+import type { Vault } from './vault.ts';
 
 export interface Actor {
   userId: string;
@@ -16,6 +17,7 @@ export interface Deps {
   db: Database;
   mailer: (mail: Mail) => Promise<void>;
   now: () => Date;
+  vault: Vault;
 }
 
 export const minutes = (from: Date, amount: number): Date =>

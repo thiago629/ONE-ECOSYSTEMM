@@ -3,21 +3,24 @@ import { join } from 'node:path';
 import type { Core } from '@one/core';
 import type { Migration } from '@one/database';
 import { createAi, type Model } from './ai.ts';
+import { createCalendar } from './calendar.ts';
 import { createChat } from './chat.ts';
 import { createCourses } from './courses.ts';
 import { createDevelopers } from './developers.ts';
 import { createLearning } from './learning.ts';
-import { createCalendar, createNotes, createProjects, createTasks } from './productivity.ts';
+import { createNotes, createProjects, createTasks } from './productivity.ts';
 
 export type { Model } from './ai.ts';
 export { contrast, renderCard } from './design.ts';
 
-export const workspaceMigrations: Migration[] = ['001_workspace', '002_projects_courses'].map(
-  (id) => ({
-    id: `workspace/${id}`,
-    sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),
-  }),
-);
+export const workspaceMigrations: Migration[] = [
+  '001_workspace',
+  '002_projects_courses',
+  '003_repeats_appeals',
+].map((id) => ({
+  id: `workspace/${id}`,
+  sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),
+}));
 
 export async function installWorkspace(core: Core): Promise<void> {
   await core.billing.registerProduct({ id: 'workspace', name: 'ONE Workspace' });

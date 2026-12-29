@@ -66,12 +66,14 @@ async function localMail(mail: Mail): Promise<void> {
   if (link.startsWith('http')) show(link);
 }
 
+const key = platform.encryptionKey ?? localKey();
 const db = await openDatabase(inData('database'));
 const app = await createApp({
   db,
+  key,
   logger,
   origin: platform.origin,
-  store: localStore(inData('files'), platform.encryptionKey ?? localKey()),
+  store: localStore(inData('files'), key),
   mailer: localMail,
   // Primera etapa: todo gratis. Los planes de pago llegarán en 2028.
   allPlans: true,
@@ -97,7 +99,7 @@ const timer = setInterval(() => {
     lastBackup = Date.now();
     try {
       logger.info('copia de seguridad hecha', {
-        name: await backup(db, inData('files'), inData('backups'), new Date()),
+        name: await backup(db, inData('files'), inData('backups'), new Date(), app.core.vault),
         removed: await rotate(inData('backups')),
       });
     } catch (error) {
@@ -132,6 +134,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
     clearInterval(timer);
     clearInterval(workTimer);
+    app.live.close();
     app.server.close(() => void Promise.all([running, working]).then(() => db.close()));
     app.server.closeIdleConnections();
   });

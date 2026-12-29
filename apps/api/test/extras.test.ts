@@ -85,7 +85,10 @@ test('agenda, canales y pista por la API', async () => {
   });
   const span = 'from=2027-05-03T00:00:00Z&to=2027-05-06T00:00:00Z';
   assert.equal((await good('GET', `${at}/appointments?${span}`)).length, 3);
-  assert.equal((await call('GET', `${at}/agenda.ics`)).headers.get('content-type'), 'text/calendar');
+  assert.equal(
+    (await call('GET', `${at}/agenda.ics`)).headers.get('content-type'),
+    'text/calendar',
+  );
   await good('DELETE', `${at}/appointments/${cita.id}`);
   const [channel] = await good('GET', `${at}/channels`);
   await good('PUT', `${at}/channels/${channel.id}/rules`, { rules: 'Con respeto.' });

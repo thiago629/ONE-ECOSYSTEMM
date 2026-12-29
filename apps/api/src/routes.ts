@@ -182,6 +182,8 @@ export function createRoutes(services: Services): Route[] {
     inOrg('GET /appointments', (c, org) =>
       w.calendar.list(c.actor, org, c.query.get('from'), c.query.get('to')),
     ),
+    inOrg('DELETE /appointments/:id', (c, org) => w.calendar.remove(c.actor, org, id(c))),
+    inOrg('GET /agenda.ics', (c, org) => w.calendar.ics(c.actor, org), { file: true }),
     inOrg('POST /appointments', (c, org) => w.calendar.create(c.actor, org, c.body as never)),
     inOrg('GET /cards', async (c, org) => ({
       due: await w.learning.due(c.actor, org),
@@ -200,6 +202,16 @@ export function createRoutes(services: Services): Route[] {
     inOrg('POST /messages/:id/report', (c, org) =>
       w.chat.report(c.actor, org, id(c), c.body.reason),
     ),
+    inOrg('PUT /channels/:id/rules', (c, org) =>
+      w.chat.setRules(c.actor, org, id(c), c.body.rules),
+    ),
+    inOrg('GET /channels/:id/summary', (c, org) => w.chat.summary(c.actor, org, id(c))),
+    inOrg('GET /removed', (c, org) => w.chat.removedMine(c.actor, org)),
+    inOrg('POST /messages/:id/appeal', (c, org) =>
+      w.chat.appeal(c.actor, org, id(c), c.body.reason),
+    ),
+    inOrg('GET /appeals', (c, org) => w.chat.appeals(c.actor, org)),
+    inOrg('POST /appeals/:id', (c, org) => w.chat.resolve(c.actor, org, id(c), c.body.decision)),
     inOrg('GET /reports', (c, org) => w.chat.reports(c.actor, org)),
     inOrg('POST /reports/:id', (c, org) => w.chat.decide(c.actor, org, id(c), c.body.decision)),
     inOrg('POST /ai/ask', async (c, org) => ({
@@ -228,6 +240,7 @@ export function createRoutes(services: Services): Route[] {
     inOrg('POST /courses/:id/lessons', (c, org) =>
       w.courses.addLesson(c.actor, org, id(c), c.body as never),
     ),
+    inOrg('POST /lessons/:id/hint', (c, org) => w.courses.hint(c.actor, org, id(c))),
     inOrg('POST /lessons/:id/answer', (c, org) =>
       w.courses.answer(c.actor, org, id(c), c.body.option),
     ),

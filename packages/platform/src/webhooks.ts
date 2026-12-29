@@ -16,7 +16,8 @@ export const sign = (secret: string, id: string, timestamp: number, body: string
     .digest('base64')}`;
 
 export function createWebhooks(core: Core, post: Post) {
-  const { access, db, now } = core;
+  const { access, db, now, vault } = core;
+  const place = (org: string) => `webhook:${org}`;
   const manage = <T>(actor: Actor, org: string, work: (sql: Sql) => Promise<T>) =>
     access.run(actor, org, 'developer.manage', work);
   const insert = (
@@ -40,6 +41,19 @@ export function createWebhooks(core: Core, post: Post) {
     );
 
   return {
+    /** Cifra las claves guardadas antes de existir la caja fuerte. */
+    async protect(): Promise<void> {
+      if (!vault.active) return;
+      await db.system(async (sql) => {
+        for (const { id, org, secret } of await sql(
+          "SELECT id, organization_id AS org, secret FROM platform.webhooks WHERE secret NOT LIKE 'v1.%'",
+        ))
+          await sql('UPDATE platform.webhooks SET secret = $2 WHERE id = $1', [
+            id,
+            vault.seal(secret, place(org)),
+          ]);
+      });
+    },
     async create(actor: Actor, org: string, input: { url?: unknown; events?: unknown }) {
       let url: URL;
       try {
@@ -55,7 +69,7 @@ export function createWebhooks(core: Core, post: Post) {
         await room(sql, 'webhooks', 20);
         const [row] = await sql<{ id: string }>(
           'INSERT INTO platform.webhooks(organization_id, url, events, secret, created_by) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-          [org, url.href, chosen, secret, actor.userId],
+          [org, url.href, chosen, vault.seal(secret, place(org)), actor.userId],
         );
         await audit(sql, { actor: actor.userId, org, action: 'webhook.created', target: url.host });
         return { id: row?.id ?? '', secret };
@@ -124,7 +138,7 @@ export function createWebhooks(core: Core, post: Post) {
           [now()],
         );
         return sql(
-          `SELECT d.id, d.body, d.attempts, w.url, w.secret, w.id AS hook, w.created_by AS author
+          `SELECT d.id, d.body, d.attempts, w.url, w.secret, w.organization_id AS org, w.id AS hook, w.created_by AS author
            FROM platform.deliveries d JOIN platform.webhooks w ON w.id = d.webhook_id
              JOIN core.organizations o ON o.id = d.organization_id AND o.status = 'active'
            WHERE d.status = 'pending' AND w.enabled AND d.next_at <= $1 ORDER BY d.seq LIMIT 20`,
@@ -141,7 +155,12 @@ export function createWebhooks(core: Core, post: Post) {
               'content-type': 'application/json',
               'webhook-id': item.id,
               'webhook-timestamp': String(timestamp),
-              'webhook-signature': sign(item.secret, item.id, timestamp, item.body),
+              'webhook-signature': sign(
+                vault.open(item.secret, place(item.org)),
+                item.id,
+                timestamp,
+                item.body,
+              ),
             },
             item.body,
           ).catch(() => 0);

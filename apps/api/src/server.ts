@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { type Actor, CoreError } from '@one/core';
 import { type HealthCheck, type Logger, runHealthChecks } from '@one/observability';
+import type { Listener } from './live.ts';
 
 export interface Context {
   actor: Actor;
@@ -29,6 +30,8 @@ export interface Route {
   /** Tamaño máximo cuando el cuerpo es un archivo y no JSON. */
   rawLimit?: number;
   file?: boolean;
+  /** Deja la conexión abierta; `run` devuelve cómo apuntarse. */
+  stream?: boolean;
   run(context: Context): Promise<unknown>;
 }
 export interface Page {
@@ -42,6 +45,8 @@ export interface ApiOptions {
   origin?: string;
   routes?: Route[];
   pages?: (path: string) => Page | undefined;
+  /** Después de cada cambio que ha salido bien. */
+  onChange?: (path: string, org: string | undefined) => void;
   authenticate?: (token: string) => Promise<Actor | null>;
   authenticateKey?: (secret: string) => Promise<{ actor: Actor; organizationId: string } | null>;
 }
@@ -52,7 +57,7 @@ const INLINE = ['image/png', 'image/jpeg', 'image/webp'];
 const nobody: Actor = { userId: '', sessionId: '', email: '', name: '', isAdmin: false };
 const pageHeaders = {
   'content-security-policy':
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'permissions-policy': 'camera=(self), microphone=(), geolocation=()',
   'cache-control': 'no-cache',
 };
@@ -192,6 +197,18 @@ export function createApiServer(options: ApiOptions): Server {
           );
         },
       });
+      if (route.stream) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        if (req.method === 'HEAD') return res.end();
+        res.write(': abierto\n\n');
+        const leave = (result as (listener: Listener) => () => void)({
+          send: (topic) => void res.write(`event: ${topic}\ndata: {}\n\n`),
+          close: () => void res.end(),
+        });
+        res.once('close', leave);
+        return;
+      }
+      if (method !== 'GET') options.onChange?.(known, params.org);
       if (route.file) {
         const file = result as FileReply;
         const inline = INLINE.includes(file.type) ? 'inline' : 'attachment';

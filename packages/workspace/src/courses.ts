@@ -1,4 +1,5 @@
 import { type Actor, type Core, CoreError, notFound, text, uuid } from '@one/core';
+import { words } from './shared.ts';
 
 /** Cursos con lecciones. Una lección se aprueba respondiendo bien a su pregunta. */
 export function createCourses({ access, now }: Core) {
@@ -81,6 +82,27 @@ export function createCourses({ access, now }: Core) {
           [id],
         );
         return { ...course, lessons };
+      }),
+    /** Pista: una frase de la propia lección y una opción que no es. Si no la hay, lo dice. */
+    hint: (actor: Actor, org: string, lesson: string) =>
+      access.run(actor, org, 'workspace.read', async (sql) => {
+        const [row] = await sql<{
+          body: string;
+          question: string;
+          options: string[];
+          correct: number;
+        }>('SELECT body, question, options, correct FROM workspace.lessons WHERE id = $1', [
+          uuid(lesson),
+        ]);
+        if (!row) throw notFound();
+        const wanted = new Set(words(`${row.question} ${row.options[row.correct]}`));
+        let best = { text: null as string | null, hits: 1 };
+        for (const sentence of row.body.match(/[^.!?\n]+[.!?]?/g) ?? []) {
+          const hits = new Set(words(sentence).filter((word) => wanted.has(word))).size;
+          if (hits > best.hits) best = { text: sentence.trim(), hits };
+        }
+        const wrong = row.options.findIndex((_, index) => index !== row.correct);
+        return { text: best.text, discard: row.options.length > 2 ? wrong : null };
       }),
     answer: (actor: Actor, org: string, lesson: string, option: unknown) =>
       access.run(actor, org, 'workspace.read', async (sql) => {

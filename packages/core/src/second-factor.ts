@@ -4,12 +4,14 @@ import { type Actor, audit, type Deps } from './shared.ts';
 import { fromBase32, randomBase32, totp } from './totp.ts';
 
 export function createSecondFactor(
-  { db, now }: Deps,
+  { db, now, vault }: Deps,
   confirmPassword: (actor: Actor, password: unknown) => Promise<void>,
   limit: (key: string, max: number, windowMinutes: number) => Promise<void>,
 ) {
+  const place = (userId: string) => `segundo-factor:${userId}`;
   /** Admite 30 segundos de reloj desajustado. Devuelve el paso, para no aceptarlo dos veces. */
-  function match(secret: string, code: string): number | undefined {
+  function match(userId: string, stored: string, code: string): number | undefined {
+    const secret = vault.open(stored, place(userId));
     const step = Math.floor(now().getTime() / 30_000);
     return [step, step - 1, step + 1].find((s) => totp(fromBase32(secret), s) === code);
   }
@@ -17,6 +19,19 @@ export function createSecondFactor(
     typeof code === 'string' ? code.replace(/[\s-]/g, '').toUpperCase().slice(0, 20) : '';
 
   return {
+    /** Cifra las claves guardadas antes de existir la caja fuerte. */
+    async protect(): Promise<void> {
+      if (!vault.active) return;
+      await db.system(async (sql) => {
+        for (const { user_id, secret } of await sql(
+          "SELECT user_id, secret FROM core.second_factors WHERE secret NOT LIKE 'v1.%'",
+        ))
+          await sql('UPDATE core.second_factors SET secret = $2 WHERE user_id = $1', [
+            user_id,
+            vault.seal(secret, place(user_id)),
+          ]);
+      });
+    },
     /** Tras acertar la contraseña. `false` si el código no vale o ya se usó. */
     async pass(userId: string, input: unknown): Promise<boolean> {
       const code = clean(input);
@@ -28,7 +43,7 @@ export function createSecondFactor(
         if (!factor) return true;
         if (!code)
           throw new CoreError('CODE_REQUIRED', 'Escribe el código de tu aplicación de códigos.');
-        const step = match(factor.secret, code);
+        const step = match(userId, factor.secret, code);
         const used = step
           ? await sql(
               'UPDATE core.second_factors SET last_step = $2 WHERE user_id = $1 AND last_step < $2 RETURNING user_id',
@@ -58,7 +73,7 @@ export function createSecondFactor(
         sql(
           `INSERT INTO core.second_factors AS f(user_id, secret) VALUES ($1, $2)
            ON CONFLICT (user_id) DO UPDATE SET secret = $2 WHERE NOT f.enabled RETURNING user_id`,
-          [actor.userId, secret],
+          [actor.userId, vault.seal(secret, place(actor.userId))],
         ),
       );
       if (rows.length === 0)
@@ -77,7 +92,7 @@ export function createSecondFactor(
           'SELECT secret FROM core.second_factors WHERE user_id = $1 AND NOT enabled',
           [actor.userId],
         );
-        const step = factor && match(factor.secret, clean(input));
+        const step = factor && match(actor.userId, factor.secret, clean(input));
         if (!step)
           throw new CoreError(
             'INVALID_INPUT',

@@ -37,7 +37,11 @@ test('agenda: las citas se repiten a la misma hora local aunque cambie el horari
     endsAt: '2027-03-29T09:30:00Z',
   });
   assert.equal(overlaps, 1);
-  const monthly = { title: 'Mes', startsAt: '2027-01-31T10:00:00Z', endsAt: '2027-01-31T11:00:00Z' };
+  const monthly = {
+    title: 'Mes',
+    startsAt: '2027-01-31T10:00:00Z',
+    endsAt: '2027-01-31T11:00:00Z',
+  };
   await w.calendar.create(ana, org, { ...monthly, repeats: 'month', zone: 'UTC' });
   const far = await w.calendar.list(ana, org, '2037-02-01T00:00:00Z', '2037-04-01T00:00:00Z');
   assert.deepEqual(
@@ -45,7 +49,10 @@ test('agenda: las citas se repiten a la misma hora local aunque cambie el horari
     ['2037-02-28', '2037-03-31'],
   );
   for (const bad of [{ repeats: 'siempre' }, { repeats: 'day', zone: 'Luna/Mar' }])
-    await assert.rejects(w.calendar.create(ana, org, { ...monthly, ...bad }), code('INVALID_INPUT'));
+    await assert.rejects(
+      w.calendar.create(ana, org, { ...monthly, ...bad }),
+      code('INVALID_INPUT'),
+    );
 
   s.advance(60 * 24 * 60);
   const file = await w.calendar.ics(ana, org);
@@ -76,7 +83,10 @@ test('canales: normas, resumen sin inventar y apelación que decide otra persona
   assert.equal(summary.messages, 4);
   assert.ok(summary.points.some((p) => p.body.includes('gastada') && p.author === 'luis'));
   assert.ok(!summary.points.some((p) => p.body === 'Hola'));
-  assert.deepEqual(summary.questions.map((q) => q.body), ['¿Quién pide la batería?']);
+  assert.deepEqual(
+    summary.questions.map((q) => q.body),
+    ['¿Quién pide la batería?'],
+  );
 
   const [first] = await w.chat.read(ana, org, channel);
   const message = first?.id ?? '';

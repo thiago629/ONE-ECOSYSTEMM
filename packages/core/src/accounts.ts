@@ -9,7 +9,8 @@ const invalidLogin = () =>
   new CoreError('INVALID_LOGIN', 'El correo o la contraseña no son correctos.');
 const invalidToken = () => new CoreError('INVALID_TOKEN', 'El enlace no es válido o ha caducado.');
 
-export function createAccounts({ db, mailer, now }: Deps) {
+export function createAccounts(deps: Deps) {
+  const { db, mailer, now } = deps;
   /** Se cuenta en su propia transacción para que un fallo posterior no borre el intento. */
   async function limit(key: string, max: number, windowMinutes: number): Promise<void> {
     const [row] = await db.system((sql) =>
@@ -47,6 +48,33 @@ export function createAccounts({ db, mailer, now }: Deps) {
     return row.user_id;
   }
 
+  /** Avisa dentro de la app de una entrada desde otro sitio o después de varios fallos. */
+  async function warn(sql: Sql, userId: string, userAgent: string): Promise<void> {
+    // Sin números: actualizar el navegador no lo convierte en otro dispositivo.
+    const fingerprint = hashToken(userAgent.slice(0, 200).replace(/[\d._]+/g, ''));
+    const [seen] = await sql(
+      `SELECT EXISTS (SELECT 1 FROM core.devices WHERE user_id = $1) AS some,
+         (SELECT count(*)::int FROM core.audit_events WHERE actor_id = $1 AND action = 'login.failed' AND id >
+           coalesce((SELECT max(id) FROM core.audit_events WHERE actor_id = $1 AND action = 'login.succeeded'), 0)) AS failed`,
+      [userId],
+    );
+    const added = await sql(
+      'INSERT INTO core.devices VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING user_id',
+      [userId, fingerprint],
+    );
+    const advice =
+      'Si no has sido tú, cambia la contraseña y cierra las demás sesiones en Mi cuenta.';
+    const notify = (title: string) =>
+      sql(
+        'INSERT INTO core.notifications(user_id, title, body, created_at) VALUES ($1, $2, $3, $4)',
+        [userId, title, advice, now()],
+      );
+    if (seen?.some && added.length > 0)
+      await notify('Han entrado en tu cuenta desde un sitio nuevo');
+    if (seen?.failed >= 3)
+      await notify(`Hubo ${seen?.failed} intentos fallidos de entrar en tu cuenta`);
+  }
+
   async function confirmPassword(actor: Actor, password: unknown): Promise<void> {
     await limit(`password:${actor.userId}`, 10, 15);
     const [user] = await db.system((sql) =>
@@ -55,7 +83,7 @@ export function createAccounts({ db, mailer, now }: Deps) {
     if (!(await checkPassword(password, user?.password_hash ?? null))) throw invalidLogin();
   }
 
-  const secondFactor = createSecondFactor({ db, mailer, now }, confirmPassword, limit);
+  const secondFactor = createSecondFactor(deps, confirmPassword, limit);
 
   return {
     limit,
@@ -115,6 +143,7 @@ export function createAccounts({ db, mailer, now }: Deps) {
       const token = newToken();
       const restored = user.status === 'deletion_requested';
       await db.system(async (sql) => {
+        await warn(sql, user.id, input.userAgent ?? '');
         await sql('DELETE FROM core.rate_limits WHERE key = $1', [hashToken(`login:${email}`)]);
         await sql(
           `INSERT INTO core.sessions(user_id, token_hash, user_agent, created_at, expires_at)
