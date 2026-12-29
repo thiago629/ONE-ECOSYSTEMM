@@ -18,12 +18,17 @@ export interface Database {
   as<T>(scope: Scope, work: (sql: Sql) => Promise<T>): Promise<T>;
   system<T>(work: (sql: Sql) => Promise<T>): Promise<T>;
   script(text: string, after: (sql: Sql) => Promise<void>): Promise<void>;
+  /** Copia completa y coherente, comprimida. */
+  dump(): Promise<Buffer>;
   close(): Promise<void>;
 }
 
-/** Sin carpeta, la base vive en memoria. */
-export async function openDatabase(directory?: string): Promise<Database> {
-  const pg = await PGlite.create(directory ? { dataDir: directory } : {});
+/** Sin carpeta, la base vive en memoria. `copy` es el resultado de `dump` y exige una carpeta nueva. */
+export async function openDatabase(directory?: string, copy?: Buffer): Promise<Database> {
+  const pg = await PGlite.create({
+    ...(directory ? { dataDir: directory } : {}),
+    ...(copy ? { loadDataDir: new Blob([new Uint8Array(copy)]) } : {}),
+  });
   const sqlFor =
     (tx: Transaction): Sql =>
     async <T>(text: string, params: unknown[] = []) =>
@@ -45,6 +50,7 @@ export async function openDatabase(directory?: string): Promise<Database> {
         await tx.exec(text);
         await after(sqlFor(tx));
       }),
+    dump: async () => Buffer.from(await (await pg.dumpDataDir('gzip')).arrayBuffer()),
     close: () => pg.close(),
   };
 }

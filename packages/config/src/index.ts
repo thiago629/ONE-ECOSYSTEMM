@@ -41,3 +41,32 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     throw new ConfigError(`Configuración no válida:\n- ${problems.join('\n- ')}`);
   return config;
 }
+
+export interface PlatformConfig {
+  dataDir: string;
+  /** Dirección pública exacta, por ejemplo `https://app.ejemplo.com`. */
+  origin: string;
+  /** Falta solo fuera de producción: entonces se crea una clave local. */
+  encryptionKey?: Buffer;
+}
+
+export function loadPlatform(
+  env: Record<string, string | undefined>,
+  config: Config,
+): PlatformConfig {
+  const problems: string[] = [];
+  const production = config.environment === 'production' || config.environment === 'staging';
+  const origin = env.PUBLIC_ORIGIN ?? `http://localhost:${config.port}`;
+  if (URL.parse(origin)?.origin !== origin || (production && !origin.startsWith('https://')))
+    problems.push('PUBLIC_ORIGIN debe ser una dirección sin barra final (https en producción)');
+  const key = env.ENCRYPTION_KEY;
+  if (key === undefined ? production : !/^[0-9a-f]{64}$/i.test(key))
+    problems.push('ENCRYPTION_KEY debe tener 64 caracteres hexadecimales');
+  if (problems.length > 0)
+    throw new ConfigError(`Configuración no válida:\n- ${problems.join('\n- ')}`);
+  return {
+    dataDir: env.DATA_DIR ?? '.data',
+    origin,
+    ...(key ? { encryptionKey: Buffer.from(key, 'hex') } : {}),
+  };
+}

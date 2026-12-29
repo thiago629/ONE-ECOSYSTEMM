@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ConfigError, loadConfig } from '@one/config';
+import { ConfigError, loadConfig, loadPlatform } from '@one/config';
 
 test('usa valores seguros por defecto: solo escucha en este ordenador', () => {
   assert.deepEqual(loadConfig({}), {
@@ -34,4 +34,23 @@ test('informa de todos los fallos a la vez y no muestra los valores recibidos', 
       return true;
     },
   );
+});
+
+test('plataforma: en producción exige https y clave de cifrado, sin mostrar valores', () => {
+  const local = loadConfig({});
+  assert.deepEqual(loadPlatform({}, local), { dataDir: '.data', origin: 'http://localhost:3000' });
+  const live = loadConfig({ NODE_ENV: 'production' });
+  assert.throws(
+    () => loadPlatform({ PUBLIC_ORIGIN: 'http://a.test' }, live),
+    /PUBLIC_ORIGIN[\s\S]*ENCRYPTION_KEY/,
+  );
+  assert.throws(
+    () => loadPlatform({ ENCRYPTION_KEY: 'valor-secreto' }, local),
+    (error: Error) => !error.message.includes('valor-secreto'),
+  );
+  const ok = loadPlatform(
+    { PUBLIC_ORIGIN: 'https://a.test', ENCRYPTION_KEY: 'ab'.repeat(32) },
+    live,
+  );
+  assert.equal(ok.encryptionKey?.length, 32);
 });

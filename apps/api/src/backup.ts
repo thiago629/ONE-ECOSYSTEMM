@@ -1,0 +1,71 @@
+import { createHash } from 'node:crypto';
+import { copyFile, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import type { Database } from '@one/database';
+
+const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
+interface Manifest {
+  database: string;
+  files: { key: string; sha256: string }[];
+}
+
+/**
+ * Guarda la base de datos y los archivos, que siguen cifrados. La clave de cifrado NO se copia:
+ * guárdala aparte o los archivos no se podrán abrir.
+ */
+export async function backup(
+  db: Database,
+  files: string,
+  target: string,
+  now: Date,
+): Promise<string> {
+  const name = now.toISOString().replace(/[:.]/g, '-');
+  const folder = join(target, name);
+  await mkdir(folder, { recursive: true });
+  // Primero la base: todo archivo que mencione ya existe en el disco.
+  const dump = await db.dump();
+  await writeFile(join(folder, 'database.tar.gz'), dump);
+  const manifest: Manifest = { database: sha(dump), files: [] };
+  for (const org of await readdir(files).catch(() => [])) {
+    for (const file of await readdir(join(files, org))) {
+      if (!/^[0-9a-f]{64}$/.test(file)) continue;
+      const key = `${org}/${file}`;
+      const data = await readFile(join(files, key));
+      const sha256 = sha(data);
+      // Se guardan una sola vez y se comparten entre copias.
+      const saved = join(target, 'files', sha256);
+      await mkdir(dirname(saved), { recursive: true });
+      await writeFile(saved, data, { flag: 'wx' }).catch((error) => {
+        if (error.code !== 'EEXIST') throw error;
+      });
+      manifest.files.push({ key, sha256 });
+    }
+  }
+  // El índice se escribe al final: sin él, la copia no se da por buena.
+  await writeFile(join(folder, 'manifest.tmp'), JSON.stringify(manifest));
+  await rename(join(folder, 'manifest.tmp'), join(folder, 'manifest.json'));
+  return name;
+}
+
+/** Comprueba cada archivo y restaura en una carpeta vacía; nunca encima de datos existentes. */
+export async function restore(
+  target: string,
+  name: string,
+  destination: string,
+): Promise<{ database: Buffer }> {
+  if ((await readdir(destination).catch(() => [])).length > 0)
+    throw new Error('La carpeta de destino debe estar vacía');
+  const manifest: Manifest = JSON.parse(
+    await readFile(join(target, name, 'manifest.json'), 'utf8'),
+  );
+  const database = await readFile(join(target, name, 'database.tar.gz'));
+  if (sha(database) !== manifest.database)
+    throw new Error('La copia de la base de datos está dañada');
+  for (const { key, sha256 } of manifest.files) {
+    const source = join(target, 'files', sha256);
+    if (sha(await readFile(source)) !== sha256) throw new Error(`La copia de ${key} está dañada`);
+    await mkdir(dirname(join(destination, key)), { recursive: true });
+    await copyFile(source, join(destination, key));
+  }
+  return { database };
+}
