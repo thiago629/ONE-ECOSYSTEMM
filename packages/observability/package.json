@@ -1,1 +1,7 @@
-{ "name": "@one/observability", "version": "0.1.0", "private": true, "type": "module", "exports": "./src/index.ts" }
+{
+  "name": "@one/observability",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts"
+}

@@ -24,7 +24,8 @@ for (const PORT of ['abc', '-1', '65536', '80.5', '', ' 80', '0x50', '1e3']) {
 
 test('informa de todos los fallos a la vez y no muestra los valores recibidos', () => {
   assert.throws(
-    () => loadConfig({ NODE_ENV: 'valor-privado', PORT: 'valor-privado', LOG_LEVEL: 'x', HOST: '' }),
+    () =>
+      loadConfig({ NODE_ENV: 'valor-privado', PORT: 'valor-privado', LOG_LEVEL: 'x', HOST: '' }),
     (error: unknown) => {
       assert.ok(error instanceof ConfigError);
       for (const key of ['NODE_ENV', 'PORT', 'LOG_LEVEL', 'HOST'])
