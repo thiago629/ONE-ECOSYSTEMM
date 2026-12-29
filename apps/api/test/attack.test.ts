@@ -166,9 +166,14 @@ test('en su organización, usar identificadores robados no da ni cambia nada aje
   for (const [method, path] of targets) {
     const unknown = await attacker(method, fill(path, own, randomUUID()), guess);
     if (unknown.status >= 500) holes.push(`${method} ${path}: ${unknown.status}`);
-    const replies = await Promise.all(
-      stolen.map((id) => attacker(method, fill(path, own, id), guess)),
-    );
+    // En tandas: abrir decenas de conexiones de golpe agota las del ordenador que prueba.
+    const replies: (typeof unknown)[] = [];
+    for (let i = 0; i < stolen.length; i += 8)
+      replies.push(
+        ...(await Promise.all(
+          stolen.slice(i, i + 8).map((id) => attacker(method, fill(path, own, id), guess)),
+        )),
+      );
     // Un identificador ajeno responde igual que uno inventado: ni siquiera confirma que existe.
     const same = (reply: (typeof replies)[number]) =>
       reply.status === unknown.status &&

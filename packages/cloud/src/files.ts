@@ -87,25 +87,17 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
     if (quota !== null && row?.used + extra > quota)
       throw new CoreError('QUOTA_EXCEEDED', 'No queda espacio en tu plan.');
   }
-  /** `target` comprueba el destino antes de escribir: si no existe, nada ocupa disco fuera de la cuota. */
-  async function saveBlob(
-    actor: Actor,
-    org: string,
-    data: Buffer,
-    target: (sql: Sql) => Promise<unknown>,
-  ) {
+  async function inspect(actor: Actor, org: string, data: Buffer) {
     if (data.length > MAX_FILE)
       throw new CoreError('INVALID_INPUT', 'El archivo no puede superar 25 MB.');
-    const type = detect(data);
-    await run(actor, org, 'cloud.write', async (sql) => {
-      await target(sql);
-      await checkQuota(sql, org, data.length);
-    });
+    await run(actor, org, 'cloud.write', (sql) => checkQuota(sql, org, data.length));
     const sha256 = createHash('sha256').update(data).digest('hex');
-    await store.put(`${org}/${sha256}`, data);
+    const type = detect(data);
     return { sha256, type, size: data.length, content: extractText(data, type) };
   }
-  type Blob = Awaited<ReturnType<typeof saveBlob>>;
+  /** Lo último de cada operación: si algo la rechaza antes, nada ocupa disco fuera de la cuota. */
+  const write = (org: string, blob: Blob, data: Buffer) => store.put(`${org}/${blob.sha256}`, data);
+  type Blob = Awaited<ReturnType<typeof inspect>>;
   const addVersion = (
     sql: Sql,
     actor: Actor,
@@ -184,9 +176,7 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
     ) {
       const name = fileName(input.name);
       const vault = input.vault === true;
-      const blob = await saveBlob(actor, org, input.data, (sql) =>
-        parentOf(sql, input.parentId, vault),
-      );
+      const blob = await inspect(actor, org, input.data);
       return run(actor, org, 'cloud.write', async (sql) => {
         await lock(sql, org);
         await checkQuota(sql, org, blob.size);
@@ -197,6 +187,7 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
           parent: await parentOf(sql, input.parentId, vault),
         });
         await audit(sql, { actor: actor.userId, org, action: 'file.uploaded', target: id });
+        await write(org, blob, input.data);
         return { id };
       });
     },
@@ -208,7 +199,7 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
       id: string,
       input: { data: Buffer; baseVersion: unknown },
     ) {
-      const blob = await saveBlob(actor, org, input.data, (sql) => find(sql, id));
+      const blob = await inspect(actor, org, input.data);
       return run(actor, org, 'cloud.write', async (sql) => {
         await lock(sql, org);
         await checkQuota(sql, org, blob.size);
@@ -219,16 +210,14 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
           const dot = node.name.lastIndexOf('.');
           const at = dot > 0 ? dot : node.name.length;
           const name = `${node.name.slice(0, at)}${mark}${node.name.slice(at)}`;
-          return {
-            id: await insert(sql, actor, org, {
-              name,
-              parent: node.parentId,
-              vault: node.vault,
-              blob,
-            }),
-            version: 1,
-            conflict: true,
-          };
+          const copy = await insert(sql, actor, org, {
+            name,
+            parent: node.parentId,
+            vault: node.vault,
+            blob,
+          });
+          await write(org, blob, input.data);
+          return { id: copy, version: 1, conflict: true };
         }
         const version = node.version + 1;
         await addVersion(sql, actor, org, id, version, blob);
@@ -236,6 +225,7 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
           "UPDATE cloud.nodes SET version = $2, content = $3, updated_at = $4, seq = nextval('cloud.change') WHERE id = $1",
           [id, version, blob.content, now()],
         );
+        await write(org, blob, input.data);
         return { id, version, conflict: false };
       });
     },

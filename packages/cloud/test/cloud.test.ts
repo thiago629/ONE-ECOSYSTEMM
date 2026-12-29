@@ -255,5 +255,12 @@ test('si el destino no existe, no se escribe nada en el disco', async () => {
     code('NOT_FOUND'),
   );
   await assert.rejects(files.upload(actor, org, { name: 'a.txt', data, parentId: nowhere }));
+  const folder = await files.createFolder(actor, org, { name: 'Carpeta' });
+  await assert.rejects(files.saveVersion(actor, org, folder.id, { data, baseVersion: 1 }));
   assert.deepEqual(await readdir(join(directory, org)).catch(() => []), []);
+  // Un nombre repetido tampoco deja el contenido suelto, fuera de la cuota.
+  await files.upload(actor, org, { name: 'uno.txt', data });
+  const other = Buffer.from('otro relleno distinto');
+  await assert.rejects(files.upload(actor, org, { name: 'uno.txt', data: other }));
+  assert.equal((await readdir(join(directory, org))).length, 1);
 });
