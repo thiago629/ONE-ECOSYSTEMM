@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 
 // biome-ignore lint/suspicious/noExplicitAny: las filas dependen de cada consulta
@@ -23,8 +25,20 @@ export interface Database {
   close(): Promise<void>;
 }
 
+/**
+ * Windows marca muchas carpetas como «solo lectura» sin que lo sean. PGlite se lo cree y, tras un
+ * corte, no puede quitar su archivo de bloqueo ni arrancar.
+ */
+function clearReadOnly(directory: string): void {
+  if (process.platform !== 'win32' || !existsSync(directory)) return;
+  chmodSync(directory, 0o777);
+  for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true }))
+    if (entry.isDirectory()) chmodSync(join(entry.parentPath, entry.name), 0o777);
+}
+
 /** Sin carpeta, la base vive en memoria. `copy` es el resultado de `dump` y exige una carpeta nueva. */
 export async function openDatabase(directory?: string, copy?: Buffer): Promise<Database> {
+  if (directory) clearReadOnly(directory);
   const pg = await PGlite.create({
     ...(directory ? { dataDir: directory } : {}),
     ...(copy ? { loadDataDir: new Blob([new Uint8Array(copy)]) } : {}),
