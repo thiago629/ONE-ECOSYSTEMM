@@ -87,11 +87,20 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
     if (quota !== null && row?.used + extra > quota)
       throw new CoreError('QUOTA_EXCEEDED', 'No queda espacio en tu plan.');
   }
-  async function saveBlob(actor: Actor, org: string, data: Buffer) {
+  /** `target` comprueba el destino antes de escribir: si no existe, nada ocupa disco fuera de la cuota. */
+  async function saveBlob(
+    actor: Actor,
+    org: string,
+    data: Buffer,
+    target: (sql: Sql) => Promise<unknown>,
+  ) {
     if (data.length > MAX_FILE)
       throw new CoreError('INVALID_INPUT', 'El archivo no puede superar 25 MB.');
     const type = detect(data);
-    await run(actor, org, 'cloud.write', (sql) => checkQuota(sql, org, data.length));
+    await run(actor, org, 'cloud.write', async (sql) => {
+      await target(sql);
+      await checkQuota(sql, org, data.length);
+    });
     const sha256 = createHash('sha256').update(data).digest('hex');
     await store.put(`${org}/${sha256}`, data);
     return { sha256, type, size: data.length, content: extractText(data, type) };
@@ -175,7 +184,9 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
     ) {
       const name = fileName(input.name);
       const vault = input.vault === true;
-      const blob = await saveBlob(actor, org, input.data);
+      const blob = await saveBlob(actor, org, input.data, (sql) =>
+        parentOf(sql, input.parentId, vault),
+      );
       return run(actor, org, 'cloud.write', async (sql) => {
         await lock(sql, org);
         await checkQuota(sql, org, blob.size);
@@ -197,7 +208,7 @@ export function createFiles({ access, billing, db, now }: Core, store: BlobStore
       id: string,
       input: { data: Buffer; baseVersion: unknown },
     ) {
-      const blob = await saveBlob(actor, org, input.data);
+      const blob = await saveBlob(actor, org, input.data, (sql) => find(sql, id));
       return run(actor, org, 'cloud.write', async (sql) => {
         await lock(sql, org);
         await checkQuota(sql, org, blob.size);

@@ -733,8 +733,8 @@
       "Application Security",
       "API Security"
     ],
-    "state": "parcial",
-    "missing": "Seguimiento de cada corrección"
+    "state": "hecho",
+    "missing": ""
   },
   {
     "id": "sec-detection",

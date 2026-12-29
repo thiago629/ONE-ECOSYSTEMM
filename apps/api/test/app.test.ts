@@ -89,7 +89,15 @@ test('recorrido por la API: registro, verificación, entrada segura y salida', a
   const call = client();
   const account = { email: 'api@ejemplo.test', password: 'una frase larga de prueba', name: 'Api' };
   assert.equal((await call('POST', '/v1/auth/register', account)).status, 204);
-  assert.equal((await call('POST', '/v1/auth/verify', { token: mails.at(-1)?.token })).status, 204);
+  assert.equal(
+    (
+      await call('POST', '/v1/auth/verify', {
+        token: mails.at(-1)?.token,
+        password: account.password,
+      })
+    ).status,
+    204,
+  );
   const entered = await call('POST', '/v1/auth/login', account);
   assert.match(entered.headers.get('set-cookie') ?? '', /HttpOnly; SameSite=Lax/);
   assert.equal((await call('GET', '/v1/me')).body.email, account.email);

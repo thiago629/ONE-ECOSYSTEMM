@@ -100,6 +100,7 @@ export const modules = [
     [
       ['seguridad', 'Revisión'],
       ['ajustes', 'Claves y actividad'],
+      ['shield', 'ONE SHIELD'],
       ['incidencias', 'Incidencias'],
       ['cuenta', 'Mi cuenta'],
     ],

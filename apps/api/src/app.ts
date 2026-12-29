@@ -40,6 +40,7 @@ export interface AppOptions {
   /** La anterior, mientras se cambia. */
   previousKey?: Buffer;
   trustedProxies?: number;
+  requestsPerMinute?: number;
   /** Edición para un solo ordenador: cada organización nueva estrena todos los planes. */
   allPlans?: boolean;
   /** Cuándo se hizo la última copia, si las hay. */
@@ -139,6 +140,7 @@ export async function createApp(options: AppOptions) {
     },
   };
   const createOrg = async (actor: Actor, name: unknown) => {
+    await core.accounts.limit(`orgs:${actor.userId}`, 15, 24 * 60);
     const org = await core.orgs.create(actor, { name });
     for (const plan of ['vertebra-taller', 'one-equipo', 'cloud-basico'])
       await core.billing.subscribe({ ...actor, isAdmin: true }, org.id, plan, 366);
@@ -218,6 +220,7 @@ export async function createApp(options: AppOptions) {
   });
   const server = createApiServer({
     trustedProxies: options.trustedProxies ?? 0,
+    ...(options.requestsPerMinute ? { requestsPerMinute: options.requestsPerMinute } : {}),
     logger,
     origin,
     checks: { database: async () => void (await db.system((sql) => sql('SELECT 1'))) },
@@ -230,6 +233,7 @@ export async function createApp(options: AppOptions) {
 
   return {
     server,
+    routes,
     live,
     core,
     vertebra,

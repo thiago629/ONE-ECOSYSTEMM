@@ -725,6 +725,151 @@ async function analytics(org) {
 }
 
 const severities = { low: 'Baja', medium: 'Media', high: 'Alta', critical: 'Crítica' };
+const assetKinds = {
+  web: 'Web',
+  app: 'Aplicación',
+  api: 'API',
+  server: 'Servidor',
+  database: 'Base de datos',
+  storage: 'Almacenamiento',
+  repository: 'Repositorio',
+  account: 'Cuenta de un servicio',
+  integration: 'Integración',
+  agent: 'Agente de IA',
+  device: 'Dispositivo',
+};
+const dataClasses = {
+  public: 'Públicos',
+  internal: 'Internos',
+  confidential: 'Confidenciales',
+  sensitive: 'Sensibles',
+  critical: 'Críticos',
+};
+const assetStates = {
+  vulnerable: ['Fallo grave abierto', 'bad'],
+  partial: ['Con fallos menores', 'soon'],
+  review: ['Toca revisarlo otra vez', 'soon'],
+  unknown: ['Sin revisar', ''],
+  reviewed: ['Revisado, sin fallos abiertos', 'good'],
+};
+async function shield(org, _id, { reload }) {
+  const base = `/orgs/${org.id}/shield`;
+  const [assets, findings] = await Promise.all([get(`${base}/assets`), get(`${base}/findings`)]);
+  const open = findings.filter((f) => f.status === 'open');
+  const send = (path) => async (data) => {
+    await api('POST', `${base}/${path}`, data);
+    reload();
+  };
+  const figure = (name, value) =>
+    h(
+      'div',
+      { class: 'panel stat' },
+      h('span', { class: 'muted' }, name),
+      h('strong', { class: 'figure' }, String(value)),
+    );
+  return [
+    title('ONE SHIELD', 'Qué hay que proteger, qué falla y con qué prueba se corrigió.'),
+    stack(
+      h(
+        'div',
+        { class: 'cards' },
+        figure('Activos', assets.length),
+        figure('Sin revisar', assets.filter((a) => a.state === 'unknown').length),
+        figure('Fallos abiertos', open.length),
+        figure('Graves', open.filter((f) => ['high', 'critical'].includes(f.severity)).length),
+      ),
+      assets.length === 0
+        ? empty('Apunta lo primero que quieras proteger: tu web, tu correo, tu servidor…')
+        : assets.map((a) =>
+            panel(
+              a.name,
+              badge(...assetStates[a.state]),
+              h(
+                'p',
+                { class: 'small muted' },
+                `${assetKinds[a.kind]} · ${a.exposure === 'public' ? 'Abierto a internet' : 'Privado'} · Datos: ${dataClasses[a.data].toLowerCase()} · Responsable: ${a.owner}`,
+              ),
+              a.evidence && small(`Última revisión, ${moment(a.reviewedAt)}: ${a.evidence}`),
+              h(
+                'details',
+                null,
+                h('summary', null, 'Revisar'),
+                form(
+                  [['evidence', 'Qué has comprobado']],
+                  'Marcar como revisado',
+                  send(`assets/${a.id}/review`),
+                ),
+              ),
+            ),
+          ),
+      adder(
+        'Añadir activo',
+        [
+          ['name', 'Nombre'],
+          ['kind', 'Tipo', { options: Object.entries(assetKinds) }],
+          [
+            'exposure',
+            'Exposición',
+            {
+              options: [
+                ['private', 'Privado'],
+                ['public', 'Abierto a internet'],
+              ],
+            },
+          ],
+          ['data', 'Datos que guarda', { options: Object.entries(dataClasses) }],
+        ],
+        'Añadir',
+        `${base}/assets`,
+        reload,
+      ),
+      assets.length > 0 &&
+        adder(
+          'Apuntar un fallo',
+          [
+            ['asset', 'Activo', { options: assets.map((a) => [a.id, a.name]) }],
+            ['title', 'Qué falla'],
+            ['severity', 'Gravedad', { options: Object.entries(severities) }],
+            ['source', 'Cómo se ha encontrado'],
+          ],
+          'Apuntar',
+          `${base}/findings`,
+          reload,
+        ),
+      findings.map((f) =>
+        panel(
+          f.title,
+          badge(severities[f.severity], ['high', 'critical'].includes(f.severity) ? 'bad' : 'soon'),
+          ' ',
+          badge(
+            { open: 'Abierto', fixed: 'Corregido', accepted: 'Riesgo aceptado' }[f.status],
+            f.status === 'fixed' ? 'good' : '',
+          ),
+          h('p', { class: 'small muted' }, `${f.asset} · ${f.source} · ${moment(f.at)}`),
+          f.evidence && h('p', { class: 'notice' }, f.evidence),
+          f.status === 'open' &&
+            form(
+              [
+                [
+                  'status',
+                  'Resultado',
+                  {
+                    options: [
+                      ['fixed', 'Corregido'],
+                      ['accepted', 'Aceptamos el riesgo'],
+                    ],
+                  },
+                ],
+                ['evidence', 'Prueba repetida o motivo'],
+              ],
+              'Cerrar',
+              send(`findings/${f.id}/resolve`),
+            ),
+        ),
+      ),
+    ),
+  ];
+}
 async function incidents(org, _id, { reload }) {
   const base = `/orgs/${org.id}/incidents`;
   const all = await get(base);
@@ -978,6 +1123,7 @@ export const opsViews = {
   recursos: assets,
   instrucciones: prompts,
   analitica: analytics,
+  shield,
   incidencias: incidents,
   desarrollo: developers,
 };

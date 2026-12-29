@@ -27,7 +27,7 @@ export async function setup(t: { after: (fn: () => Promise<void>) => void }) {
 async function createUser(core: Core, lastToken: (to: string) => string, name: string) {
   const email = `${name}@ejemplo.test`;
   await core.accounts.register({ email, password: PASSWORD, name });
-  await core.accounts.verifyEmail(lastToken(email));
+  await core.accounts.verifyEmail(lastToken(email), PASSWORD);
   const { token } = await core.accounts.login({ email, password: PASSWORD });
   const actor = (await core.accounts.authenticate(token)) as Actor;
   return { email, token, actor, id: actor.userId };

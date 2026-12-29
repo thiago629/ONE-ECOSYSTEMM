@@ -6,7 +6,7 @@
 
 Un motor es un módulo, no un servidor. El estado dice lo que funciona hoy en un solo ordenador, no lo previsto.
 
-Estado: **61 hechos**, **13 a medias** y **15 pendientes**.
+Estado: **62 hechos**, **12 a medias** y **15 pendientes**.
 
 Origen: **A** propio · **B** propio sobre código abierto · **C** servicio externo integrado · **D** infraestructura alquilada · **E** investigación futura.
 
@@ -80,7 +80,7 @@ Origen: **A** propio · **B** propio sobre código abierto · **C** servicio ext
 | Motor | Qué hace | Estado | Qué falta | Fase | Origen | Necesita | Reúne |
 |---|---|---|---|---|---|---|---|
 | **Estado de seguridad** `sec-posture` | Controles, riesgos y pruebas de cumplimiento | hecho | — | 05 | A | audit, cloud-control | Security Posture, Security Policy, Security Analytics, Security Reporting, Risk Management, Compliance Evidence, Infrastructure Security |
-| **Vulnerabilidades** `sec-vulns` | Dependencias, hallazgos y su corrección | parcial | Seguimiento de cada corrección | 05 | B | sec-posture | Vulnerability Management, Dependency Scanning, Software Supply Chain, Security Testing, Application Security, API Security |
+| **Vulnerabilidades** `sec-vulns` | Dependencias, hallazgos y su corrección | hecho | — | 05 | B | sec-posture | Vulnerability Management, Dependency Scanning, Software Supply Chain, Security Testing, Application Security, API Security |
 | **Detección** `sec-detection` | Accesos raros y eventos sospechosos | hecho | — | 05 | A | audit, auth | Threat Detection, Access Anomaly Detection, Session Risk, Device Trust, Identity Protection, Security Event Processing |
 | **Fraude y abuso** `sec-abuse` | Frena spam, fraude y uso automatizado | hecho | — | 05 | A | usage, sec-detection | Fraud Detection, Abuse Prevention |
 | **Incidentes** `sec-incidents` | Organiza la respuesta y deja lecciones escritas | hecho | — | 05 | A | sec-detection, support | Incident Response |

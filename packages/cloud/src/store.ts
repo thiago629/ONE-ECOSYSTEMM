@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 
 /** Almacén de contenidos. Cambiar de proveedor es escribir otro objeto con estas cuatro funciones. */
 export interface BlobStore {
@@ -52,7 +53,19 @@ export function localStore(
       // Escribir aparte y renombrar evita dejar un archivo a medias si se corta la luz.
       const temporary = `${path(key)}.${randomBytes(4).toString('hex')}`;
       await writeFile(temporary, Buffer.concat([iv, cipher.getAuthTag(), body]));
-      await rename(temporary, path(key));
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await rename(temporary, path(key));
+        } catch (error) {
+          // Windows no deja reemplazar un archivo que otra petición tiene abierto: dura un instante.
+          const { code = '' } = error as { code?: string };
+          if (attempt === 10 || !['EPERM', 'EACCES', 'EBUSY'].includes(code)) {
+            await rm(temporary, { force: true });
+            throw error;
+          }
+          await setTimeout(attempt * 10);
+        }
+      }
     },
     get: async (key) => (await read(key)).data,
     remove: (key) => rm(path(key), { force: true }),

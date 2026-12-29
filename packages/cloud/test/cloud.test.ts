@@ -235,3 +235,25 @@ test('escanear: une fotos JPG en un PDF válido y rechaza lo que no lo es', () =
   assert.throws(() => imagesToPdf([Buffer.from('no')]), code('INVALID_INPUT'));
   assert.throws(() => imagesToPdf([]), code('INVALID_INPUT'));
 });
+
+test('guardar lo mismo muchas veces a la vez funciona y no deja restos', async () => {
+  const { actor, org } = await company('simultanea');
+  const names = Array.from({ length: 25 }, (_, i) => `igual-${i}.txt`);
+  await Promise.all(
+    names.map((name) => files.upload(actor, org, { name, data: Buffer.from('lo mismo') })),
+  );
+  const stored = await readdir(join(directory, org));
+  assert.equal(stored.length, 1, stored.join());
+});
+
+test('si el destino no existe, no se escribe nada en el disco', async () => {
+  const { actor, org } = await company('destino');
+  const nowhere = '00000000-0000-4000-8000-000000000000';
+  const data = Buffer.from('relleno para llenar el disco');
+  await assert.rejects(
+    files.saveVersion(actor, org, nowhere, { data, baseVersion: 1 }),
+    code('NOT_FOUND'),
+  );
+  await assert.rejects(files.upload(actor, org, { name: 'a.txt', data, parentId: nowhere }));
+  assert.deepEqual(await readdir(join(directory, org)).catch(() => []), []);
+});

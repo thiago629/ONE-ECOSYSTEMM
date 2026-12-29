@@ -82,7 +82,7 @@ export function createRoutes(services: Services): Route[] {
 
   return [
     open('POST /v1/auth/register', (c) => accounts.register(c.body as never)),
-    open('POST /v1/auth/verify', (c) => accounts.verifyEmail(c.body.token)),
+    open('POST /v1/auth/verify', (c) => accounts.verifyEmail(c.body.token, c.body.password)),
     open('POST /v1/auth/login', async (c) => {
       const { token, deletionCanceled } = await accounts.login({
         ...(c.body as { email: unknown; password: unknown }),
@@ -275,6 +275,7 @@ export function createRoutes(services: Services): Route[] {
 
     /** Búsqueda en todo lo que esa persona puede ver. */
     inOrg('GET /search', async (c, org) => {
+      await core.access.run(c.actor, org, 'workspace.read', async () => {});
       const q = (c.query.get('q') ?? '').trim().slice(0, 100);
       if (q.length < 2) return [];
       const has = (value: string) => value.toLowerCase().includes(q.toLowerCase());
@@ -480,6 +481,16 @@ export function createRoutes(services: Services): Route[] {
     inOrg('POST /certificates', (c, org) => p.certificates.issue(c.actor, org, c.body.course)),
     inOrg('POST /certificates/:id/revoke', (c, org) => p.certificates.revoke(c.actor, org, id(c))),
     open('GET /v1/public/certificates/:id', (c) => p.certificates.check(id(c))),
+    inOrg('GET /shield/assets', (c, org) => p.shield.assets(c.actor, org)),
+    inOrg('POST /shield/assets', (c, org) => p.shield.addAsset(c.actor, org, c.body)),
+    inOrg('POST /shield/assets/:id/review', (c, org) =>
+      p.shield.review(c.actor, org, id(c), c.body.evidence),
+    ),
+    inOrg('GET /shield/findings', (c, org) => p.shield.findings(c.actor, org)),
+    inOrg('POST /shield/findings', (c, org) => p.shield.addFinding(c.actor, org, c.body)),
+    inOrg('POST /shield/findings/:id/resolve', (c, org) =>
+      p.shield.resolve(c.actor, org, id(c), c.body),
+    ),
     inOrg('GET /posture', async (c, org) =>
       p.posture.list(c.actor, org, (await services.backupTime?.()) ?? 0),
     ),

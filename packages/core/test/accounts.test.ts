@@ -10,8 +10,8 @@ test('sin verificar el correo no se puede entrar; el token sirve una sola vez', 
   await accounts.register({ email: '  Nueva@Ejemplo.test ', password: PASSWORD, name: 'Nueva' });
   await assert.rejects(accounts.login({ email, password: PASSWORD }), code('INVALID_LOGIN'));
   const token = s.lastToken(email);
-  await accounts.verifyEmail(token);
-  await assert.rejects(accounts.verifyEmail(token), code('INVALID_TOKEN'));
+  await accounts.verifyEmail(token, PASSWORD);
+  await assert.rejects(accounts.verifyEmail(token, PASSWORD), code('INVALID_TOKEN'));
   assert.ok((await accounts.login({ email, password: PASSWORD })).token);
 });
 
@@ -81,7 +81,7 @@ test('recuperar contraseña: caduca, un solo uso y cierra las sesiones', async (
   await assert.rejects(accounts.recover(expired, 'contraseña nueva 1'), code('INVALID_TOKEN'));
   await accounts.requestRecovery(u.email);
   const token = s.lastToken(u.email);
-  await assert.rejects(accounts.verifyEmail(token), code('INVALID_TOKEN'));
+  await assert.rejects(accounts.verifyEmail(token, PASSWORD), code('INVALID_TOKEN'));
   await accounts.recover(token, 'contraseña nueva 1');
   await assert.rejects(accounts.recover(token, 'contraseña nueva 2'), code('INVALID_TOKEN'));
   assert.equal(await accounts.authenticate(u.token), null);

@@ -50,6 +50,9 @@ export interface ApiOptions {
   onChange?: (path: string, org: string | undefined) => void;
   /** Servidores intermedios propios delante de este. Cada uno añade una dirección al final. */
   trustedProxies?: number;
+  /** Tope de peticiones por conexión. */
+  requestsPerMinute?: number;
+  clock?: () => number;
   authenticate?: (token: string) => Promise<Actor | null>;
   authenticateKey?: (secret: string) => Promise<{ actor: Actor; organizationId: string } | null>;
 }
@@ -101,6 +104,21 @@ function parseJson(raw: Buffer, type: string): Record<string, unknown> {
   throw new CoreError('INVALID_INPUT', 'El contenido debe ser un objeto JSON.');
 }
 
+/** Cuenta en memoria, por minuto: frena un aluvión antes de tocar la base de datos. */
+function createGate(max: number, clock: () => number) {
+  let started = clock();
+  let hits = new Map<string, number>();
+  return (ip: string): boolean => {
+    if (clock() - started >= 60_000) {
+      started = clock();
+      hits = new Map();
+    }
+    const count = (hits.get(ip) ?? 0) + 1;
+    hits.set(ip, count);
+    return count <= max;
+  };
+}
+
 export function createApiServer(options: ApiOptions): Server {
   const { logger, checks, origin = '' } = options;
   const routes = [
@@ -125,7 +143,10 @@ export function createApiServer(options: ApiOptions): Server {
     throw new CoreError('UNAUTHENTICATED', 'Inicia sesión para continuar.');
   }
 
-  return createServer(async (req, res) => {
+  const allowed = createGate(options.requestsPerMinute ?? 1200, options.clock ?? Date.now);
+  // Quien abre conexiones y no termina de enviar no las retiene.
+  const limits = { headersTimeout: 15_000, requestTimeout: 120_000 };
+  return createServer(limits, async (req, res) => {
     const requestId = randomUUID();
     const started = performance.now();
     const url = URL.parse(req.url ?? '/', 'http://interno') ?? new URL('http://interno/no-valida');
@@ -135,6 +156,10 @@ export function createApiServer(options: ApiOptions): Server {
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'no-referrer');
     res.setHeader('cache-control', 'no-store');
+    res.setHeader('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    res.setHeader('x-frame-options', 'DENY');
+    res.setHeader('cross-origin-resource-policy', 'same-origin');
+    res.setHeader('cross-origin-opener-policy', 'same-origin');
     if (origin.startsWith('https:')) res.setHeader('strict-transport-security', 'max-age=31536000');
 
     const json = (status: number, body: unknown) => {
@@ -145,6 +170,10 @@ export function createApiServer(options: ApiOptions): Server {
       json(status, { error: { code, message, requestId } });
 
     try {
+      if (!allowed(addressOf(req, options.trustedProxies ?? 0))) {
+        res.setHeader('retry-after', '60');
+        return fail(429, 'RATE_LIMITED', 'Demasiadas peticiones. Espera un minuto.');
+      }
       if (url.pathname === '/health/ready' && method === 'GET') {
         known = url.pathname;
         const report = await runHealthChecks(checks);
@@ -240,7 +269,7 @@ export function createApiServer(options: ApiOptions): Server {
         res.writeHead(200, {
           'content-type': file.type === 'text/plain' ? 'text/plain; charset=utf-8' : file.type,
           'content-disposition': `${inline}; filename*=UTF-8''${encodeURIComponent(file.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`,
-          'content-security-policy': "default-src 'none'; sandbox",
+          'content-security-policy': "default-src 'none'; frame-ancestors 'none'; sandbox",
         });
         return res.end(file.data);
       }

@@ -63,7 +63,7 @@ async function localMail(mail: Mail): Promise<void> {
   await mkdir(inData('correo'), { recursive: true });
   await writeFile(
     inData('correo', `${Date.now()}-${mail.template}.txt`),
-    `Para: ${mail.to}\n${link}\n`,
+    `Para: ${mail.to}\n${link}\nSi no lo has pedido tú, no abras el enlace e ignora este mensaje.\n`,
   );
   if (link.startsWith('http')) show(link);
 }

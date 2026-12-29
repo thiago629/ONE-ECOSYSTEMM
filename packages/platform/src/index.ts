@@ -13,6 +13,7 @@ import {
   peopleHandlers,
 } from './people.ts';
 import { EVENTS } from './shared.ts';
+import { createShield } from './shield.ts';
 import { createAnalytics, createCertificates, createIncidents, createPosture } from './trust.ts';
 import { createWebhooks, type Post } from './webhooks.ts';
 
@@ -20,12 +21,11 @@ export { EVENTS } from './shared.ts';
 export type { Post } from './webhooks.ts';
 
 /** Vigila tablas de los otros módulos: va siempre después de sus migraciones. */
-export const platformMigrations: Migration[] = [
-  {
-    id: 'platform/001_platform',
-    sql: readFileSync(join(import.meta.dirname, '../migrations/001_platform.sql'), 'utf8'),
-  },
-];
+export const platformMigrations: Migration[] = ['001_platform', '002_shield'].map((id) => ({
+  id: `platform/${id}`,
+  sql: readFileSync(join(import.meta.dirname, `../migrations/${id}.sql`), 'utf8'),
+}));
+export { stateOf } from './shield.ts';
 
 export function createPlatform(
   core: Core,
@@ -56,6 +56,7 @@ export function createPlatform(
     certificates: createCertificates(core),
     incidents: createIncidents(core),
     posture: createPosture(core),
+    shield: createShield(core),
     knowledge: createKnowledge(core),
     research: createResearch(core),
     assets: createAssets(core),

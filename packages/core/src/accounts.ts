@@ -120,7 +120,20 @@ export function createAccounts(deps: Deps) {
       );
     },
 
-    async verifyEmail(token: unknown): Promise<void> {
+    /** Pide también la contraseña: abrir un enlace que no pediste no activa la cuenta de otro. */
+    async verifyEmail(token: unknown, password: unknown): Promise<void> {
+      await limit(`verify:${hashToken(token)}`, 10, 60);
+      const [pending] = await db.system((sql) =>
+        sql(
+          `SELECT coalesce(t.password_hash, u.password_hash) AS hash FROM core.tokens t
+           JOIN core.users u ON u.id = t.user_id
+           WHERE t.hash = $1 AND t.purpose = 'verify' AND t.expires_at > $2`,
+          [hashToken(token), now()],
+        ),
+      );
+      if (!pending) throw invalidToken();
+      if (!(await checkPassword(password, pending.hash)))
+        throw new CoreError('INVALID_LOGIN', 'Escribe la contraseña que elegiste al registrarte.');
       await db.system(async (sql) => {
         const { user_id: id, password_hash, name } = await redeem(sql, token, 'verify');
         await sql(

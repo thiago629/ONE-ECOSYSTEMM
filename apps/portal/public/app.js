@@ -122,6 +122,9 @@ function shell(page, content) {
     tool('Salir', 'exit', async () => {
       try {
         await api('POST', '/auth/logout');
+        // Nada de esta persona se queda para la siguiente que use el navegador.
+        sessionStorage.clear();
+        localStorage.removeItem('org');
         me = null;
         location.hash = '';
         render();
@@ -248,11 +251,20 @@ const doors = {
   verificar: (token) =>
     center(
       h('h1', null, 'Confirmar tu correo'),
-      form([], 'Confirmar', async () => {
-        await api('POST', '/auth/verify', { token });
-        toast('Correo confirmado. Ya puedes entrar.');
-        go('entrar');
-      }),
+      h(
+        'p',
+        { class: 'muted' },
+        'Escribe la contraseña que elegiste. Si no te has registrado tú, cierra esta página: la cuenta no se activará.',
+      ),
+      form(
+        [['password', 'Contraseña', { type: 'password', autocomplete: 'current-password' }]],
+        'Confirmar',
+        async ({ password }) => {
+          await api('POST', '/auth/verify', { token, password });
+          toast('Correo confirmado. Ya puedes entrar.');
+          go('entrar');
+        },
+      ),
     ),
   certificado: (id) => {
     const box = h('div', null, h('p', { class: 'muted' }, 'Comprobando…'));

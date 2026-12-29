@@ -213,3 +213,34 @@ test('detrás de un proxy, el límite de intentos es por persona y no se puede f
   assert.equal(await ask(2, '203.0.113.9'), '127.0.0.1');
   assert.equal(await ask(0, '203.0.113.9'), '127.0.0.1');
 });
+
+test('ONE SHIELD: un fallo abierto marca el activo y solo se cierra con una prueba', async () => {
+  const { id } = await good('POST', `${at}/shield/assets`, {
+    name: 'Web de ejemplo',
+    kind: 'web',
+    exposure: 'public',
+    data: 'public',
+  });
+  const state = async () =>
+    (await good('GET', `${at}/shield/assets`)).find((a: { id: string }) => a.id === id).state;
+  assert.equal(await state(), 'unknown');
+  assert.equal(
+    (await call('POST', `${at}/shield/assets/${id}/review`, { evidence: ' ' })).status,
+    400,
+  );
+  await good('POST', `${at}/shield/assets/${id}/review`, { evidence: 'Cabeceras comprobadas' });
+  assert.equal(await state(), 'reviewed');
+  const finding = await good('POST', `${at}/shield/findings`, {
+    asset: id,
+    title: 'Fallo inventado',
+    severity: 'high',
+    source: 'Prueba',
+  });
+  assert.equal(await state(), 'vulnerable');
+  const close = `${at}/shield/findings/${finding.id}/resolve`;
+  assert.equal((await call('POST', close, { status: 'fixed' })).status, 400);
+  await good('POST', close, { status: 'fixed', evidence: 'Prueba repetida: ya no pasa' });
+  assert.equal(await state(), 'reviewed');
+  assert.equal((await call('POST', close, { status: 'fixed', evidence: 'x' })).status, 404);
+  assert.equal((await good('GET', `${at}/shield/findings`))[0].status, 'fixed');
+});
